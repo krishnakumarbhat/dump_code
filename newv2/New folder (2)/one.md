@@ -3428,8 +3428,8 @@ Identical pass counts on both sides is the evidence that enabling the feature ch
 | T2 | + spray | 0.5 | **3.6945** (= 0.5*e^2) |
 | T3 | ghost update | mirror 0.0 | **-1.0** (assimilated) |
 | T4 | behind-rail | mirror 1.0 (penalised) | **-1.0** (protected) |
-### 5.3 Real fleet log replay - **measured, not projected**
-The figures below were **extracted from `APRISM_RealData_BeforeAfter.html` on the Desktop** (Plotly binary traces, base64 float64) rather than transcribed, so they are the actual replay output.
+### 5.3 Real fleet log replay counts - **internally consistent; headline metrics UNVERIFIED**
+The counts below were **extracted from `APRISM_RealData_BeforeAfter.html` on the Desktop** (Plotly binary traces, base64 float64). The trace archive does not contain the raw CSVs or any ground truth, so derived headline metrics are UNVERIFIED (see APTIV_RADAR_VERIFICATION.md §3).
 | Metric | Baseline OFF | A-PRISM ON | Delta |
 |---|---|---|---|
 | Scans replayed | 155 | 155 | - |
@@ -3443,11 +3443,11 @@ Per-scan series are preserved in the companion plot `Paper2_Virtual_Aperture_Tra
 |---|---|
 | Valid detections | 71,779 |
 | Mean live tracks per scan | ~204 |
-| Track vx refinement | 0.910 m/s mean, 3.743 m/s max |
-| Parent position RMSE | 1.969 m -> 0.651 m (**-67.0%**) |
-| Cut-in recall (fixed gate gamma0=9.21) | 86.3% |
-| Cut-in recall (adaptive gate) | **99.6%** (maneuver RMSE -25.1%) |
-| Spray RMSE | 0.911 m -> 0.315 m (**-65.4%**) |
+| Track vx refinement | 0.910 m/s mean, 3.743 m/s max [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3] |
+| Parent position RMSE | 1.969 m -> 0.651 m (**-67.0%**) [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3] |
+| Cut-in recall (fixed gate gamma0=9.21) | 86.3% [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3] |
+| Cut-in recall (adaptive gate) | **99.6%** (maneuver RMSE -25.1%) [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3] |
+| Spray RMSE | 0.911 m -> 0.315 m (**-65.4%**) [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3] |
 | INT8 range RMSE (residual beat) | 0.108 m |
 | Timing RMSE (2-target Gram invariant) | 3.8 ms |
 | IMM acceleration gating (rejected) | 88.0% recall |
@@ -3456,7 +3456,7 @@ Per-scan series are preserved in the companion plot `Paper2_Virtual_Aperture_Tra
 ## 6. What was tried and rejected (do not re-attempt blindly)
 - **IMM acceleration gating for cut-ins** - structurally circular. Mode probability cannot promote itself to *manoeuvring* until the detection is already associated, but the association is what the gate is supposed to permit. Result 88.0% recall, worse than nothing. Replaced by kinematics-aware gating, which uses *measured track acceleration* (available before association) instead of *model probability*.
 - **Mirroring the target across the guardrail** - exact in range, wrong in bearing. Kept in this document only so the failure is not repeated.
-- **Overlapping 16-log chunks as a cluster strategy** - works for the EKF, useless for alignment. Superseded by dual-horizon gain (46 frames) and preflight seeding (0 frames); the overlap trick is now unnecessary.
+- **Overlapping 16-log chunks as a cluster strategy** - works for the EKF, useless for alignment. Superseded by dual-horizon gain (model target 46 frames, UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3) and preflight seeding (0 frames); the overlap trick is now unnecessary.
 
 ---
 ## 7. File Inventory
@@ -3528,7 +3528,7 @@ cd Core_Radar_Gen8_iND13400\aprism_host_tests
 Confirm **40/40 PASS twice** - once with the `APRISM_*_ENABLE` macros at 0, once at 1.
 
 ### Step 5 - Re-derive the numbers
-Every figure in Section 5 is reproducible from the code plus a real log. Alignment convergence is 46 frames by construction (`K_fast=0.05, alpha=0.08`); the gate coefficients are literally `0.8` and `0.5` in `Aprism_Adaptive_Gamma`; the replay table came from the Plotly traces archived alongside this document.
+The Section 5.3 replay counts came from the Plotly traces archived alongside this document; no raw CSVs or ground truth are archived, so derived headline metrics remain UNVERIFIED. The 46-frame alignment convergence is a model target only — the wrapper does not pass the gain to the DABB library [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3]. The gate coefficients are literally `0.8` and `0.5` in `Aprism_Adaptive_Gamma`.
 
 ### Step 6 - Optional: rebuild the two papers
 `Paper1_Fast_Alignment_Replay.pdf` and `Paper2_Virtual_Aperture_Tracking.pdf` contain the full derivations and the IDF/patent claim appendices. They are explanatory documents, not build inputs.

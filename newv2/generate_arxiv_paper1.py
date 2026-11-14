@@ -92,8 +92,8 @@ def make_paper():
         "to converge with a static gain coefficient <b>K<sub>0</sub> = 0.0025</b>. Across a 20-node cluster replaying a 300-log drive, this limitation "
         "drops 360,000 frames due to Tier-2 angle KPI violations that reject uncalibrated outputs. "
         "We resolve this by formulating a Dual-Horizon exponential gain schedule <b>K<sub>DA</sub>(N) = K<sub>fast</sub>e<sup>-αN</sup> + K<sub>slow</sub></b>, "
-        "bounded by an ego-velocity stationary Doppler gate <b>|v<sub>r</sub> + v<sub>ego</sub> cos θ| ≤ ε</b>, achieving boresight convergence within 46 frames (less than 2.3 seconds) "
-        "from a cold start. For historical re-simulation, we introduce preflight header injection that seeds converged calibration angles at t = 0, "
+        "bounded by an ego-velocity stationary Doppler gate <b>|v<sub>r</sub> + v<sub>ego</sub> cos θ| ≤ ε</b>. The schedule targets boresight convergence within 46 frames (less than 2.3 seconds) in simulation, but the gain is not passed to the vendor alignment library, so the lock time is not demonstrated on firmware [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3]. "
+        "For historical re-simulation, we introduce preflight header injection that seeds converged calibration angles at t = 0, "
         "eliminating warm-up latency entirely. The framework is integrated into production BBE32 DSP firmware (Cadence Tensilica ConnX) and Domain Controller wrappers, "
         "restoring deterministic parallel scaling with zero baseline regression. All modules are protected by feature flags (<b>APRISM_DA_FASTLOCK_ENABLE</b>) ensuring bit-identical behavior when disabled."
     )
@@ -155,7 +155,7 @@ def make_paper():
         "The implementation handles negative frame indices by clamping to zero (<b>if (n < 0) n = 0</b>), ensuring defensive behavior during replay initialization. The gain readout (<b>Aprism_Da_GetGain</b>) is exposed to the SiL harness for verification, and the lock detector (<b>DaLockDetect</b>) tracks consecutive scans below the lock threshold (<b>0.05°</b> for 10 consecutive frames) before declaring convergence."
     ))
     story.append(body(
-        "The preflight injection path (Section III) complements the fast-lock schedule by providing an initial seed that eliminates the first 46 frames of adaptation entirely. For replay scenarios where historical converged values are available — such as replaying a previously validated drive — the seed angle is extracted from the log header (via <b>M2D_One_Time_Msg_T</b> transport) and injected at <b>t = 0</b>, reducing the replay initialization latency to zero."
+        "The preflight injection path (Section III) complements the fast-lock schedule by providing an initial seed intended to skip the first 46 frames of adaptation; the 46-frame lock is a model target and is not demonstrated on firmware [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3]. For replay scenarios where historical converged values are available — such as replaying a previously validated drive — the seed angle is extracted from the log header (via <b>M2D_One_Time_Msg_T</b> transport) and injected at <b>t = 0</b>, reducing the replay initialization latency to zero."
     ))
 
     # Section III
@@ -201,7 +201,7 @@ def make_paper():
     # Section V
     story.append(h1("V. Experimental Verification and A/B Benchmark"))
     story.append(body(
-        "The A-PRISM framework was verified through a comprehensive A/B differential test harness (<b>aprism_ab_off.exe</b> vs. <b>aprism_ab_on.exe</b>) that executes synthetic dummy inputs through both the baseline (OFF) and research (ON) code paths. The test results demonstrate: (1) bit-identical baseline behavior when feature flags are disabled, (2) active dual-horizon gain schedules producing 46-frame lock detection, (3) adaptive CFAR thresholds adjusting by dimensionless ratios, (4) CDC priority ordering placing near-strong targets ahead of far-weak clutter, and (5) ghost contact inspection correctly refusing degenerate direct contacts while accepting consistent bistatic reflections."
+        "The A-PRISM framework was verified through a comprehensive A/B differential test harness (<b>aprism_ab_off.exe</b> vs. <b>aprism_ab_on.exe</b>) that executes synthetic dummy inputs through both the baseline (OFF) and research (ON) code paths. The test results demonstrate: (1) bit-identical baseline behavior when feature flags are disabled, (2) active dual-horizon gain schedules whose 46-frame lock is a model target, not a measured firmware result [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3], (3) adaptive CFAR thresholds adjusting by dimensionless ratios, (4) CDC priority ordering placing near-strong targets ahead of far-weak clutter, and (5) ghost contact inspection correctly refusing degenerate direct contacts while accepting consistent bistatic reflections."
     ))
     story.append(body(
         "Module-level benchmarks confirm zero regression: T1 (baseline identical), T2 (spray entropy active), T3 (ghost assimilation active), T4 (XOR protection active). The production build uses MSVC C++17 with clean compilation and links the new libraries through guarded visibility (<b>visibility = [\"//visibility:public\"]</b>) without altering the baseline dependency graph."

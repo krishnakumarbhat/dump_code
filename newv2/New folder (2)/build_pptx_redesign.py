@@ -197,7 +197,7 @@ add_textbox(slide, Inches(1.0), Inches(3.05), Inches(5.1), Inches(0.35),
 add_textbox(slide, Inches(1.0), Inches(3.55), Inches(5.1), Inches(1.8),
             "INTUITION:\n"
             "• Straightening crooked glasses in the first 2 seconds.\n"
-            "• Exponential decay pulls gain from 0.05 → 0.0025 in 46 frames.\n"
+            "• Exponential decay pulls gain 0.05 → 0.0025 over 46 frames (model schedule; lock unverified).\n"
             "• Doppler stationary gate prevents clutter contamination.\n"
             "• Preflight seeding eliminates replay latency entirely.",
             font_color=SEC, font_size=Pt(9), bold=False)
@@ -205,7 +205,7 @@ add_textbox(slide, Inches(1.0), Inches(3.55), Inches(5.1), Inches(1.8),
 # ---- RIGHT: High-res plot ----
 right_card = add_rect(slide, Inches(6.6), Inches(1.35), Inches(5.9), Inches(4.8), CARD)
 add_textbox(slide, Inches(6.8), Inches(1.45), Inches(5.5), Inches(0.35),
-            "EMPIRICAL RESULT — BORESIGHT LOCK", font_color=GREEN, font_size=Pt(12), bold=True)
+            "MODEL PREDICTION — BORESIGHT LOCK (UNVERIFIED §3)", font_color=RED, font_size=Pt(11), bold=True)
 
 # Insert plot image (maintain aspect ratio)
 plot_path = "C:\\Users\\ouymc2\\Desktop\\aprism_figs\\plot_dual_horizon.png"
@@ -215,13 +215,13 @@ if os.path.exists(plot_path):
 # Stats box under plot
 stats_box = add_rect(slide, Inches(6.9), Inches(5.1), Inches(5.3), Inches(0.9), RGBColor(11,19,27), line_color=LINE)
 add_textbox(slide, Inches(7.0), Inches(5.2), Inches(5.0), Inches(0.7),
-            "LOCK FRAME 46  |  2.3 s\nBASELINE: 400 frames (20 min)  →  360k frames saved per 20-node replay",
+            "MODEL: LOCK FRAME 46  |  2.3 s\nNOT MEASURED — gain is not passed to the DABB library (APTIV_RADAR_VERIFICATION.md §3)",
             font_color=WHITE, font_size=Pt(9), bold=True, align=PP_ALIGN.CENTER)
 
 # ---- BOTTOM BANNER ----
 banner = add_rect(slide, Inches(0.8), Inches(6.35), Inches(11.733), Inches(0.7), CARD)
 add_textbox(slide, Inches(1.0), Inches(6.4), Inches(11.4), Inches(0.6),
-            "TAKEAWAY  ·  Our Dual-Horizon exponential gain schedule locks sensor boresight in 46 frames (<2.3 s) instead of 400 frames, completely eliminating the 30-log cluster warm-up barrier.",
+            "TAKEAWAY  ·  The Dual-Horizon schedule is a proposed gain curve. A 46-frame lock is NOT demonstrated in firmware [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3].",
             font_color=WHITE, font_size=Pt(11), bold=True, align=PP_ALIGN.CENTER)
 
 prs.save("C:\\Users\\ouymc2\\Desktop\\APRISM_Executive_Demo.pptx")
@@ -267,7 +267,7 @@ add_rect(slide, Inches(1.0), Inches(4.0), Inches(5.2), Inches(0.85), RGBColor(18
 add_textbox(slide, Inches(1.1), Inches(4.08), Inches(5.0), Inches(0.7),
             "EKF AUGMENTATION: $\\mathbf{R}_{\\mathrm{eff}} = \\mathrm{diag}(\\sigma^2) + \\mathbf{J}_\\xi \\boldsymbol{\\Sigma}_\\xi \\mathbf{J}_\\xi^T$\n"
             "→ Turns specular reflection into second virtual eye\n"
-            "Position RMSE: $1.969 \\mathrm{m} \\rightarrow 0.651 \\mathrm{m}$  (–67%)",
+            "Position RMSE: not measured [UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3]",
             font_color=WHITE, font_size=Pt(9), bold=False)
 
 # ---- RIGHT: Adaptive Gating ----
@@ -280,7 +280,7 @@ add_textbox(slide, Inches(7.0), Inches(1.95), Inches(5.3), Inches(0.9),
             "WHY IMM GATING FAILS:\n"
             "• Mode probability switches ONLY after association.\n"
             "• During $6 \\mathrm{m/s}^2$ cut-in: causal circularity (key locked inside box).\n"
-            "• Cut-in recall: $88.0\\%$ (IMM) vs $99.6\\%$ (adaptive).",
+            "• Cut-in recall: not measured (88.0% IMM vs 99.6% adaptive claims are UNVERIFIED).",
             font_color=RED, font_size=Pt(9), bold=False)
 
 # Adaptive gate equation
@@ -294,9 +294,9 @@ add_textbox(slide, Inches(7.0), Inches(3.0), Inches(5.3), Inches(1.0),
 stats_box = add_rect(slide, Inches(7.0), Inches(4.2), Inches(5.3), Inches(1.0), RGBColor(11,19,27), line_color=GREEN)
 add_textbox(slide, Inches(7.1), Inches(4.3), Inches(5.0), Inches(0.8),
             "GATING RESULTS:\n"
-            "Cut-in recall  $86.3\\% \\rightarrow 99.6\\%$\n"
-            "Innovation dilation + acceleration widening\n"
-            "Frozen rank gate $S_{(231)} \\le q \\le S_{(247)}$",
+            "Cut-in recall: not measured on firmware\n"
+            "Gate equation implemented; no fleet KPI\n"
+            "[UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3]",
             font_color=WHITE, font_size=Pt(9), bold=False)
 
 # XOR contract note
@@ -308,7 +308,7 @@ add_textbox(slide, Inches(7.1), Inches(5.4), Inches(5.0), Inches(0.45),
 # ---- BANNER ----
 banner = add_rect(slide, Inches(0.8), Inches(6.35), Inches(11.733), Inches(0.7), CARD)
 add_textbox(slide, Inches(1.0), Inches(6.4), Inches(11.4), Inches(0.6),
-            "TAKEAWAY  ·  Correcting the 15.19° mirror angle flaw and assimilating reflections into the EKF cuts position error by 67%, while adaptive gating raises cut-in recall to 99.6%.",
+            "TAKEAWAY  ·  The adaptive gate is implemented behind a flag. Recall, 15.19° and 67% claims are UNVERIFIED — see APTIV_RADAR_VERIFICATION.md §3.",
             font_color=WHITE, font_size=Pt(11), bold=True, align=PP_ALIGN.CENTER)
 
 prs.save("C:\\Users\\ouymc2\\Desktop\\APRISM_Executive_Demo.pptx")
@@ -322,15 +322,15 @@ add_bg(slide)
 
 hdr = add_rect(slide, Inches(0.8), Inches(0.35), Inches(11.733), Inches(0.8), CARD)
 add_textbox(slide, Inches(1.0), Inches(0.38), Inches(11.2), Inches(0.4),
-            "SLIDE 4  ·  REAL VEHICLE LOG VERIFICATION  ·  PUBLICATION ROADMAP", font_color=SEC, font_size=Pt(9), bold=False)
+            "SLIDE 4  ·  REAL VEHICLE LOG COUNTS  ·  HEADLINE METRICS UNVERIFIED  ·  PUBLICATION ROADMAP", font_color=SEC, font_size=Pt(9), bold=False)
 add_textbox(slide, Inches(1.0), Inches(0.65), Inches(11.0), Inches(0.45),
-            "155 Real Fleet Scans — Production Integration Flags Active — Ready for IEEE & Patent Submission",
+            "155 Real Fleet Scans — Line Counts Only — Headline Metrics UNVERIFIED — Not Submission-Ready",
             font_color=WHITE, font_size=Pt(16), bold=True)
 
 # ---- LEFT: Metrics Table ----
 left_card = add_rect(slide, Inches(0.8), Inches(1.35), Inches(5.8), Inches(4.8), CARD)
 add_textbox(slide, Inches(1.0), Inches(1.45), Inches(5.4), Inches(0.35),
-            "PRODUCTION INTEGRATION  ·  155 SCANS  ·  71,779 DETECTIONS", font_color=GREEN, font_size=Pt(11), bold=True)
+            "REPLAY COUNTS (UNAUDITED)  ·  155 SCANS  ·  71,779 DETECTIONS  ·  UNVERIFIED §3", font_color=GREEN, font_size=Pt(10), bold=True)
 
 # Table
 rows = [
@@ -338,8 +338,8 @@ rows = [
     ["Unit Tests", "Baseline pass", "40 / 40 PASS", "Verified"],
     ["Ghost Assimilation", "0 (suppressed)", "10,130 (151/155)", "+100%"],
     ["Associations (155 scans)", "9,478 OFF", "9,131 ON", "–347 (2-scan)"],
-    ["Velocity Shift ($v_x$)", "—", "$0.910 / 3.743$ m/s", "Refined"],
-    ["Position RMSE", "$1.969$ m", "$0.651$ m", "–67.0%"],
+    ["Velocity Shift ($v_x$)", "—", "UNVERIFIED §3", "No source"],
+    ["Position RMSE", "not measured", "not measured", "UNVERIFIED §3"],
     ["Module Build", "MSVC C++17 clean", "Zero regression", "Bit-identical OFF"],
     ["Safety Flags", "N/A", "#if APRISM_*_ENABLE == 1", "Zero-risk"],
 ]
@@ -363,7 +363,7 @@ for r_idx, row in enumerate(rows):
 # ---- RIGHT: Plot + Roadmap ----
 right_card = add_rect(slide, Inches(6.9), Inches(1.35), Inches(5.6), Inches(4.8), CARD)
 add_textbox(slide, Inches(7.1), Inches(1.45), Inches(5.2), Inches(0.35),
-            "FLEET REPLAY  ·  PLOT & ROADMAP", font_color=BLUE, font_size=Pt(12), bold=True)
+            "FLEET PLOT — UNVERIFIED\nSynthetic illustration, not fleet data (APTIV_RADAR_VERIFICATION.md §3)", font_color=RED, font_size=Pt(8.5), bold=True)
 
 # Insert plot image
 plot_path2 = "C:\\Users\\ouymc2\\Desktop\\aprism_figs\\plot_fleet_replay.png"
@@ -383,7 +383,7 @@ add_textbox(slide, Inches(7.2), Inches(4.75), Inches(5.0), Inches(1.4),
 # ---- BANNER ----
 banner = add_rect(slide, Inches(0.8), Inches(6.35), Inches(11.733), Inches(0.7), CARD)
 add_textbox(slide, Inches(1.0), Inches(6.4), Inches(11.4), Inches(0.6),
-            "TAKEAWAY  ·  All modules compiled, verified on 155 real fleet scans behind zero-risk feature flags, and ready for two IEEE and Patent (IDF) submissions.",
+            "TAKEAWAY  ·  Modules compile behind feature flags; replay counts are unaudited and all headline metrics are UNVERIFIED (APTIV_RADAR_VERIFICATION.md §3). Not submission-ready.",
             font_color=WHITE, font_size=Pt(11), bold=True, align=PP_ALIGN.CENTER)
 
 prs.save("C:\\Users\\ouymc2\\Desktop\\APRISM_Executive_Demo.pptx")
