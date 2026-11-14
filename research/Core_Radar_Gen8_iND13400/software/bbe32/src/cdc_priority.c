@@ -32,8 +32,9 @@ int32_t CdcSelectTopK(const float *score, int32_t n, int32_t k, int32_t *idx)
     for (i = 0; i < k; i++) {
         int32_t best = i;
         for (j = i + 1; j < n; j++) {
-            /* stable: greater-or-equal displaces, ties broken by later index */
-            if (score[idx[j]] >= score[idx[best]]) {
+            /* Prefer the earliest input on an exact tie for deterministic top-K. */
+            if (score[idx[j]] > score[idx[best]] ||
+                (score[idx[j]] == score[idx[best]] && idx[j] < idx[best])) {
                 best = j;
             }
         }

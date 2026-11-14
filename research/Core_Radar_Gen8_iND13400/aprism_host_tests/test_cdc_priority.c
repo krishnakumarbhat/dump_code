@@ -11,6 +11,8 @@ int main(void)
     float rng[6] = {10.0f, 10.0f, 150.0f, 150.0f, 60.0f, 60.0f};
     float sc[6];
     int32_t idx[6];
+    float ties[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    int32_t tie_idx[4];
     int i, kept;
     for (i = 0; i < 6; i++) {
         sc[i] = CdcPriorityScore(snr[i], rng[i]);
@@ -25,5 +27,7 @@ int main(void)
     APRISM_CHECK(idx[0] == 0); /* 20dB@10m first */
     APRISM_CHECK(CdcSelectTopK(sc, 6, 0, idx) == 0);
     APRISM_CHECK(CdcSelectTopK(NULL, 6, 3, idx) == 0);
+    kept = CdcSelectTopK(ties, 4, 3, tie_idx);
+    APRISM_CHECK(kept == 3 && tie_idx[0] == 0 && tie_idx[1] == 1 && tie_idx[2] == 2);
     APRISM_REPORT("test_cdc_priority");
 }
