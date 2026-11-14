@@ -1,5 +1,6 @@
 /* Host test: residual estimators (mirrors Runs 15/26 demo asserts). */
 #include "aprism_test.h"
+#include <stddef.h>
 #include "residual_track_ifc.h"
 
 #include <stdio.h>

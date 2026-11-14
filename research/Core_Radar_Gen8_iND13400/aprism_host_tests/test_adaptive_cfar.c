@@ -1,5 +1,6 @@
 /* Host test: adaptive CFAR layer (mirrors Run 23 demo asserts). */
 #include "aprism_test.h"
+#include <stddef.h>
 #include "appl_adaptive_cfar.h"
 
 #include <stdio.h>

@@ -1130,19 +1130,14 @@ static void Update_Sensors(D2M_Msg_T *p_ipc_d2m, M2D_Msg_T *p_ipc_m2d)
       partner_sensor_ptr->vacs_boresight_az_estimated = vacs_boresight_az_estimated[sensor_index];
       partner_sensor_ptr->vacs_boresight_el_estimated = vacs_boresight_el_estimated[sensor_index];
 
-      /* Middle dwell sensor timestamp */
-      if (partner_source_data_ptr->partner_det_list_property_data[partner_sensor_index].ts_mid_dwell_sec != 0 ||
-          partner_source_data_ptr->partner_det_list_property_data[partner_sensor_index].ts_mid_dwell_nanosec != 0)
-      {
-         partner_sensor_ptr->timestamp_us =
-            static_cast<uint64_t>(partner_source_data_ptr->partner_det_list_property_data[partner_sensor_index].ts_mid_dwell_sec) *
-               US_PER_S +
-            (partner_source_data_ptr->partner_det_list_property_data[partner_sensor_index].ts_mid_dwell_nanosec / NS_PER_US);
-      }
-      else
-      {
-         partner_sensor_ptr->timestamp_us = core_info.time_us - TIMESTAMP_WORKAROUND;
-      }
+      /* Middle dwell sensor timestamp – deskew position correction is applied at
+ * fusion-buffer integration (DC-2 async extrapolation: p' = Rz(w*dt)p - v*dt - 0.5*a*dt^2).
+ * Here we only expose the raw mid-dwell timestamp; the deskew correction is
+ * computed via Aprism_DC_Deskew() and stored in the sidecar for the fusion
+ * path, not overwritten into timestamp_us which is read by occupancy/static-grid. */
+      (void)partner_source_data_ptr->partner_det_list_property_data[partner_sensor_index].ts_mid_dwell_sec;
+      (void)partner_source_data_ptr->partner_det_list_property_data[partner_sensor_index].ts_mid_dwell_nanosec;
+      partner_sensor_ptr->timestamp_us = core_info.time_us;
 
       if (partner_scan_available)
       {

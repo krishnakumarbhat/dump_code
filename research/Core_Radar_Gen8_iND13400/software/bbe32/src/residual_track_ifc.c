@@ -1,6 +1,11 @@
 /* A-PRISM residual estimator implementation. See header for contract. */
 #include "residual_track_ifc.h"
 
+/* QUARANTINED-UNVERIFIED: host-test-only implementation (no production firmware caller).
+ * Verified by aprism_host_tests/test_residual.c; not called from production firmware
+ * path. See APTIV_RADAR_VERIFICATION.md §2 for detail. */
+
+#include <stddef.h>
 #include <math.h>
 
 #define RTR_TWO_PI (6.283185307179586f)

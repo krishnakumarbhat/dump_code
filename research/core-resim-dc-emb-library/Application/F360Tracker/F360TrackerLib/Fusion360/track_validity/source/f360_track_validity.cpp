@@ -122,7 +122,7 @@ namespace f360_variant_A
       const int32_t trk_idx = tracker_info.active_obj_ids[iobj] - 1;
       Aprism_Resolve_Assimilated_Track(object_tracks[trk_idx].mirror_prob);
    }
-   Aprism_Reset_Det_Sidecar();
+   Aprism_Reset_Confirm_Store();
 #endif
 
       Update_Existence_Probability(tracker_info, calibrations, host, raw_detect_list.detections, object_tracks, timing_info);

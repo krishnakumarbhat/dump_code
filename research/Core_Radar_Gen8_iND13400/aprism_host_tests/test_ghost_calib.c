@@ -1,5 +1,6 @@
 /* Host test: ghost calibration kernels (mirrors Runs 24/28 fixtures). */
 #include "aprism_test.h"
+#include <stddef.h>
 #include "ghost_calib.h"
 
 #include <stdio.h>

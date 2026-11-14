@@ -1,5 +1,6 @@
 /* Host test: association enablers (mirrors Run 4 gate quantities). */
 #include "aprism_test.h"
+#include <stddef.h>
 #include "ghost_assoc_enabler.h"
 
 #include <stdio.h>

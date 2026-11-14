@@ -1,5 +1,6 @@
 /* Host test: CDC priority packing (F5 mitigation). */
 #include "aprism_test.h"
+#include <stddef.h>
 #include "cdc_priority.h"
 
 #include <stdio.h>

@@ -2,6 +2,10 @@
  * Self-contained C99 (math.h only). All angles radians, 2-D vectors [x,y].
  * Zero heap; fixed bounds. Verified by aprism_host_tests/test_ghost_calib.c.
  */
+/* QUARANTINED-UNVERIFIED: host-test-only kernels (no production firmware caller).
+ * Verified by aprism_host_tests/test_ghost_calib.c; not called from dyn_align_wrapper.c
+ * production path (GhostInverseContact, DaDualHorizonGain, DaLockDetect are used there).
+ * See APTIV_RADAR_VERIFICATION.md §2 for detail. */
 #ifndef GHOST_CALIB_H
 #define GHOST_CALIB_H
 

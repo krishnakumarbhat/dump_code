@@ -1,6 +1,7 @@
 /* A-PRISM association enabler implementation. See header for contract. */
 #include "ghost_assoc_enabler.h"
 
+#include <stddef.h>
 #include <math.h>
 
 float GhostDopplerScore(float vr_b_meas, const float *u_sb, const float *v_a,

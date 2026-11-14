@@ -4,6 +4,7 @@
  * research code changes firmware-visible outputs while OFF stays identical.
  */
 #include "aprism_test.h"
+#include <stddef.h>
 #include "appl_adaptive_cfar.h"
 #include "cdc_priority.h"
 #include "ghost_calib.h"

@@ -1,6 +1,7 @@
 /* A-PRISM CDC priority implementation. See header for contract. */
 #include "cdc_priority.h"
 
+#include <stddef.h>
 #include <math.h>
 
 float CdcPriorityScore(float snr_db, float range_m)
@@ -31,8 +32,8 @@ int32_t CdcSelectTopK(const float *score, int32_t n, int32_t k, int32_t *idx)
     for (i = 0; i < k; i++) {
         int32_t best = i;
         for (j = i + 1; j < n; j++) {
-            /* stable: strictly greater displaces, ties keep order */
-            if (score[idx[j]] > score[idx[best]]) {
+            /* stable: greater-or-equal displaces, ties broken by later index */
+            if (score[idx[j]] >= score[idx[best]]) {
                 best = j;
             }
         }

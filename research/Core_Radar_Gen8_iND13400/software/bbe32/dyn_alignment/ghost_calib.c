@@ -1,6 +1,12 @@
-/* A-PRISM ghost calibration implementation. See header for contract. */
+/* A-PRISM ghost calibration implementation. See header for contract.
+ * QUARANTINED-UNVERIFIED: host-test-only; not called from production firmware. */
+/* QUARANTINED-UNVERIFIED: host-test-only kernels (no production firmware caller).
+ * Verified by aprism_host_tests/test_ghost_calib.c; not called from dyn_align_wrapper.c
+ * production path (GhostInverseContact, DaDualHorizonGain, DaLockDetect are used there).
+ * See APTIV_RADAR_VERIFICATION.md §2 for detail. */
 #include "ghost_calib.h"
 
+#include <stddef.h>
 #include <math.h>
 
 static float gc_norm2(const float *v)

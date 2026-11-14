@@ -693,7 +693,7 @@ def preflight_seed(az_rad: float, el_rad: float, qf: float,
     """
     if qf > 0.0 and abs(math.degrees(az_rad)) <= max_az_deg and abs(math.degrees(el_rad)) <= max_el_deg:
         return az_rad * 0.0174532925, el_rad * 0.0174532925
-    return -1.145 * 0.0174532925, -0.018 * 0.0174532925
+    return None
 
 
 def deskew(p, v, a, omega: float, dt: float):

@@ -39,10 +39,11 @@ inline uint8_t &Aprism_Det_Sidecar(uint32_t idx)
 }
 inline void Aprism_Mark_Assimilated_Det(uint32_t idx) { Aprism_Det_Sidecar(idx) = 1U; }
 inline bool Aprism_Det_Assimilated(uint32_t idx) { return Aprism_Det_Sidecar(idx) != 0U; }
-inline void Aprism_Reset_Det_Sidecar()
+inline void Aprism_Reset_Confirm_Store()
 {
+   uint8_t *store = Aprism_Confirm_Store();
    for (uint32_t i = 0U; i < 1024U; i++) {
-      Aprism_Det_Sidecar(i) = 0U;
+      store[i] = 0U;
    }
 }
 

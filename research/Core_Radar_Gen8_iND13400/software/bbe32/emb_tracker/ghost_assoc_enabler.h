@@ -3,6 +3,9 @@
  * consumes: Doppler-gated pair scores + occupancy/SNR masks for CFAR.
  * Self-contained C99. Verified by aprism_host_tests/test_assoc_enabler.c.
  */
+/* QUARANTINED-UNVERIFIED: host-test-only kernels (no production firmware caller).
+ * Verified by aprism_host_tests/test_assoc_enabler.c; not called from production tracker.
+ * See APTIV_RADAR_VERIFICATION.md §2 for detail. */
 #ifndef GHOST_ASSOC_ENABLER_H
 #define GHOST_ASSOC_ENABLER_H
 
