@@ -1,0 +1,8 @@
+{
+ "data": "synthetic host harness, deterministic xorshift64 seed, not vehicle data",
+ "cfar": {"frames": 20000, "pfa_design": 0.001, "weak_snr_db": 15, "strong_snr_db": 30, "pd_weak_baseline_ca": 0.0024, "pd_weak_occupancy_aware": 0.7541, "pfa_far_baseline": 0.00096, "pfa_far_occupancy_aware": 0.00096, "pfa_beside_track_baseline": 0.00001, "pfa_beside_track_occupancy_aware": 0.00042},
+ "cdc": {"records": 400, "cap": 120, "near_strong_records": 100, "near_strong_kept": 100, "deterministic": 1, "permutation_invariant": 1, "ties_keep_input_order": 1},
+ "seed": {"no_header_unseeded": 1, "qf0_ignored": 1, "out_of_range_rejected": 1, "valid_accepted": 1, "later_invalid_keeps_latched": 1},
+ "deskew": {"n": 400, "dt_ms": 25, "ego_speed_mps": 20, "yaw_rate_radps": 0.12, "static_err_raw_m": 0.5055, "static_err_corrected_m": 0.00075, "moving_err_raw_m": 0.1816, "moving_err_corrected_m": 0.00075, "stale_dt_passthrough": 1},
+ "ghost": {"scans": 4000, "true_pair_accept_original_residual": 0.0000, "true_pair_accept_mirror_residual": 0.9998, "real_vehicle_misassoc_geometry_only": 0.7548, "real_vehicle_misassoc_with_guard": 0.0000, "true_pair_confirmed_with_guard": 0.9998}
+}

@@ -1,0 +1,67 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage{booktabs,tabularx,array,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\begin{document}
+{\Large\bfseries A-PRISM Host-Kernel Technical Brief}\\
+{\small Synthetic deterministic verification | generated from \texttt{aprism\_host\_stream\_e2e\_metrics.json}}
+\vspace{8pt}\hrule\vspace{8pt}
+\textbf{Evidence boundary.} Every number in this brief is from the deterministic synthetic host harness; these results are not vehicle, fleet, firmware, or field-performance measurements. The harness explicitly records this provenance: ``synthetic host harness, deterministic xorshift64 seed, not vehicle data''.
+
+\section*{1. Test scope and reproducibility}
+The host suite compiles and executes seven test programs using local GCC/G++: adaptive CFAR, residual track interface, CDC priority packing, ghost calibration, association enablers, an A/B comparison, and a synthetic multi-scan stream. The stream covers occupancy-aware CFAR, deterministic priority packing, seed validation, kinematic deskew, and ghost/source association guards. The suite completed with zero failures on this run. Raw run metrics are retained in the adjacent JSON file.
+
+The stream harness is intentionally synthetic and deterministic. It does not exercise a live F360 tracker-to-CFAR producer path, production radar data, firmware integration, sensor noise distributions, or a vehicle evaluation. Accordingly, the present results only verify the tested helper kernels and harness contracts.
+
+\newpage
+\section*{2. CFAR and packing results}
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metric & Observed value \\
+\midrule
+Synthetic frames & 20000 \\
+Designed false-alarm probability & 0.001 \\
+Weak-target SNR & 15 dB \\
+Weak detection probability, baseline CA & 0.0024 \\
+Weak detection probability, occupancy-aware & 0.7541 \\
+Far-cell PFA, baseline / occupancy-aware & 0.00096 / 0.00096 \\
+Beside-track PFA, baseline / occupancy-aware & 0.00001 / 0.00042 \\
+CDC candidate records / cap & 400 / 120 \\
+Near-strong records kept & 100 / 100 \\
+Determinism / permutation invariance / tie order & 1 / 1 / 1 \\
+\bottomrule
+\end{tabularx}
+
+These rates are finite-harness outputs, not statistically qualified estimates of field PFA or detection probability. In particular, synthetic scene construction and selected sample counts constrain external validity.
+
+\newpage
+\section*{3. Alignment and association guard results}
+\begin{tabularx}{\linewidth}{Xr}
+\toprule Metric & Observed value \\
+\midrule
+Deskew samples / time offset & 400 / 25 ms \\
+Static error raw / corrected & 0.5055 m / 0.00075 m \\
+Moving-object error raw / corrected & 0.1816 m / 0.00075 m \\
+Stale-time pass-through check & 1 \\
+Ghost scans & 4000 \\
+True-pair mirror residual & 0.9998 \\
+Misassociation rate, geometry only / guarded & 0.7548 / 0.0000 \\
+True-pair confirmation with guard & 0.9998 \\
+\bottomrule
+\end{tabularx}
+
+The checks demonstrate expected behavior on generated inputs. They do not establish an operational association accuracy, absolute positioning performance, or robustness to unmodeled traffic and sensor conditions.
+
+\newpage
+\section*{4. Reproduction gaps and next verification gates}
+This run does \textbf{not} reproduce the requested 100-seed dual-horizon convergence study or the 80-seed independent-truth virtual-aperture EKF study. Their exact study protocols, inputs, and source metrics were not found in the repository review. Reported targets such as approximately 41--46 versus 400 frames and 2.86 m versus 0.28 m therefore remain unverified and are deliberately excluded from this brief.
+
+A live tracker-side \texttt{Aprism\_OccMark} producer is likewise not verified: the tracker-to-CFAR mask ownership, range/Doppler bin transform, and scan lifecycle need a production interface specification. No producer call was added on assumptions alone. The stream host test exercises the CFAR consumer and synthetic occupancy kernels, not a closed loop through F360 production tracker code.
+
+\textbf{Required before stronger claims:} (i) archive the two study protocols and independent truth data; (ii) reproduce them with fixed seeds and machine-readable metrics; (iii) define and verify the tracker/CFAR mask contract; (iv) run firmware-target integration tests; and (v) separately assess any vehicle/fleet dataset under an approved evaluation protocol.
+
+\vfill\hrule\vspace{4pt}{\small Source: local host-suite run on branch \texttt{fable/aprism-verified-fixes}. This brief is a technical record of synthetic code tests, not a claim of field validation.}
+\end{document}
