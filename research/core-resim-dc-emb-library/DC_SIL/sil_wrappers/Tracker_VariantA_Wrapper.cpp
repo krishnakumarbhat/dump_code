@@ -559,23 +559,27 @@ void RunTracker() {
    UpdateSensorDetections();
 
 #if defined(APRISM_DC_ENABLE) && (APRISM_DC_ENABLE == 1)
-   // A-PRISM DC-2: per-sensor epochs from each header timestamp (ms, same
-   // seconds-rollover base as the fused stamp). dt_i = sensor - fused.
-   // Deskew runs with current-scan ego straight from veh_data (ptr_host_raw is
-   // stale here -- UpdateHostInfo runs below); sidecar-only, no fusion output
-   // touched -- position correction applies at fusion-buffer integration.
-   // ponytail: (void)ox/oy until the fusion buffer consumes the correction.
-   for (int ai = 0; ai < rspp_variant_A::MAX_NUMBER_OF_SENSORS && ai < MAX_DC_SENSORS; ai++) {
-      DetectionObj_Data_Input_T *adi = Det_Data[DC_SENSOR + ai];
-      const double sens_us = timestamp_us + (static_cast<double>(adi->dets_info.timestamp) -
-                                             static_cast<double>(det->dets_info.timestamp)) * 1e3;
-      sensors[ai].variable.timestamp_us = static_cast<uint64_t>(sens_us);
-      const float dt = static_cast<float>((sens_us - timestamp_us) * 1e-6);
-      float ox = 0.0F, oy = 0.0F;
-      Aprism_DC_Deskew(0.0F, 0.0F, veh_data->abs_speed, 0.0F, veh_data->yawrate, 0.0F, 0.0F, dt, ox, oy);
-      (void)ox;
-      (void)oy;
-      (void)Aprism_DC_Note_Dt(dt);
+   // A-PRISM DC-2: kinematic deskew for the single-timestamp DC resim path.
+   // dt_i = sensor epoch - fused epoch, from each sensor's header timestamp (ms).
+   // sensors[].variable.timestamp_us is NOT modified (occupancy and the static
+   // grid read it). The per-sensor dt and the ego motion go to the deskew
+   // sidecar; a consumer holding vehicle-frame positions calls
+   // Aprism_DC_Deskew_Apply(sensor, x, y, vrel_x, vrel_y, ox, oy) to get the
+   // position at the fused epoch. Detections here are still polar in the
+   // sensor frame, so no position is rewritten in this function.
+   {
+      Aprism_DC_Deskew_Sidecar_T &sc = Aprism_DC_Deskew_Sidecar();
+      sc.ego_speed = (veh_data->f_reverse_gear == 1) ? -veh_data->abs_speed : veh_data->abs_speed;
+      sc.yawrate   = veh_data->yawrate;
+      sc.n         = 0U;
+      for (int ai = 0; ai < rspp_variant_A::MAX_NUMBER_OF_SENSORS && ai < MAX_DC_SENSORS && ai < APRISM_DC_MAX_SENSORS; ai++) {
+         DetectionObj_Data_Input_T *adi = Det_Data[DC_SENSOR + ai];
+         const float dt = static_cast<float>((static_cast<double>(adi->dets_info.timestamp) -
+                                              static_cast<double>(det->dets_info.timestamp)) * 1e-3);
+         sc.dt_s[ai] = dt;
+         sc.n        = static_cast<uint8_t>(ai + 1);
+         (void)Aprism_DC_Note_Dt(dt);
+      }
    }
 #endif
 

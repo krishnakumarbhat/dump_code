@@ -57,19 +57,9 @@ RECU_SIL_API sil_status_e RECU_SiL_Execute(const void *input_rec, const void *ou
    std::string DGPSDecode               = getConfigParameters().DGPS_Decode_Status;
    SetOutputDataPtr(Output_Str_Ptr);
    SetRecuOutputHeaderdata();
-#if defined(APRISM_DC_ENABLE) && (APRISM_DC_ENABLE == 1)
-   // A-PRISM DC-1: live header seed lands in Tracker_VariantA_Wrapper
-   // (dets_info.AutoAlign*, QF-gated). Fallback once-only Run-17 converged
-   // seed if no header has validated yet (keeps HPCC nodes aligned on frame 1
-   // on logs without DA headers). Never overwrites a header-latched seed.
-   {
-      static bool s_fallback_done = false;
-      if (!s_fallback_done && Aprism_Seed_State().valid == 0U) {
-         (void)Aprism_DC_Preflight_Seed(-1.145F, -0.018F);
-         s_fallback_done = true;
-      }
-   }
-#endif
+   // A-PRISM DC-1: the alignment seed comes only from a validated log header
+   // (Tracker_VariantA_Wrapper, QF-gated). There is no static fallback: a log
+   // without a converged header runs unseeded, exactly like the baseline.
    if (ProcessInputData((SIL_DC_Input_Data_T *)input_rec, g_resim->Run_Mode)) {
       if (DGPSDecode == "ENABLE") {
          if (!updateRunConfig()) {

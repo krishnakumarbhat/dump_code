@@ -57,6 +57,29 @@ float Aprism_AlphaForPfa(const float *beta, int32_t n, float pfa_star);
 /* Classical CA factor (all-beta-equal special case). */
 float Aprism_CaAlpha(int32_t n, float pfa_star);
 
+/* ---- Track-conditioned occupancy mask (previous-scan tracker prediction) ----
+ * One 64-bit word per range bin, bit a = angle/doppler cell a is expected to
+ * hold target energy. Caller owns the buffer. The tracker marks the predicted
+ * cells of its confirmed tracks once per scan; CFAR reads the row. */
+typedef struct AprismOccMask_Tag {
+    uint64_t *bits;        /* caller buffer [nbins] */
+    int32_t nbins;
+} AprismOccMask_T;
+void Aprism_OccClear(AprismOccMask_T *m);
+/* Mark the inclusive cell box [r_lo..r_hi] x [a_lo..a_hi] (clipped). */
+void Aprism_OccMark(AprismOccMask_T *m, int32_t r_lo, int32_t r_hi, int32_t a_lo, int32_t a_hi);
+/* Expand row r into free_mask[0..n) (1 = track-free) and pi[0..n) (= pd where
+ * occupied, 0 elsewhere). Returns the number of occupied cells. NULL mask or an
+ * out-of-range row gives all-free (baseline behaviour). */
+int32_t Aprism_OccRow(const AprismOccMask_T *m, int32_t r, uint8_t *free_mask, float *pi,
+                      int32_t n, float pd);
+/* Reference-cell exclusion: mean of row over the window |j - cut| in
+ * (guard, guard + half] using only track-free cells. If fewer than min_refs
+ * free cells remain the plain cell-averaging window is used instead (never an
+ * empty reference). *n_used receives the number of cells averaged. */
+float Aprism_OccAwareRef(const float *row, const uint8_t *free_mask, int32_t n, int32_t cut,
+                         int32_t guard, int32_t half, int32_t min_refs, int32_t *n_used);
+
 #ifdef __cplusplus
 }
 #endif

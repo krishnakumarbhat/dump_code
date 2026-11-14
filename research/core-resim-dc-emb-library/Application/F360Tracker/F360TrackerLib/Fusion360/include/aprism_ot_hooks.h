@@ -39,6 +39,7 @@ inline uint8_t &Aprism_Det_Sidecar(uint32_t idx)
 }
 inline void Aprism_Mark_Assimilated_Det(uint32_t idx) { Aprism_Det_Sidecar(idx) = 1U; }
 inline bool Aprism_Det_Assimilated(uint32_t idx) { return Aprism_Det_Sidecar(idx) != 0U; }
+inline uint8_t *Aprism_Confirm_Store(); /* defined below */
 inline void Aprism_Reset_Confirm_Store()
 {
    uint8_t *store = Aprism_Confirm_Store();
@@ -52,6 +53,21 @@ inline float Aprism_Rank1_Residual(float px, float py, float sx, float sy, float
 {
    const float rx = px - sx - 2.0F * d * nx;
    const float ry = py - sy - 2.0F * d * ny;
+   return sqrtf(rx * rx + ry * ry);
+}
+
+/* Mirror-pair residual for a ghost g and its source s about the reflector line
+ * n.x = d (n unit, d >= 0, vehicle frame): the specular image of s is
+ * s + 2*(d - n.s)*n, so the residual is |g - s - 2*(d - n.s)*n|.
+ * Aprism_Rank1_Residual above omits the n.s term; it equals this only when the
+ * source lies on the line through the origin parallel to the reflector, and
+ * otherwise is off by 2*|n.s| (it rejects true pairs for any source with a
+ * lateral offset above tol/2). Use this function for ghost/source pairing. */
+inline float Aprism_Mirror_Residual(float gx, float gy, float sx, float sy, float nx, float ny, float d)
+{
+   const float k  = 2.0F * (d - (nx * sx + ny * sy));
+   const float rx = gx - sx - k * nx;
+   const float ry = gy - sy - k * ny;
    return sqrtf(rx * rx + ry * ry);
 }
 

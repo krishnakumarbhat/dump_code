@@ -69,6 +69,23 @@ static float aprism_cfar_beta[APRISM_CFAR_MAX_REFS];
 static float aprism_cfar_pi[APRISM_CFAR_MAX_REFS];
 static float aprism_cfar_snr[APRISM_CFAR_MAX_REFS];
 static uint8_t aprism_cfar_free[APRISM_CFAR_MAX_REFS];
+static uint8_t aprism_cfar_all_free[APRISM_CFAR_MAX_REFS];
+static uint64_t aprism_cfar_occ_bits[APRISM_CFAR_MAX_BINS];
+static AprismOccMask_T aprism_cfar_occ = {aprism_cfar_occ_bits, APRISM_CFAR_MAX_BINS};
+static bool aprism_cfar_all_free_init = false;
+
+/* Tracker feed (call once per scan, before the first Appl_Cfar_Execute of the
+ * next scan): clear, then mark the predicted range/angle cell box of each
+ * confirmed track. Not called anywhere yet: the tracker-side call site is the
+ * owner's to place; until then the mask is empty and behaviour is unchanged. */
+void Appl_Cfar_Aprism_Clear_Tracks(void)
+{
+   Aprism_OccClear(&aprism_cfar_occ);
+}
+void Appl_Cfar_Aprism_Mark_Track(int32_t r_lo, int32_t r_hi, int32_t a_lo, int32_t a_hi)
+{
+   Aprism_OccMark(&aprism_cfar_occ, r_lo, r_hi, a_lo, a_hi);
+}
 /*===========================================================================*/
 /*        Local Inline Function Definitions and Function-Like Macros         */
 /*===========================================================================*/
@@ -160,12 +177,22 @@ void Appl_Cfar_Execute(uint16_t ridx, RDD_Data_T *p_rdd_data)
       {
          nad = APRISM_CFAR_MAX_REFS;
       }
+      int32_t n_occ;
+      if (!aprism_cfar_all_free_init)
+      {
+         for (ai = 0; ai < APRISM_CFAR_MAX_REFS; ai++)
+         {
+            aprism_cfar_all_free[ai] = 1U;
+         }
+         aprism_cfar_all_free_init = true;
+      }
       for (ai = 0; ai < nad; ai++)
       {
-         aprism_cfar_row[ai]  = (float)p_rdd_data->cfar_nf_est[ridx][ai];
-         aprism_cfar_free[ai] = 1U;
-         aprism_cfar_pi[ai]   = 0.0f;
+         aprism_cfar_row[ai] = (float)p_rdd_data->cfar_nf_est[ridx][ai];
       }
+      /* Track-conditioned occupancy from the previous scan (all-free until the
+       * tracker calls Appl_Cfar_Aprism_Mark_Track; then identical to before). */
+      n_occ = Aprism_OccRow(&aprism_cfar_occ, (int32_t)ridx, aprism_cfar_free, aprism_cfar_pi, nad, 0.9f);
       Aprism_DualLoopFloor(&aprism_cfar_state, (int32_t)ridx, aprism_cfar_row, aprism_cfar_free, nad,
                            aprism_cfar_scratch);
       floor_v = aprism_cfar_floor[ridx];
@@ -193,6 +220,31 @@ void Appl_Cfar_Execute(uint16_t ridx, RDD_Data_T *p_rdd_data)
       nf_new = (floor_v > 65535.0f) ? 0xFFFFU : (uint16_t)(floor_v + 0.5f);
       for (ai = 0; ai < nad; ai++)
       {
+         /* Reference-cell exclusion: where a tracked cell sits inside this cell's
+          * reference window, rescale the threshold by (track-free reference /
+          * full reference), so a strong tracked target no longer masks its
+          * neighbours. No occupied cells in the row: skipped, baseline threshold. */
+         if (n_occ > 0)
+         {
+            int32_t n_ex = 0, n_all = 0;
+            const float ref_ex  = Aprism_OccAwareRef(aprism_cfar_row, aprism_cfar_free, nad, ai, 1, 8, 4, &n_ex);
+            const float ref_all = Aprism_OccAwareRef(aprism_cfar_row, aprism_cfar_all_free, nad, ai, 1, 8, 4, &n_all);
+            if ((n_ex != n_all) && (ref_all > 0.0f) && (ref_ex > 0.0f))
+            {
+               float ex = ref_ex / ref_all;
+               float th_ex;
+               if (ex < 0.25f)
+               {
+                  ex = 0.25f;
+               }
+               if (ex > 1.0f)
+               {
+                  ex = 1.0f;
+               }
+               th_ex = (float)p_rdd_data->cfar_thold[ridx][ai] * ex + 0.5f;
+               p_rdd_data->cfar_thold[ridx][ai] = (uint32_t)th_ex;
+            }
+         }
          /* All-free identity: thresholds untouched, only floor smoothing lands. */
          if (ratio != 1.0f)
          {

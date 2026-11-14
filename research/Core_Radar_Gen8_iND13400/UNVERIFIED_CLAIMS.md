@@ -137,3 +137,23 @@ Use these sentences instead of the removed claims:
 | `empirical_research_harness/results/RESULTS.md`, `benchmarks/*` | Explicitly labelled synthetic/simulation outputs, including their own oracle caveats. Not paper claims. |
 | `empirical_research_harness/benchmarks/hdf_track_out/*` | Values computed from HDF inputs; unrelated to the untraceable paper numbers. |
 | Prebuilt `.pptx` / `.pdf` files | Binary outputs, not generators. Rebuild after the source fixes or withhold. |
+
+## 5. Update 2026-11-14 (second pass)
+
+- Old rendered decks, paper PDFs, portfolio PDFs and the claim-bearing figures were moved to
+  `newv2/_withdrawn_unverified/` (kept as a record, not for presentation).
+- Replacement material is in `newv2/verified/`: four figures and a six-slide deck generated
+  from `aprism_host_tests/stream_e2e_metrics.json`. Every number is synthetic host-harness
+  output and is labelled so on the slide.
+- Three code defects found while building the harness, all fixed on this branch:
+  1. `emb_tracker_wrapper.cpp`: commit 241fd707 had replaced the partner sensor's measured
+     mid-dwell timestamp with `core_info.time_us`. The original logic is restored.
+  2. `sil_wrapper.cpp`: the hard-coded fallback alignment seed (-1.145, -0.018) was still
+     present. It is removed; no valid header now means no seed.
+  3. `aprism_ot_hooks.h`: the header did not compile (`Aprism_Confirm_Store` used before its
+     declaration), and `Aprism_Rank1_Residual` omitted the `n.s` term, so the ghost/source pair
+     test rejected true pairs for any source off the ego centreline. `Aprism_Mirror_Residual`
+     is the corrected test and the call site uses it.
+- Still unverified: everything on firmware. `appl_cfar_ifc.c` (occupancy mask read and
+  reference-cell exclusion) and the tracker call-site change were edited without an Xtensa or
+  Bazel build. The HTML demo pages in `newv2/` were not regenerated.

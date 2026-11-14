@@ -131,3 +131,86 @@ float Aprism_CaAlpha(int32_t n, float pfa_star)
     inv = powf(pfa_star, -1.0f / (float)n);
     return ((float)n) * (inv - 1.0f);
 }
+
+void Aprism_OccClear(AprismOccMask_T *m)
+{
+    int32_t r;
+    if ((m == NULL) || (m->bits == NULL)) {
+        return;
+    }
+    for (r = 0; r < m->nbins; r++) {
+        m->bits[r] = 0U;
+    }
+}
+
+void Aprism_OccMark(AprismOccMask_T *m, int32_t r_lo, int32_t r_hi, int32_t a_lo, int32_t a_hi)
+{
+    int32_t r, a;
+    if ((m == NULL) || (m->bits == NULL)) {
+        return;
+    }
+    if (r_lo < 0) {
+        r_lo = 0;
+    }
+    if (r_hi >= m->nbins) {
+        r_hi = m->nbins - 1;
+    }
+    if (a_lo < 0) {
+        a_lo = 0;
+    }
+    if (a_hi > 63) {
+        a_hi = 63;
+    }
+    for (r = r_lo; r <= r_hi; r++) {
+        for (a = a_lo; a <= a_hi; a++) {
+            m->bits[r] |= ((uint64_t)1U << (uint32_t)a);
+        }
+    }
+}
+
+int32_t Aprism_OccRow(const AprismOccMask_T *m, int32_t r, uint8_t *free_mask, float *pi,
+                      int32_t n, float pd)
+{
+    int32_t a, occ = 0;
+    uint64_t w = 0U;
+    if ((m != NULL) && (m->bits != NULL) && (r >= 0) && (r < m->nbins)) {
+        w = m->bits[r];
+    }
+    for (a = 0; a < n; a++) {
+        const uint8_t o = ((a < 64) && (((w >> (uint32_t)a) & 1U) != 0U)) ? 1U : 0U;
+        free_mask[a] = (uint8_t)(1U - o);
+        pi[a] = (o != 0U) ? pd : 0.0f;
+        occ += (int32_t)o;
+    }
+    return occ;
+}
+
+float Aprism_OccAwareRef(const float *row, const uint8_t *free_mask, int32_t n, int32_t cut,
+                         int32_t guard, int32_t half, int32_t min_refs, int32_t *n_used)
+{
+    int32_t j, m = 0, m_all = 0;
+    float s = 0.0f, s_all = 0.0f;
+    for (j = cut - guard - half; j <= cut + guard + half; j++) {
+        int32_t d = j - cut;
+        if (d < 0) {
+            d = -d;
+        }
+        if ((j < 0) || (j >= n) || (d <= guard)) {
+            continue;
+        }
+        s_all += row[j];
+        m_all++;
+        if (free_mask[j] != 0U) {
+            s += row[j];
+            m++;
+        }
+    }
+    if (m < min_refs) {
+        s = s_all;
+        m = m_all;
+    }
+    if (n_used != NULL) {
+        *n_used = m;
+    }
+    return (m > 0) ? (s / (float)m) : 0.0f;
+}

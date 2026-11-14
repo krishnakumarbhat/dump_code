@@ -47,8 +47,20 @@ inline uint8_t Aprism_DC_Seed_From_Header(float az, float el, unsigned qf_az, un
    return Aprism_DC_Preflight_Seed(az, el);
 }
 
-/* DC-2 rigid-body async extrapolation:
- * p_corr = Rz(w*dt)*p - v*dt - 0.5*a*dt^2 (2-D, ego frame). */
+/* DC-2 kinematic deskew (2-D, ego/vehicle frame).
+ *
+ * A detection is measured at the sensor epoch t_s and is wanted at the fused
+ * epoch t_f. dt = t_s - t_f (positive when the sensor sampled later).
+ * Between t_f and t_s the ego frame translated by v_ego*dt and yawed by w*dt,
+ * and the target moved by v_tgt*dt, so with v_rel = v_tgt - v_ego (the
+ * relative velocity a radar track carries, expressed in the ego frame):
+ *
+ *     p(t_f) = Rz(w*dt) * p(t_s) - v_rel*dt - 0.5*a_rel*dt^2
+ *
+ * A stationary target has v_rel = -v_ego, which gives the static form
+ *     p(t_f) = Rz(w*dt) * p(t_s) + v_ego*dt.
+ * Equivalently, with dt' = t_f - t_s: x_corr = x + vrel_x*dt' (plus rotation).
+ * Aprism_DC_Deskew takes the RELATIVE velocity. */
 inline void Aprism_DC_Deskew(float px, float py, float vx, float vy, float w, float ax, float ay, float dt,
                              float &ox, float &oy)
 {
@@ -56,6 +68,53 @@ inline void Aprism_DC_Deskew(float px, float py, float vx, float vy, float w, fl
    const float rx = c * px - sn * py, ry = sn * px + c * py;
    ox = rx - vx * dt - 0.5F * ax * dt * dt;
    oy = ry - vy * dt - 0.5F * ay * dt * dt;
+}
+/* Static-world form: ego speed along +x, no target velocity needed. */
+inline void Aprism_DC_Deskew_Static(float px, float py, float ego_speed, float w, float dt, float &ox, float &oy)
+{
+   Aprism_DC_Deskew(px, py, -ego_speed, 0.0F, w, 0.0F, 0.0F, dt, ox, oy);
+}
+
+/* Deskew sidecar: per-sensor dt and ego motion for the current scan. Written by
+ * the tracker wrapper, read by whoever holds vehicle-frame positions. Nothing
+ * in the baseline data path reads it, so the OFF and ON builds differ only for
+ * a consumer that calls Aprism_DC_Deskew_Apply. */
+#ifndef APRISM_DC_MAX_SENSORS
+#define APRISM_DC_MAX_SENSORS 8
+#endif
+#define APRISM_DC_MAX_ABS_DT_S 0.2F /* larger spread = stale scan, not skew: do not correct */
+struct Aprism_DC_Deskew_Sidecar_T {
+   float dt_s[APRISM_DC_MAX_SENSORS];
+   float ego_speed;
+   float yawrate;
+   uint8_t n;
+};
+inline Aprism_DC_Deskew_Sidecar_T &Aprism_DC_Deskew_Sidecar()
+{
+   static Aprism_DC_Deskew_Sidecar_T s = {{0.0F}, 0.0F, 0.0F, 0U};
+   return s;
+}
+/* Position of one detection of `sensor` at the fused epoch. vrel_*: relative
+ * velocity of the detection/track in the ego frame; pass is_static=1 when it is
+ * a stationary-world detection (then vrel is taken from the ego motion).
+ * Returns 1 if a correction was applied, 0 if the input was passed through
+ * (unknown sensor, or |dt| beyond APRISM_DC_MAX_ABS_DT_S). */
+inline uint8_t Aprism_DC_Deskew_Apply(int sensor, float px, float py, float vrel_x, float vrel_y, uint8_t is_static,
+                                      float &ox, float &oy)
+{
+   const Aprism_DC_Deskew_Sidecar_T &s = Aprism_DC_Deskew_Sidecar();
+   ox = px;
+   oy = py;
+   if ((sensor < 0) || (sensor >= (int)s.n)) return 0U;
+   const float dt = s.dt_s[sensor];
+   const float adt = dt < 0.0F ? -dt : dt;
+   if (adt > APRISM_DC_MAX_ABS_DT_S) return 0U;
+   if (is_static != 0U) {
+      Aprism_DC_Deskew_Static(px, py, s.ego_speed, s.yawrate, dt, ox, oy);
+   } else {
+      Aprism_DC_Deskew(px, py, vrel_x, vrel_y, s.yawrate, 0.0F, 0.0F, dt, ox, oy);
+   }
+   return 1U;
 }
 /* Max |dt| recorder (SiL visibility of async spread). */
 inline float Aprism_DC_Note_Dt(float dt)

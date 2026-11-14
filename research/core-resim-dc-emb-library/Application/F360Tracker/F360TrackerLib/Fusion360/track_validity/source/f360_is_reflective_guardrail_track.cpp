@@ -291,7 +291,7 @@ namespace f360_variant_A
 #if defined(APRISM_OT_ENABLE) && (APRISM_OT_ENABLE == 1)
          // A-PRISM OT-2 (N9): rank-1 invariant as a necessary pair condition.
          // Reflector line from the SEP tangent at the intersection point; the
-         // ghost/direct pair must satisfy |g - s - 2*d*n| <= tol, else the
+         // ghost/direct pair must satisfy |g - s - 2*(d - n.s)*n| <= tol, else the
          // planar similarity above is rejected as inconsistent.
          {
             float32_t tx = 1.0F, ty = tangent_slope;
@@ -307,7 +307,7 @@ namespace f360_variant_A
                ny = -ny;
                nd = -nd;
             }
-            const float32_t rank_res = Aprism_Rank1_Residual(
+            const float32_t rank_res = Aprism_Mirror_Residual(
                ghost_cand_pos.x, ghost_cand_pos.y, source_candidate.vcs_position.x, source_candidate.vcs_position.y,
                nx, ny, nd);
             if (rank_res > APRISM_OT_RANK1_TOL) {
