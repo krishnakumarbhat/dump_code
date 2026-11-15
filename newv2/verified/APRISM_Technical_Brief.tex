@@ -13,7 +13,7 @@
 \textbf{Evidence boundary.} Every number in this brief is from the deterministic synthetic host harness; these results are not vehicle, fleet, firmware, or field-performance measurements. The harness explicitly records this provenance: ``synthetic host harness, deterministic xorshift64 seed, not vehicle data''.
 
 \section*{1. Test scope and reproducibility}
-The host suite compiles and executes seven test programs using local GCC/G++: adaptive CFAR, residual track interface, CDC priority packing, ghost calibration, association enablers, an A/B comparison, and a synthetic multi-scan stream. The stream covers occupancy-aware CFAR, deterministic priority packing, seed validation, kinematic deskew, and ghost/source association guards. The suite completed with zero failures on this run. Raw run metrics are retained in the adjacent JSON file.
+The host suite compiles and executes eight test programs using local GCC/G++: adaptive CFAR, the tracker-side occupancy feed (host-only producer contract), residual track interface, CDC priority packing, ghost calibration, association enablers, an A/B comparison, and a synthetic multi-scan stream. The stream covers occupancy-aware CFAR, deterministic priority packing, seed validation, kinematic deskew, and ghost/source association guards. The suite completed with zero failures on this run. Raw run metrics are retained in the adjacent JSON file.
 
 The stream harness is intentionally synthetic and deterministic. It does not exercise a live F360 tracker-to-CFAR producer path, production radar data, firmware integration, sensor noise distributions, or a vehicle evaluation. Accordingly, the present results only verify the tested helper kernels and harness contracts.
 

@@ -17,6 +17,10 @@ gcc $CF -I software/bbe32/rdd_proc/imp/src -I software/bbe32/src -I software/bbe
   software/bbe32/rdd_proc/imp/src/appl_adaptive_cfar.c software/bbe32/src/cdc_priority.c \
   software/bbe32/dyn_alignment/ghost_calib.c aprism_host_tests/test_ab_compare.c -o "$OUT/test_ab_compare" -lm \
   && "$OUT/test_ab_compare" | tail -1 || { FAIL=$((FAIL+1)); echo "FAIL test_ab_compare"; }
+gcc $CF -I software/bbe32/rdd_proc/imp/src -I software/bbe32/emb_tracker \
+  software/bbe32/rdd_proc/imp/src/appl_adaptive_cfar.c software/bbe32/emb_tracker/aprism_occ_feed.c \
+  aprism_host_tests/test_occ_feed.c -o "$OUT/test_occ_feed" -lm \
+  && "$OUT/test_occ_feed" | tail -1 || { FAIL=$((FAIL+1)); echo "FAIL test_occ_feed"; }
 DC=../core-resim-dc-emb-library
 gcc $CF -c software/bbe32/rdd_proc/imp/src/appl_adaptive_cfar.c -o "$OUT/cfar.o" \
  && gcc $CF -c software/bbe32/src/cdc_priority.c -o "$OUT/cdc.o" \

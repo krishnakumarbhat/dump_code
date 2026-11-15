@@ -40,7 +40,7 @@ def slide(title, bullets=None, fig=None, note="Synthetic host harness on a PC. N
 
 c, d, g, k, sd = M["cfar"], M["deskew"], M["ghost"], M["cdc"], M["seed"]
 slide("A-PRISM: what is verified, and what is not", [
-    "Verified on a PC: 7 host tests pass, including an end-to-end synthetic stream test of five modules.",
+    "Verified on a PC: 8 host tests pass, including an end-to-end synthetic stream test of five modules and a tracker-feed test for the CFAR occupancy mask.",
     "Not verified: anything on firmware or on a vehicle. No Xtensa build, no SIL run, no recorded logs were available.",
     "Withdrawn: the \"155 fleet scans\" chart and every headline accuracy number from earlier drafts. They had no traceable source.",
     "Three code defects were found and fixed this week; each is on a later slide.",
@@ -73,7 +73,7 @@ slide("CDC packing and the alignment seed", [
 slide("What is needed before any performance claim", [
     "1. Build on the team network with one flag at a time and run the same recorded scenes with the flag off and on.",
     "2. Ground truth (lidar, RTK or the labelled tracker set) for detection, tracking and alignment metrics with confidence intervals.",
-    "3. Tracker-side call for the CFAR occupancy mask; a consumer for the deskew sidecar.",
+    "3. Firmware call site for the tracker-side occupancy feed (aprism_occ_feed.c is host-tested only); a consumer for the deskew sidecar.",
     "4. Alignment fast-lock needs a gain or seed input from the DABB library owner. It is not implemented today.",
     "5. Ghost guard on real multipath scenes, including same-speed traffic beyond the rail.",
 ], note="Full claim ledger: research/Core_Radar_Gen8_iND13400/UNVERIFIED_CLAIMS.md")
