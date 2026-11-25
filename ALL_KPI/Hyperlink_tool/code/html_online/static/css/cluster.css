@@ -318,9 +318,12 @@
 
 /* Remote Logs Section */
 .remote-logs-section {
-  margin-top: 20px;
+  margin-top: 14px;
   border-top: 1px solid #e0e0e0;
   padding-top: 16px;
+  flex: 1;
+  min-height: 100px;
+  flex-direction: column;
 }
 
 .remote-logs-section h3 {
@@ -457,7 +460,10 @@
 }
 
 .remote-logs-list {
-  max-height: 340px;
+  max-height: none;
+  min-height: 70px;
+  flex: 1;
+  overflow: auto;
 }
 
 .remote-log-item {
@@ -496,13 +502,24 @@
   white-space: normal;
 }
 
-.remote-log-actions {
-  display: flex;
-  align-items: center;
-  align-self: flex-start;
+.remote-log-hdf {
+  color: #0f766e;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
-.remote-log-action {
+.remote-log-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-width: 112px;
+}
+
+.remote-log-action,
+.remote-log-overlay-action {
   min-width: 74px;
   padding: 8px 12px;
   border: none;
@@ -510,6 +527,12 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.remote-log-overlay-action {
+  width: 100%;
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 .remote-log-action.add {

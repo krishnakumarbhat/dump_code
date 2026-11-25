@@ -47,6 +47,26 @@ def test_session_key_handles_hdf_report_and_g02_suffix_variants():
     assert viewer.mapping_key_from_name('IRep158_SRR_ThunderMCIP_WS11656_20251024_140453_0146_b04_HDF_Report.h5') == '20251024_140453_0146'
 
 
+def test_hdf_path_match_requires_capture_match_or_very_strong_unique_similarity():
+    from main_html import app as main
+
+    exact = {'name': 'IRep158_SRR_ThunderMCIP_WS11656_20251024_140453_0146_b05_HDF.h5', 'path': '/mnt/hdf/exact.h5'}
+    unrelated = {'name': 'IRep158_SRR_ThunderMCIP_WS11656_20251024_140453_0999_b05_HDF.h5', 'path': '/mnt/hdf/other.h5'}
+    assert main._hyperlink_match_hdf_path(['IRep158_SRR_ThunderMCIP_WS11656_20251024_140453_0146_b05_HDF_Report.h5'], [exact, unrelated]) == '/mnt/hdf/exact.h5'
+    same_timestamp_wrong_capture = {
+        'name': 'unrelated_20251024_140453_0146.h5', 'path': '/mnt/hdf/wrong.h5',
+    }
+    assert main._hyperlink_match_hdf_path(
+        ['IRep158_SRR_ThunderMCIP_WS11656_20251024_140453_0146_b05_HDF_Report.h5'],
+        [same_timestamp_wrong_capture],
+    ) == ''
+    assert main._hyperlink_match_hdf_path(['capture_without_timestamp'], [unrelated]) == ''
+    assert main._hyperlink_match_hdf_path(['capture_without_timestamp'], [
+        {'name': 'capture_without_timestamp.h5', 'path': '/mnt/hdf/one.h5'},
+        {'name': 'capture_without_timestamps.h5', 'path': '/mnt/hdf/two.h5'},
+    ]) == ''
+
+
 def test_hyperlink_scanner_supports_html_only_and_video_only(tmp_path):
     viewer = _load_viewer_module()
     html = tmp_path / 'html'
@@ -182,6 +202,10 @@ def test_remote_scan_keeps_second_html_root_and_two_best_videos(monkeypatch, tmp
             f'/mnt/video/{session}': [Attr('bus91100', True), Attr('bus91200', True)],
             f'/mnt/video/{session}/bus91100': [Attr('bus91100.mp4', False)],
             f'/mnt/video/{session}/bus91200': [Attr('bus91200.mp4', False)],
+            '/mnt/hdf': [Attr('captures', True)],
+            '/mnt/hdf/captures': [Attr(
+                f'IRep158_SRR_ThunderMCIP_WS11656_{timestamp}_b05_HDF.h5', False
+            )],
         }
 
         def listdir_attr(self, path):
@@ -198,7 +222,7 @@ def test_remote_scan_keeps_second_html_root_and_two_best_videos(monkeypatch, tmp
 
     response = main.app.test_client().post('/hyperlink/api/cluster/scan-logs', json={
         'html_path': '/mnt/reports1', 'html_path_2': '/mnt/reports2',
-        'video_path': '/mnt/video', 'output_path': '',
+        'video_path': '/mnt/video', 'hdf_path': '/mnt/hdf', 'output_path': '',
     })
 
     assert response.status_code == 200, response.get_json()
@@ -209,6 +233,42 @@ def test_remote_scan_keeps_second_html_root_and_two_best_videos(monkeypatch, tmp
     assert html2['video_path'].endswith('/bus91100/bus91100.mp4')
     assert html2['overlay_path'].endswith('/bus91200/bus91200.mp4')
     assert html2['overlay_cache_name'].startswith('comparison/')
+    assert html2['hdf_path'] == f'/mnt/hdf/captures/IRep158_SRR_ThunderMCIP_WS11656_{timestamp}_b05_HDF.h5'
+
+
+def test_remote_video_scan_returns_more_than_ten_thousand_indexed_files(monkeypatch, tmp_path):
+    from main_html import app as main
+
+    class Attr:
+        def __init__(self, filename, is_dir):
+            import stat
+            self.filename = filename
+            self.st_mode = stat.S_IFDIR if is_dir else stat.S_IFREG
+            self.st_size = 1
+
+    class Sftp:
+        def listdir_attr(self, path):
+            if path == '/mnt/video':
+                return [Attr('ThunderMCIP_WS11656_20251024_140453_0146_g02', True)]
+            if path.endswith('_g02'):
+                return [Attr(f'clip{index:05}.mp4', False) for index in range(10001)]
+            return []
+
+    fake_session = {'sftp': Sftp(), 'ssh': None, 'server': 'southfield'}
+    monkeypatch.setattr(main, '_hyperlink_get_live_session', lambda _user: fake_session)
+    monkeypatch.setattr(main, '_hyperlink_saved_pairs', lambda: [])
+    cache = tmp_path / 'cache'
+    cache.mkdir()
+    monkeypatch.setattr(main, '_hyperlink_get_user_dirs', lambda: (str(cache), str(cache / 'html'), str(cache / 'video')))
+
+    response = main.app.test_client().post('/hyperlink/api/cluster/scan-logs', json={
+        'video_path': '/mnt/video',
+    })
+
+    assert response.status_code == 200, response.get_json()
+    result = response.get_json()
+    assert len(result['logs']) == 10001
+    assert result['truncated'] is False
 
 
 def test_session_keys_cover_mcip_suffix_variations_and_duplicate_reports():
@@ -315,6 +375,7 @@ def test_browser_transcode_limits_threads_and_reuses_completed_cache(monkeypatch
     monkeypatch.setattr(main.subprocess, 'run', run)
     result = main._hyperlink_prepare_browser_video(str(source))
     assert Path(result).read_bytes() == b'avc1'
+    monkeypatch.setattr(main, '_hyperlink_video_marker_sample', lambda _: pytest.fail('A warm browser cache must not reread the source'))
     assert main._hyperlink_prepare_browser_video(str(source)) == result
     assert len(calls) == 1
 
@@ -375,20 +436,24 @@ def test_hyperlink_video_route_resolves_and_serves_nested_cache_path(monkeypatch
     assert ranged.headers['Content-Range'] == 'bytes 1-3/11'
 
 
-def test_hyperlink_video_large_open_range_is_bounded(monkeypatch, tmp_path):
+@pytest.mark.parametrize(('cluster', 'limit_kib'), [('krakow', 256), ('southfield', 1024)])
+def test_hyperlink_video_large_open_range_is_bounded(monkeypatch, tmp_path, cluster, limit_kib):
     from main_html import app as main
 
     video_root = tmp_path / 'video'
     path = video_root / 'large.mp4'
     path.parent.mkdir(parents=True)
-    path.write_bytes(b'x' * (1024 * 1024))
+    path.write_bytes(b'x' * (2 * 1024 * 1024))
+    monkeypatch.setattr(main, 'detect_environment_cluster', lambda: cluster)
     monkeypatch.setattr(main, '_hyperlink_get_user_dirs', lambda: (str(tmp_path), str(tmp_path / 'html'), str(video_root)))
     response = main.app.test_client().get('/hyperlink/data/video/large.mp4', headers={'Range': 'bytes=0-'})
 
     assert response.status_code == 206
-    assert len(response.data) == 256 * 1024
-    assert response.headers['Content-Range'] == 'bytes 0-262143/1048576'
-    assert response.headers['Content-Length'] == str(256 * 1024)
+    limit = limit_kib * 1024
+    assert len(response.data) == limit
+    assert response.headers['Content-Range'] == f'bytes 0-{limit - 1}/2097152'
+    assert response.headers['Content-Length'] == str(limit)
+    assert response.headers['Cache-Control'].startswith('private')
 
 
 def test_hyperlink_video_chunk_returns_200(monkeypatch, tmp_path):

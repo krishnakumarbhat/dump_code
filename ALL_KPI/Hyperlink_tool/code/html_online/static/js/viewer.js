@@ -2,10 +2,7 @@
 
 let mappings = {};
 let currentKey = null;
-let currentImages = [];
-let currentImageIndex = 0;
 let remoteLogs = {};
-let remoteLogVisibleCount = 100;
 let vlmInFlight = false;
 let vlmEnabled = true;
 let vlmModelDir = '';
@@ -163,7 +160,6 @@ function initializeUI() {
   initializeSavedRailWidth();
   setSavedRailOpen(savedRailOpen);
   setupExpandButtons();
-  setupImageModal();
 }
 
 function setupEventListeners() {
@@ -177,13 +173,6 @@ function setupEventListeners() {
   setupSavedRailResizer();
   window.addEventListener('resize', handleViewportResize);
 
-  document.getElementById('sensorFilter').addEventListener('change', function () {
-    const entry = mappings[currentKey];
-    if (entry) {
-      buildSensorGrid(entry, this.value);
-    }
-  });
-
   document.getElementById('editCommentBtn').addEventListener('click', function () {
     const box = document.getElementById('commentBox');
     box.readOnly = false;
@@ -193,7 +182,8 @@ function setupEventListeners() {
   document.getElementById('generateVlmBtn').addEventListener('click', function () {
     generateVlmDescription(false);
   });
-  document.getElementById('openHtmlBtn').addEventListener('click', openHtmlPreview);
+  document.getElementById('openHtmlBtn').addEventListener('click', () => openHtmlPreview(false));
+  document.getElementById('openHtml2Btn').addEventListener('click', () => openHtmlPreview(true));
   document.getElementById('compareHtmlBtn').addEventListener('click', openHtmlComparison);
   document.getElementById('htmlCompareClose').addEventListener('click', closeHtmlComparison);
   document.getElementById('htmlCompareModal').addEventListener('click', function (event) {
@@ -355,6 +345,8 @@ function setupSavedRailResizer() {
 
 function renderSavedList() {
   const list = document.getElementById('savedList');
+  const count = document.getElementById('savedLogCount');
+  if (count) count.textContent = '(' + Object.keys(mappings).length + ')';
   const query = (document.getElementById('savedSearchInput').value || '').trim().toLowerCase();
   list.innerHTML = '';
 
@@ -492,13 +484,10 @@ function loadVideoIntoPlayer(video, entry, label, options) {
   ++state.token;
   clearVideoBlobUrl(slot);
   video.pause();
-  video.removeAttribute('src');
-  video.load();
-
   const videoInfo = document.getElementById(infoId);
   videoInfo.textContent = 'Loading video...';
 
-  video.preload = 'metadata';
+  video.preload = slot === 'primary' ? 'auto' : 'metadata';
   video.src = browserVideoUrl(entry[urlKey]);
   video.load();
   // Keep Loading visible until onloadedmetadata/onerror confirms the outcome.
@@ -582,7 +571,6 @@ async function updateScenario(key) {
   const videoInfo = document.getElementById('videoInfo');
   const overlayVideoInfo = document.getElementById('overlayVideoInfo');
   const commentBox = document.getElementById('commentBox');
-  const sensorGrid = document.getElementById('sensorGrid');
 
   if (!currentKey) {
     resetVideoPlayer(video, 'videoInfo', 'No video', 'primary');
@@ -592,8 +580,6 @@ async function updateScenario(key) {
     toolbarMeta.textContent = 'Scan matching HTML and video paths, then add the logs you want to keep.';
     commentBox.value = '';
     document.getElementById('commentPath').textContent = '';
-    sensorGrid.innerHTML = '<div class="no-data">No images available</div>';
-    updateSensorFilter(null);
     setVlmStatus(vlmEnabled ? '' : 'AI video description is disabled for this session.', vlmEnabled ? '' : 'error');
     setVlmBusy(false);
     updateHtmlCompareButton(null);
@@ -657,75 +643,8 @@ async function updateScenario(key) {
     });
   }
 
-  updateSensorFilter(entry);
-  buildSensorGrid(entry, 'all');
   await loadExistingComment(entry);
   setVlmStatus(vlmEnabled ? '' : 'AI video description is disabled for this session.', vlmEnabled ? '' : 'error');
-}
-
-function updateSensorFilter(entry) {
-  const select = document.getElementById('sensorFilter');
-  select.innerHTML = '<option value="all">All</option>';
-  if (!entry || !entry.images) {
-    return;
-  }
-  Object.keys(entry.images).sort().forEach(function (sensor) {
-    const option = document.createElement('option');
-    option.value = sensor;
-    option.textContent = sensor.charAt(0).toUpperCase() + sensor.slice(1);
-    select.appendChild(option);
-  });
-}
-
-function buildSensorGrid(entry, filter) {
-  const grid = document.getElementById('sensorGrid');
-  grid.innerHTML = '';
-  currentImages = [];
-  if (!entry || !entry.images) {
-    grid.innerHTML = '<div class="no-data">No images available</div>';
-    grid.removeAttribute('data-count');
-    return;
-  }
-
-  const images = entry.images || {};
-  const sensors = filter === 'all' ? Object.keys(images) : [filter];
-  sensors.forEach(function (sensor) {
-    if (!images[sensor]) {
-      return;
-    }
-    Object.entries(images[sensor]).forEach(function (imageEntry) {
-      const position = imageEntry[0];
-      const imgPath = imageEntry[1];
-      currentImages.push({ path: imgPath, sensor: sensor, position: position });
-      const imageIndex = currentImages.length - 1;
-
-      const card = document.createElement('div');
-      card.className = 'sensor-card';
-      card.addEventListener('click', function () {
-        openImageModal(imageIndex);
-      });
-
-      const img = document.createElement('img');
-      img.src = imgPath;
-      img.alt = sensor + ' - ' + position;
-      img.loading = 'lazy';
-
-      const label = document.createElement('div');
-      label.className = 'sensor-card-label';
-      label.textContent = sensor.toUpperCase() + ' - ' + position;
-
-      card.appendChild(img);
-      card.appendChild(label);
-      grid.appendChild(card);
-    });
-  });
-
-  if (currentImages.length === 0) {
-    grid.innerHTML = '<div class="no-data">No images for this filter</div>';
-    grid.removeAttribute('data-count');
-  } else {
-    grid.setAttribute('data-count', String(currentImages.length));
-  }
 }
 
 async function loadExistingComment(entry) {
@@ -892,13 +811,30 @@ async function generateVlmDescription(force) {
   }
 }
 
-function openHtmlPreview() {
+function htmlReportForDirectory(entry, second) {
+  return htmlReportsForEntry(entry).find(report => {
+    const folder = report.folder || (entry && entry.html_folder) || '';
+    return folder.startsWith('html2__') === second;
+  });
+}
+
+function openHtmlPreview(second) {
   const entry = mappings[currentKey];
-  if (!entry || !entry.html_files || entry.html_files.length === 0) {
-    showNotification('No HTML files available.', 'error');
+  const report = htmlReportForDirectory(entry, second);
+  if (!report) {
+    showNotification('No saved HTML report available for this directory.', 'error');
     return;
   }
-  window.open(entry.html_files[0], '_blank');
+  window.open(htmlReportUrl(report.url), '_blank', 'noopener');
+}
+
+function htmlReportType(report) {
+  const name = ((report && report.folder) || '') + ' ' + ((report && report.name) || '');
+  if (/ground[\s_-]*truth|\btruth\b|\bgt\b/i.test(name)) return 'Ground Truth';
+  if (/\btracker\b/i.test(name)) return 'Tracker';
+  if (/\bvehicle\b/i.test(name)) return 'Vehicle';
+  if (/\bvirtual\b/i.test(name)) return 'Virtual';
+  return '';
 }
 
 function htmlReportsForEntry(entry) {
@@ -909,12 +845,18 @@ function htmlReportsForEntry(entry) {
 }
 
 function updateHtmlCompareButton(entry) {
+  [[false, 'openHtmlBtn'], [true, 'openHtml2Btn']].forEach(([second, id]) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.disabled = !htmlReportForDirectory(entry, second);
+    button.title = button.disabled ? 'Add a matching report from this directory first.' : 'Open the matching saved report.';
+  });
   const button = document.getElementById('compareHtmlBtn');
   if (!button) return;
   const count = htmlReportsForEntry(entry).length;
   button.disabled = count < 2;
   button.title = count < 2 ? 'Two HTML reports are needed for comparison.' : 'Compare two HTML reports side by side.';
-  button.textContent = count >= 2 ? '▤ Compare HTML Reports (' + count + ')' : '▤ Compare HTML Reports';
+  button.textContent = count >= 2 ? 'Compare side by side (' + count + ')' : 'Compare side by side';
 }
 
 function openHtmlComparison() {
@@ -931,9 +873,12 @@ function openHtmlComparison() {
       const option = document.createElement('option');
       option.value = htmlReportUrl(report.url);
       const reportFolder = report.folder || '';
-      const folderLabel = reportFolder.startsWith('html2__')
-        ? 'HTML 2 · ' + reportFolder.slice('html2__'.length)
-        : (reportFolder ? 'HTML 1 · ' + reportFolder : '');
+      const reportType = htmlReportType(report);
+      const folderLabel = reportType
+        ? reportType + ' HTML'
+        : (reportFolder.startsWith('html2__')
+          ? 'HTML 2 · ' + reportFolder.slice('html2__'.length)
+          : (reportFolder ? 'HTML 1 · ' + reportFolder : ''));
       option.textContent = (folderLabel ? folderLabel + ' · ' : '') + report.name;
       select.appendChild(option);
       if (reportIndex === index) select.value = htmlReportUrl(report.url);
@@ -953,9 +898,16 @@ function updateHtmlComparisonFrames() {
     const select = document.getElementById('htmlCompareSelect' + slot);
     const frame = document.getElementById('htmlCompareFrame' + slot);
     const heading = document.getElementById('htmlCompareHeading' + slot);
+    const label = document.getElementById('htmlCompareLabel' + slot);
     if (!select || !frame) return;
     frame.src = select.value || 'about:blank';
-    if (heading) heading.textContent = select.options[select.selectedIndex]?.textContent || ('Report ' + slot);
+    const selectedLabel = select.options[select.selectedIndex]?.textContent || '';
+    const typeMatch = selectedLabel.match(/^(Ground Truth|Tracker|Vehicle|Virtual) HTML/);
+    if (label) label.textContent = typeMatch ? typeMatch[1] + ' HTML' : ('HTML report ' + slot);
+    if (heading) {
+      heading.textContent = typeMatch ? typeMatch[1] + ' HTML' : (selectedLabel || ('HTML report ' + slot));
+    }
+    frame.title = typeMatch ? typeMatch[1] + ' HTML report' : ('HTML report ' + slot);
   });
 }
 
@@ -978,67 +930,6 @@ function setupExpandButtons() {
       button.textContent = box.classList.contains('expanded') ? '✕' : '⛶';
     });
   });
-}
-
-function setupImageModal() {
-  const modal = document.getElementById('imageModal');
-  modal.querySelector('.image-modal-close').addEventListener('click', closeImageModal);
-  modal.querySelector('.image-modal-nav.prev').addEventListener('click', function () {
-    navigateModal(-1);
-  });
-  modal.querySelector('.image-modal-nav.next').addEventListener('click', function () {
-    navigateModal(1);
-  });
-  modal.addEventListener('click', function (event) {
-    if (event.target === modal) {
-      closeImageModal();
-    }
-  });
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      if (modal.classList.contains('active')) {
-        closeImageModal();
-      }
-      if (document.getElementById('clusterModal').classList.contains('active')) {
-        closeClusterModal();
-      }
-      return;
-    }
-    if (!modal.classList.contains('active')) {
-      return;
-    }
-    if (event.key === 'ArrowLeft') {
-      navigateModal(-1);
-    } else if (event.key === 'ArrowRight') {
-      navigateModal(1);
-    }
-  });
-}
-
-function openImageModal(index) {
-  if (!currentImages[index]) {
-    return;
-  }
-  currentImageIndex = index;
-  const modal = document.getElementById('imageModal');
-  const img = modal.querySelector('img');
-  const info = modal.querySelector('.image-modal-info');
-  const imageData = currentImages[index];
-  img.src = imageData.path;
-  info.textContent = imageData.sensor.toUpperCase() + ' - ' + imageData.position + ' (' + (index + 1) + '/' + currentImages.length + ')';
-  modal.classList.add('active');
-}
-
-function closeImageModal() {
-  document.getElementById('imageModal').classList.remove('active');
-}
-
-function navigateModal(direction) {
-  if (!currentImages.length) {
-    return;
-  }
-  currentImageIndex = (currentImageIndex + direction + currentImages.length) % currentImages.length;
-  openImageModal(currentImageIndex);
 }
 
 async function openClusterModal() {
@@ -1066,6 +957,7 @@ function applyClusterStatus(data) {
   const html2El = document.getElementById('remoteHtmlPath2Input');
   const videoEl = document.getElementById('remoteVideoPathInput');
   const overlayEl = document.getElementById('remoteOverlayPathInput');
+  const hdfEl = document.getElementById('remoteHdfPathInput');
   const outputEl = document.getElementById('outputPathInput');
   const netIdEl = document.getElementById('netIdInput');
   const authNetIdDisplay = document.getElementById('authNetIdDisplay');
@@ -1080,6 +972,9 @@ function applyClusterStatus(data) {
   }
   if (overlayEl && !overlayEl.value && data.overlay_path) {
     overlayEl.value = data.overlay_path;
+  }
+  if (hdfEl && !hdfEl.value && data.hdf_path) {
+    hdfEl.value = data.hdf_path;
   }
   if (outputEl) {
     outputEl.value = data.output_root || '';
@@ -1260,6 +1155,7 @@ async function clusterConnect() {
   const htmlPath2 = document.getElementById('remoteHtmlPath2Input').value.trim();
   const videoPath = document.getElementById('remoteVideoPathInput').value.trim();
   const overlayPath = document.getElementById('remoteOverlayPathInput').value.trim();
+  const hdfPath = document.getElementById('remoteHdfPathInput').value.trim();
   const outputPath = document.getElementById('outputPathInput').value.trim();
   const authContext = await resolveClusterAuthContext(true);
   const netId = authContext.netId;
@@ -1290,6 +1186,7 @@ async function clusterConnect() {
         html_path_2: htmlPath2,
         video_path: videoPath,
         overlay_path: overlayPath,
+        hdf_path: hdfPath,
         output_path: outputPath,
         hyperlink_ai_enabled: document.getElementById('hyperlinkAiEnabled').checked,
         net_id: netId,
@@ -1347,7 +1244,6 @@ async function clusterDisconnect() {
   try {
     await fetch(apiPath('api/cluster/disconnect'), { method: 'POST' });
     remoteLogs = {};
-    remoteLogVisibleCount = 100;
     document.getElementById('remoteLogsList').innerHTML = '';
     document.getElementById('remoteLogsSection').style.display = 'none';
     document.getElementById('passwordInput').value = '';
@@ -1365,6 +1261,7 @@ async function scanRemoteLogs(skipConnect) {
   const htmlPath2 = document.getElementById('remoteHtmlPath2Input').value.trim();
   const videoPath = document.getElementById('remoteVideoPathInput').value.trim();
   const overlayPath = document.getElementById('remoteOverlayPathInput').value.trim();
+  const hdfPath = document.getElementById('remoteHdfPathInput').value.trim();
   const outputPath = document.getElementById('outputPathInput').value.trim();
 
   if (!htmlPath && !htmlPath2 && !videoPath) {
@@ -1389,6 +1286,7 @@ async function scanRemoteLogs(skipConnect) {
         html_path_2: htmlPath2,
         video_path: videoPath,
         overlay_path: overlayPath,
+        hdf_path: hdfPath,
         output_path: outputPath,
         hyperlink_ai_enabled: document.getElementById('hyperlinkAiEnabled').checked,
       })
@@ -1399,13 +1297,13 @@ async function scanRemoteLogs(skipConnect) {
       throw new Error(data.error || 'Scan failed');
     }
     remoteLogs = data.logs || {};
-    remoteLogVisibleCount = 100;
     displayRemoteLogs();
-    const scanNote = data.truncated ? ' Scan limit reached; narrow the selected folder for the rest.' : '';
     const unreadableNote = data.unreadable_dirs ? ' ' + data.unreadable_dirs + ' directories were unreadable.' : '';
     showClusterMessage((htmlPath || htmlPath2) && videoPath
-      ? 'Found ' + Object.keys(remoteLogs).length + ' matching pairs.' + scanNote + unreadableNote
-      : 'Found ' + Object.keys(remoteLogs).length + ' ' + (htmlPath || htmlPath2 ? 'HTML' : 'video') + ' entries.' + scanNote + unreadableNote, 'success');
+      ? 'Loaded ' + Object.keys(remoteLogs).length + ' matched logs.' + unreadableNote
+      : 'Loaded ' + Object.keys(remoteLogs).length + ' ' + (htmlPath || htmlPath2 ? 'HTML' : 'video') + ' entries.' + unreadableNote, 'success');
+    setSavedRailOpen(true);
+    closeClusterModal();
   } catch (error) {
     hideLoading();
     showClusterMessage('Scan error: ' + error.message, 'error');
@@ -1422,9 +1320,11 @@ function displayRemoteLogs() {
     const rightName = (remoteLogs[right] && remoteLogs[right].name) || right;
     return leftName.localeCompare(rightName);
   });
+  const heading = document.getElementById('remoteLogsHeading');
+  if (heading) heading.textContent = 'Scan Results (' + logKeys.length + ')';
 
   if (!logKeys.length) {
-    section.style.display = 'block';
+    section.style.display = 'flex';
     const empty = document.createElement('div');
     empty.className = 'remote-log-status';
     empty.textContent = 'No supported media found in the selected root.';
@@ -1432,9 +1332,9 @@ function displayRemoteLogs() {
     return;
   }
 
-  section.style.display = 'block';
+  section.style.display = 'flex';
   const fragment = document.createDocumentFragment();
-  logKeys.slice(0, remoteLogVisibleCount).forEach(function (key) {
+  logKeys.forEach(function (key, index) {
     const log = remoteLogs[key];
     const item = document.createElement('div');
     item.className = 'remote-log-item' + (log.saved ? ' cached' : '');
@@ -1445,7 +1345,7 @@ function displayRemoteLogs() {
 
     const title = document.createElement('div');
     title.className = 'remote-log-title';
-    title.textContent = log.name || key;
+    title.textContent = (index + 1) + '. ' + (log.name || key);
     title.title = title.textContent;
 
     const path = document.createElement('div');
@@ -1470,9 +1370,15 @@ function displayRemoteLogs() {
           ? 'Single media: add downloads available files only'
           : (log.has_overlay ? 'Ready to add with overlay' : 'Ready to add')));
 
+    const hdf = document.createElement('div');
+    hdf.className = 'remote-log-hdf';
+    hdf.textContent = log.hdf_path ? 'HDF match: ' + log.hdf_path : (document.getElementById('remoteHdfPathInput').value.trim() ? 'No confident HDF match' : '');
+    hdf.title = hdf.textContent;
+
     body.appendChild(title);
     body.appendChild(path);
     body.appendChild(overlay);
+    if (hdf.textContent) body.appendChild(hdf);
     body.appendChild(status);
 
     const actions = document.createElement('div');
@@ -1487,28 +1393,27 @@ function displayRemoteLogs() {
     });
 
     actions.appendChild(actionButton);
+    if (log.saved && log.saved_id) {
+      const overlayButton = document.createElement('button');
+      overlayButton.type = 'button';
+      overlayButton.className = 'remote-log-overlay-action';
+      overlayButton.textContent = log.has_overlay ? 'Replace Overlay' : 'Attach Overlay';
+      overlayButton.addEventListener('click', function () {
+        attachOverlay(log.saved_id, {
+          saved_id: log.saved_id,
+          has_overlay: log.has_overlay,
+          remote_overlay_path: log.overlay_path || '',
+          overlay_video_name: log.overlay_name || '',
+        });
+      });
+      actions.appendChild(overlayButton);
+    }
     item.appendChild(body);
     item.appendChild(actions);
     fragment.appendChild(item);
   });
 
-  const rootsMatched = logKeys.length > 0 && logKeys.every(function (key) {
-    return !remoteLogs[key].html_missing && !remoteLogs[key].video_missing;
-  });
-  const heading = document.getElementById('remoteLogsHeading');
-  if (heading) heading.textContent = rootsMatched ? 'Matching Pairs' : 'Scanned Media';
   list.appendChild(fragment);
-  if (logKeys.length > remoteLogVisibleCount) {
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.className = 'btn-secondary';
-    more.textContent = 'Show next 100 (' + (logKeys.length - remoteLogVisibleCount) + ' remaining)';
-    more.addEventListener('click', function () {
-      remoteLogVisibleCount += 100;
-      displayRemoteLogs();
-    });
-    list.appendChild(more);
-  }
 }
 
 async function downloadLog(key) {

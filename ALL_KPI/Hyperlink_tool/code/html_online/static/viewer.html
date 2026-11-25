@@ -4,8 +4,8 @@
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <title>Hyperlink Stream</title>
-  <link rel='stylesheet' href='/hyperlink/static/css/viewer.css?v=20261119_stream_203'>
-  <link rel='stylesheet' href='/hyperlink/static/css/cluster.css?v=20261119_stream_203'>
+  <link rel='stylesheet' href='/hyperlink/static/css/viewer.css?v=20261125_reports_206'>
+  <link rel='stylesheet' href='/hyperlink/static/css/cluster.css?v=20261124_stream_204'>
 </head>
 <body>
   <div class='page'>
@@ -15,13 +15,17 @@
       <div class='saved-rail-header'>
         <div>
           <div class='saved-rail-eyebrow'>Stream</div>
-          <h2>Saved Logs</h2>
+          <h2>Saved Logs <span id='savedLogCount'>(0)</span></h2>
         </div>
         <button id='savedRailClose' class='saved-rail-close' type='button' aria-label='Hide stream list'>×</button>
       </div>
       <div class='saved-search-wrap'>
         <input id='savedSearchInput' class='saved-search' type='search' placeholder='Search log names'>
       </div>
+      <section id='remoteLogsSection' class='remote-logs-section' style='display: none;'>
+        <h3 id='remoteLogsHeading'>Scan Results (0)</h3>
+        <div id='remoteLogsList' class='remote-logs-list'></div>
+      </section>
       <div id='savedList' class='saved-list'>
         <div class='saved-empty'>No saved logs yet.</div>
       </div>
@@ -74,27 +78,14 @@
           </div>
         </div>
 
-        <div class='right-column'>
-          <div class='box image-box'>
-            <button class='expand-btn' type='button'>⛶</button>
-            <div class='image-header'>
-              <label for='sensorFilter'>Sensor</label>
-              <select id='sensorFilter'>
-                <option value='all'>All</option>
-              </select>
-            </div>
-            <div id='sensorGrid' class='sensor-grid'></div>
-          </div>
-        </div>
       </div>
     </div>
 
-    <button id='openHtmlBtn' class='open-html-btn' type='button'>
-      <span>📄</span> Open HTML Report
-    </button>
-    <button id='compareHtmlBtn' class='compare-html-btn' type='button' disabled title='Two HTML reports are needed for comparison.'>
-      <span>▤</span> Compare HTML Reports
-    </button>
+    <div class='report-actions' aria-label='HTML reports'>
+      <button id='openHtmlBtn' class='open-html-btn' type='button' disabled>Ground Truth vs Tracker HTML</button>
+      <button id='openHtml2Btn' class='open-html-btn' type='button' disabled>Vehicle vs Virtual HTML</button>
+      <button id='compareHtmlBtn' class='compare-html-btn' type='button' disabled title='Two HTML reports are needed for comparison.'>Compare side by side</button>
+    </div>
   </div>
 
   <div id='htmlCompareModal' class='html-compare-modal' role='dialog' aria-modal='true' aria-labelledby='htmlCompareTitle'>
@@ -105,27 +96,19 @@
       </div>
       <div class='html-compare-grid'>
         <section class='html-compare-panel'>
-          <label for='htmlCompareSelectA'>HTML report 1</label>
+          <label id='htmlCompareLabelA' for='htmlCompareSelectA'>HTML report A</label>
           <select id='htmlCompareSelectA'></select>
           <h3 id='htmlCompareHeadingA'>Report 1</h3>
           <iframe id='htmlCompareFrameA' title='First HTML report' sandbox='allow-scripts' src='about:blank'></iframe>
         </section>
         <section class='html-compare-panel'>
-          <label for='htmlCompareSelectB'>HTML report 2</label>
+          <label id='htmlCompareLabelB' for='htmlCompareSelectB'>HTML report B</label>
           <select id='htmlCompareSelectB'></select>
           <h3 id='htmlCompareHeadingB'>Report 2</h3>
           <iframe id='htmlCompareFrameB' title='Second HTML report' sandbox='allow-scripts' src='about:blank'></iframe>
         </section>
       </div>
     </div>
-  </div>
-
-  <div id='imageModal' class='image-modal'>
-    <span class='image-modal-close'>&times;</span>
-    <span class='image-modal-nav prev'>❮</span>
-    <img src='' alt='Full size image'>
-    <span class='image-modal-nav next'>❯</span>
-    <div class='image-modal-info'></div>
   </div>
 
   <div id='clusterModal' class='modal-overlay'>
@@ -150,11 +133,11 @@
       <div id='clusterPanel' class='cluster-panel active'>
         <div class='connection-form stream-form'>
           <div class='form-group'>
-            <label for='remoteHtmlPathInput'>HTML reports directory <span class='field-optional'>Optional</span></label>
+            <label for='remoteHtmlPathInput'>Ground Truth vs Tracker HTML directory <span class='field-optional'>Optional</span></label>
             <div class='path-input-row'><input type='text' id='remoteHtmlPathInput' placeholder='/mnt/.../HTMLoutput'><button class='path-browse-btn' type='button' data-browse-path='remoteHtmlPathInput'>Browse</button></div>
           </div>
           <div class='form-group'>
-            <label for='remoteHtmlPath2Input'>HTML reports directory 2 <span class='field-optional'>Optional · similar report or DGPS HTML</span></label>
+            <label for='remoteHtmlPath2Input'>Vehicle vs Virtual HTML directory <span class='field-optional'>Optional</span></label>
             <div class='path-input-row'><input type='text' id='remoteHtmlPath2Input' placeholder='/mnt/.../DGPS_HTML'><button class='path-browse-btn' type='button' data-browse-path='remoteHtmlPath2Input'>Browse</button></div>
           </div>
           <div class='form-group'>
@@ -164,6 +147,10 @@
           <div class='form-group'>
             <label for='remoteOverlayPathInput'>Video Overlay Path <span class='field-optional'>Optional</span></label>
             <div class='path-input-row'><input type='text' id='remoteOverlayPathInput' placeholder='/net/.../new_db/video_overlay'><button class='path-browse-btn' type='button' data-browse-path='remoteOverlayPathInput'>Browse</button></div>
+          </div>
+          <div class='form-group'>
+            <label for='remoteHdfPathInput'>HDF directory <span class='field-optional'>Optional · show matched path only</span></label>
+            <div class='path-input-row'><input type='text' id='remoteHdfPathInput' placeholder='/mnt/.../HDF'><button class='path-browse-btn' type='button' data-browse-path='remoteHdfPathInput'>Browse</button></div>
           </div>
           <div class='form-group'>
             <label for='outputPathInput'>Viewer cache root <span class='field-optional'>Optional</span></label>
@@ -176,7 +163,7 @@
           <input type='hidden' id='netIdInput' value=''>
           <div class='form-actions'>
             <button id='clusterScanBtn' class='btn-primary' type='button'>
-              <span class='btn-icon'>🔍</span> Scan Logs
+              <span class='btn-icon'>🔍</span> Load matched logs
             </button>
             <button id='clusterResetBtn' class='btn-secondary' type='button'>Reset Session</button>
           </div>
@@ -200,10 +187,6 @@
           </div>
         </div>
 
-        <div id='remoteLogsSection' class='remote-logs-section' style='display: none;'>
-          <h3 id='remoteLogsHeading'>Matching Pairs</h3>
-          <div id='remoteLogsList' class='remote-logs-list'></div>
-        </div>
       </div>
 
       <div id='localPanel' class='cluster-panel'>
@@ -242,6 +225,6 @@
     </div>
   </div>
 
-  <script src='/hyperlink/static/js/viewer.js?v=20261119_stream_203'></script>
+  <script src='/hyperlink/static/js/viewer.js?v=20261125_reports_206'></script>
 </body>
 </html>

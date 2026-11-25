@@ -21,6 +21,8 @@ import posixpath
 import time
 import shlex
 import re
+import difflib
+from functools import lru_cache
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from typing import Optional
@@ -1825,13 +1827,12 @@ def _stream_video_file(file_path: str):
     if not range_header.startswith('bytes='):
         response = send_file(file_path, mimetype=mime_type, conditional=True, max_age=86400)
         response.headers['Accept-Ranges'] = 'bytes'
-        response.headers['Cache-Control'] = 'public, max-age=86400'
+        response.headers['Cache-Control'] = 'private, max-age=86400'
         return response
 
-    # Krakow's client-facing socket times out while Gunicorn sends multi-MB
-    # single-range responses. Cap each response; browsers request subsequent
-    # ranges as needed, while faststart metadata arrives in the first chunk.
-    max_range_bytes = 256 * 1024
+    # Krakow's client path handled the smaller payload more reliably in probes.
+    # Keep the larger window on Southfield to reduce serial range requests.
+    max_range_bytes = (256 if detect_environment_cluster() == 'krakow' else 1024) * 1024
     value = range_header[6:].split(',', 1)[0].strip()
     first, separator, last = value.partition('-')
     if not separator:
@@ -1870,7 +1871,7 @@ def _stream_video_file(file_path: str):
     response.headers['Content-Length'] = str(content_length)
     response.headers['Content-Range'] = f'bytes {start}-{end}/{file_size}'
     response.headers['Accept-Ranges'] = 'bytes'
-    response.headers['Cache-Control'] = 'public, max-age=86400'
+    response.headers['Cache-Control'] = 'private, max-age=86400'
     logger.info(
         'Hyperlink video response ready %s method=%s status=%s range=%s bytes=%s/%s elapsed_ms=%.1f',
         os.path.basename(file_path),
@@ -1886,7 +1887,6 @@ def _stream_video_file(file_path: str):
 
 def _hyperlink_browser_video_cache_path(file_path: str) -> str:
     cache_dir = os.path.join(os.path.dirname(file_path), '.browser_cache')
-    os.makedirs(cache_dir, exist_ok=True)
     stem, _ = os.path.splitext(os.path.basename(file_path))
     return os.path.join(cache_dir, stem + '.browser.mp4')
 
@@ -1914,7 +1914,9 @@ def _hyperlink_video_marker_sample(file_path: str) -> bytes:
     return head + tail
 
 
-def _hyperlink_needs_browser_transcode(file_path: str) -> bool:
+@lru_cache(maxsize=512)
+def _hyperlink_needs_browser_transcode(file_path: str, source_version: tuple) -> bool:
+    """Memoize format detection for one version of a source file per worker."""
     sample = _hyperlink_video_marker_sample(file_path)
     if b'mp4v' not in sample:
         return False
@@ -1922,10 +1924,18 @@ def _hyperlink_needs_browser_transcode(file_path: str) -> bool:
 
 
 def _hyperlink_prepare_browser_video(file_path: str) -> str:
-    if not _hyperlink_needs_browser_transcode(file_path):
+    source = os.stat(file_path)
+    browser_path = _hyperlink_browser_video_cache_path(file_path)
+    try:
+        if os.stat(browser_path).st_mtime_ns >= source.st_mtime_ns:
+            return browser_path
+    except FileNotFoundError:
+        pass
+    source_version = (source.st_dev, source.st_ino, source.st_size, source.st_mtime_ns, source.st_ctime_ns)
+    if not _hyperlink_needs_browser_transcode(file_path, source_version):
         return file_path
 
-    browser_path = _hyperlink_browser_video_cache_path(file_path)
+    os.makedirs(os.path.dirname(browser_path), exist_ok=True)
     with _hyperlink_browser_video_cache_lock(browser_path), open(browser_path + '.lock', 'a+b') as lock_file:
         if os.name == 'posix':
             import fcntl
@@ -2388,6 +2398,7 @@ def hyperlink_cluster_status():
         'html_path_2': session.get('hyperlink_remote_html_path_2'),
         'video_path': session.get('hyperlink_remote_video_path'),
         'overlay_path': session.get('hyperlink_remote_overlay_path'),
+        'hdf_path': session.get('hyperlink_remote_hdf_path'),
         'output_root': session.get('hyperlink_output_root') or VIEWER_CACHE_DIR,
         'vlm_enabled': _hyperlink_ai_enabled(),
     })
@@ -2419,6 +2430,7 @@ def hyperlink_cluster_connect():
     html_path_2 = (data.get('html_path_2') or '').strip()
     video_path = (data.get('video_path') or '').strip()
     overlay_path = (data.get('overlay_path') or '').strip()
+    hdf_path = (data.get('hdf_path') or '').strip()
     output_path = (data.get('output_path') or '').strip()
     net_id = (data.get('net_id') or '').strip()
     password = (data.get('password') or '').strip()
@@ -2442,8 +2454,9 @@ def hyperlink_cluster_connect():
     c2 = cluster_from_path(html_path_2) if html_path_2 else None
     c3 = cluster_from_path(video_path) if video_path else None
     c4 = cluster_from_path(overlay_path) if overlay_path else None
+    c5 = cluster_from_path(hdf_path) if hdf_path else None
     cluster_name = c1 or c2 or c3
-    path_clusters = [cluster for cluster in (c1, c2, c3, c4) if cluster]
+    path_clusters = [cluster for cluster in (c1, c2, c3, c4, c5) if cluster]
     if not cluster_name or any(cluster != cluster_name for cluster in path_clusters):
         return jsonify({'success': False, 'error': 'Paths must both start with /net (Krakow) or /mnt (Southfield)'}), 400
 
@@ -2504,6 +2517,7 @@ def hyperlink_cluster_connect():
         session['hyperlink_remote_html_path'] = html_path
         session['hyperlink_remote_html_path_2'] = html_path_2
         session['hyperlink_remote_video_path'] = video_path
+        session['hyperlink_remote_hdf_path'] = hdf_path
         session['hyperlink_ai_enabled'] = bool(data.get('hyperlink_ai_enabled', _hyperlink_ai_enabled()))
         if overlay_path:
             session['hyperlink_remote_overlay_path'] = overlay_path
@@ -2648,6 +2662,46 @@ def _hyperlink_safe_relative_path(value: str) -> str:
     return os.path.join(*parts)
 
 
+def _hyperlink_match_hdf_path(target_names: list, candidates: list) -> str:
+    """Match an HDF path by capture timestamp, or conservative filename similarity."""
+    capture_re = re.compile(r'(?i)(\d{8}_\d{6}_\d+)')
+    supported = [item for item in candidates if os.path.splitext(item.get('name', ''))[1].lower() in {'.h5', '.hdf5', '.hdf'}]
+    if not supported:
+        return ''
+
+    def normalized(name):
+        stem = os.path.splitext(os.path.basename(name or ''))[0].lower()
+        return re.sub(r'[^a-z0-9]+', '', stem)
+
+    target_text = ' '.join(target_names)
+    target_variants = [normalized(name) for name in target_names if name]
+
+    def similarity(item):
+        candidate = normalized(item.get('name', ''))
+        return max((difflib.SequenceMatcher(None, target, candidate).ratio() for target in target_variants), default=0.0)
+
+    target_capture = capture_re.search(target_text)
+    if target_capture:
+        same_capture = [item for item in supported if target_capture.group(1).lower() in item.get('name', '').lower()]
+        capture_context = any(
+            capture_re.search(name) and len(normalized(name).replace(normalized(capture_re.search(name).group(1)), '')) >= 6
+            for name in target_names if name
+        )
+        if len(same_capture) == 1 and (not capture_context or similarity(same_capture[0]) >= 0.60):
+            return same_capture[0]['path']
+        if same_capture:
+            ranked = sorted(((similarity(item), item) for item in same_capture), key=lambda pair: pair[0], reverse=True)
+            if ranked[0][0] >= 0.60 and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= 0.06):
+                return ranked[0][1]['path']
+            return ''
+        return ''
+
+    ranked = sorted(((similarity(item), item) for item in supported), key=lambda pair: pair[0], reverse=True)
+    if ranked[0][0] >= 0.90 and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= 0.12):
+        return ranked[0][1]['path']
+    return ''
+
+
 @app.route('/hyperlink/api/cluster/scan-logs', methods=['POST'])
 def hyperlink_cluster_scan_logs():
     data = request.get_json() or {}
@@ -2655,6 +2709,7 @@ def hyperlink_cluster_scan_logs():
     html_path_2 = (data.get('html_path_2') or '').strip()
     video_path = (data.get('video_path') or '').strip()
     overlay_path = (data.get('overlay_path') or '').strip()
+    hdf_path = (data.get('hdf_path') or '').strip()
     output_path = (data.get('output_path') or '').strip()
 
     if not html_path and not html_path_2 and not video_path:
@@ -2665,6 +2720,7 @@ def hyperlink_cluster_scan_logs():
     session['hyperlink_remote_html_path'] = html_path
     session['hyperlink_remote_html_path_2'] = html_path_2
     session['hyperlink_remote_video_path'] = video_path
+    session['hyperlink_remote_hdf_path'] = hdf_path
     if 'hyperlink_ai_enabled' in data:
         session['hyperlink_ai_enabled'] = bool(data.get('hyperlink_ai_enabled'))
     if overlay_path:
@@ -2672,10 +2728,10 @@ def hyperlink_cluster_scan_logs():
     else:
         session.pop('hyperlink_remote_overlay_path', None)
 
-    requested_clusters = [cluster_from_path(path) for path in (html_path, html_path_2, video_path, overlay_path) if path]
+    requested_clusters = [cluster_from_path(path) for path in (html_path, html_path_2, video_path, overlay_path, hdf_path) if path]
     requested_clusters = [name for name in requested_clusters if name]
     if requested_clusters and any(name != requested_clusters[0] for name in requested_clusters):
-        return jsonify({'success': False, 'error': 'HTML, video and overlay paths must be on the same cluster'}), 400
+        return jsonify({'success': False, 'error': 'HTML, video, overlay and HDF paths must be on the same cluster'}), 400
     requested_cluster = requested_clusters[0] if requested_clusters else None
 
     user_key = _hyperlink_get_user_key()
@@ -2704,37 +2760,41 @@ def hyperlink_cluster_scan_logs():
             except OSError:
                 items = []
             html_sources.append((source_tag, root_path, items))
-        video_items = []
-        # Video roots may be organized as session/g02/bus/video.mp4.
-        scan_budget = {'dirs': 0, 'files': 0, 'truncated': False}
+        # Index every readable directory without an arbitrary file-count cap.
+        scan_budget = {'unreadable_dirs': 0}
 
-        def scan_video_dir(path: str, depth: int = 0) -> None:
-            if scan_budget['truncated']:
-                return
-            if depth > 8 or scan_budget['dirs'] >= 10000:
-                scan_budget['truncated'] = True
-                return
-            scan_budget['dirs'] += 1
-            try:
-                items = _hyperlink_sftp_list_dir(sftp, path)
-            except OSError:
-                scan_budget['unreadable_dirs'] = scan_budget.get('unreadable_dirs', 0) + 1
-                return
-            for item in items:
-                item_path = f"{path.rstrip('/')}/{item['name']}"
-                if item.get('is_dir'):
-                    scan_video_dir(item_path, depth + 1)
-                else:
-                    scan_budget['files'] += 1
-                    if scan_budget['files'] > 10000:
-                        scan_budget['truncated'] = True
-                        break
-                    video_items.append({**item, 'path': item_path})
-            if scan_budget['truncated']:
-                return
+        def scan_remote_tree(root_path: str, file_filter=None) -> list:
+            found = []
+            pending = [root_path]
+            visited = set()
+            while pending:
+                path = pending.pop()
+                if path in visited:
+                    continue
+                visited.add(path)
+                try:
+                    items = _hyperlink_sftp_list_dir(sftp, path)
+                except OSError:
+                    scan_budget['unreadable_dirs'] += 1
+                    continue
+                for item in items:
+                    item_path = f"{path.rstrip('/')}/{item['name']}"
+                    if item.get('is_dir'):
+                        pending.append(item_path)
+                    elif file_filter is None or file_filter(item.get('name', '')):
+                        found.append({**item, 'path': item_path})
+            return found
 
-        if video_path:
-            scan_video_dir(video_path)
+        video_items = scan_remote_tree(video_path) if video_path else []
+        hdf_items = scan_remote_tree(
+            hdf_path,
+            lambda name: os.path.splitext(name)[1].lower() in {'.h5', '.hdf5', '.hdf'},
+        ) if hdf_path else []
+        hdf_by_capture = {}
+        for item in hdf_items:
+            capture = re.search(r'(\d{8}_\d{6}_\d+)', item['name'])
+            if capture:
+                hdf_by_capture.setdefault(capture.group(1), []).append(item)
         try:
             overlay_items = _hyperlink_sftp_list_dir(sftp, overlay_path) if overlay_path else []
         except OSError:
@@ -2806,6 +2866,10 @@ def hyperlink_cluster_scan_logs():
             remote_html_path = f"{report['root'].rstrip('/')}/{folder_name}" if report else ''
             html_cache_name = report['cache_name'] if report else ''
             video_name = os.path.basename(remote_video_path) if remote_video_path else ''
+            capture = re.search(r'(\d{8}_\d{6}_\d+)', ' '.join((folder_name, video_name, key)))
+            # ponytail: avoid quadratic fuzzy matching on huge non-timestamped directories; add a filename index for that case.
+            hdf_candidates = hdf_by_capture.get(capture.group(1), []) if capture else (hdf_items if len(hdf_items) <= 1000 else [])
+            hdf_match = _hyperlink_match_hdf_path([folder_name, video_name, key], hdf_candidates)
             video_relpath = posixpath.relpath(remote_video_path, video_path) if remote_video_path and video_path else ''
             video_cache_name = video_relpath
             saved_pair = saved_pairs.get((remote_html_path, remote_video_path))
@@ -2849,7 +2913,8 @@ def hyperlink_cluster_scan_logs():
                 'video_cache_name': video_cache_name,
                 'html_missing': not bool(folder_name),
                 'video_missing': not bool(video_name),
-                'scan_truncated': scan_budget['truncated'],
+                'hdf_path': hdf_match,
+                'scan_truncated': False,
                 'overlay_path': remote_overlay_path,
                 'overlay_name': overlay_name,
                 'overlay_cache_name': overlay_cache_name,
@@ -2865,7 +2930,7 @@ def hyperlink_cluster_scan_logs():
         return jsonify({
             'success': True,
             'logs': logs,
-            'truncated': scan_budget['truncated'],
+            'truncated': False,
             'unreadable_dirs': scan_budget.get('unreadable_dirs', 0),
             'matched_roots': bool((html_path or html_path_2) and video_path),
         })
