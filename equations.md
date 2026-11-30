@@ -120,3 +120,7 @@ Reproduce: `python -c "from fractions import Fraction as F; f=lambda s:s; g=lamb
 For three radar observations at times 1, 2, 3 and identical synthetic points, five video frames at times 0 through 4 with identical enclosing boxes, and a zero time tolerance, adding any of the offsets -1, 0, or +1 seconds to all radar times yields three matches using the existing scorer. The discrete timestamp sets overlap under each offset and all spatial tests succeed. Thus the same match count can arise under distinct clock offsets; this finite counterexample does not establish anything about real sensor timing or scores. Executed locally against `radar_video_score.score`; observed `(-1,3), (0,3), (1,3)`. Real alignment still requires independent timing evidence; do not optimize sync from this score alone.
 
 Reproduce: `python ALL_KPI/auto_research_results/scorer_offset_counterexample_5009.py`.
+
+## Run 26: timestamp-basis integration gate
+
+The existing landmark bridge outputs first-frame-relative PTS, while the video scorer uses OpenCV `CAP_PROP_POS_MSEC / 1000 + video_start_s`. Equality of these quantities is an external precondition, not established by either expression or by the synthetic byte-string video fixture. No new mathematical model or timing estimate was validated. The existing synthetic bridge, clock and tracker tests passed 18 tests and 4 subtests; they do not establish the decoded-video timestamp basis, immutable snapshots, real synchronization or calibration.
