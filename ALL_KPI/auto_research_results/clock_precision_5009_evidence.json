@@ -1,0 +1,15 @@
+{
+  "scope": "synthetic HDF fixtures only; no real captures or detector benchmark",
+  "base_revision": "cf8b45869ee419ed6229b4ad81c77236bdff0aad",
+  "sha256": {
+    "ALL_KPI/auto_research_results/clock_precision_5009.py": "a2631b0e9ad0e87b9efc653a1c3f65ebce88fcdd5ba253994485fe559bc713fd",
+    "ALL_KPI/tests/test_clock_precision_5009.py": "bdfccccd0ad8d18a96d9c42674e08bca2500f3a0050870c5268e1504f1b9ae78",
+    "ALL_KPI/auto_research_results/tracker_projection_5009.py": "71e9a2f8faa2b8cff6b80dc5954262cacca95cc328b86219a2ad202a27889fea",
+    "ALL_KPI/tests/test_tracker_projection_5009.py": "a6b27791cccbc079b997125b89965d94676579ab1117859c58d43a700ae7acd3"
+  },
+  "command": "python -m pytest -q -p no:cacheprovider ALL_KPI/tests/test_clock_precision_5009.py ALL_KPI/tests/test_tracker_projection_5009.py ALL_KPI/tests/test_clock_audit_5009.py ALL_KPI/tests/test_sampling_phase_5009.py ALL_KPI/tests/test_sampling_latency_5009.py ALL_KPI/tests/test_sampling_cost_5009.py",
+  "result": "20 passed, 39 subtests passed",
+  "example": "integer ticks 2**53 and 2**53+1 collapse at scale 1, offset 0; adapter rejects output",
+  "novelty_claim": null,
+  "hpcc_result": null
+}

@@ -101,3 +101,7 @@ Do not treat the absence of a detection as a ghost label. Future experiments mus
 ## Run 21: supplied clock-anchor residual audit
 
 - For given anchors `(r_i,v_i)`, supplied scale `a>0` and offset `b`, residual `e_i=a*r_i+b-v_i`; the finite anchor test passes iff `max_i |e_i| <= tolerance`. In 75 synthetic integer cases, anchors `(0,10),(4,14+d)` and offset `10+c` give maximum `max(|c|,|c-d|)`; an independent expression agreed for `c,d` in -2..2 and tolerance in 0..2. The first test run accidentally used a non-increasing video clock at one boundary and failed; the corrected oracle passed. Floating-point comparisons use no tolerance beyond the caller-provided threshold. Two matching anchors cannot prove synchronization between or beyond them, and supplied clock units and anchor correspondence remain unverified.
+
+## Run 22: integer clock conversion precision
+
+For integer tick r and binary64 parameters a,b, the exact reference is q=r*Fraction(a)+Fraction(b); the adapter computes fl(fl(float64(r)*a)+b). The audit reports max absolute difference from q and counts true tick increases lost after conversion. For synthetic ticks 2^53 and 2^53+1 with a=1,b=0, both convert to 2^53, maximum error is 1 s, and the existing adapter rejects the non-increasing clock without creating an output file. A separate large-offset fixture demonstrates addition rounding even for small ticks. This verifies finite synthetic arithmetic, not physical clock error, synchronization, units or calibration; no real captures were tested.
