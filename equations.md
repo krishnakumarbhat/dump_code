@@ -171,3 +171,7 @@ No new equation or estimator was introduced. The existing synthetic decoder, lan
 ## Run 38: offline evidence gate reassessment
 
 No new equation or estimator was introduced. The existing synthetic decoder, landmark, bridge and tracker tests passed 20 tests and 4 subtests. These finite fixtures do not verify real timing, decoded PTS semantics, immutable snapshots, or physical calibration. The pre-existing bridge remains untouched. No real score, synchronization, novelty or speedup claim follows.
+
+## Run 39: blocked offline evidence gate
+
+No new equation or estimator was introduced. The existing synthetic decoder, landmark bridge, clock and tracker tests passed 20 tests and 4 subtests; the bridge and its fixture were pre-existing untracked files. These fixtures do not establish independently verified capture timing, decoded PTS semantics for real media, immutable snapshots, or physical calibration. No real score, synchronization, novelty or speedup claim follows.
