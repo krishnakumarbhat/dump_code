@@ -105,3 +105,7 @@ Do not treat the absence of a detection as a ghost label. Future experiments mus
 ## Run 22: integer clock conversion precision
 
 For integer tick r and binary64 parameters a,b, the exact reference is q=r*Fraction(a)+Fraction(b); the adapter computes fl(fl(float64(r)*a)+b). The audit reports max absolute difference from q and counts true tick increases lost after conversion. For synthetic ticks 2^53 and 2^53+1 with a=1,b=0, both convert to 2^53, maximum error is 1 s, and the existing adapter rejects the non-increasing clock without creating an output file. A separate large-offset fixture demonstrates addition rounding even for small ticks. This verifies finite synthetic arithmetic, not physical clock error, synchronization, units or calibration; no real captures were tested.
+
+## Run 23: blocked integration assessment
+
+The pre-existing untracked synthetic fixture checks the supplied landmark mapping `t = 0.1 scan` at scans 0, 10 and 20, giving 0, 1 and 2 seconds, and checks a synthetic projected point against the scorer. The focused run passed 18 tests and 4 subtests, including that existing fixture; this is a finite test, not independently verified capture synchronization. The video detector reads OpenCV timestamps plus the caller's offset, whereas the landmark manifest declares first-frame-relative PTS; the code inspection alone does not establish that these domains coincide. Establish and test the actual timestamp basis before using the bridge with the video workflow. No new mathematical result or evidence of calibration is claimed.
