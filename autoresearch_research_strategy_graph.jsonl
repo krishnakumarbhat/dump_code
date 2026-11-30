@@ -33,3 +33,7 @@
 {"type":"edge","from":"synthetic-geometry-abstention","to":"synthetic-pinhole-fixture","relation":"tests"}
 {"type":"node","id":"synthetic-pane-candidates","strategy":"Independently test bounded pane split candidates with explicit seam and unknown-orientation abstention","status":"frontier","limitations":"real pane layouts and labels unverified; hidden UI not yet authorized or implemented"}
 {"type":"edge","from":"synthetic-pinhole-fixture","to":"synthetic-pane-candidates","relation":"motivates"}
+{"type":"node","id":"synthetic-pane-consensus-fixture","strategy":"Test at most eight externally specified rectangular splits with seam, unknown orientation and consensus abstention","status":"done","run":9,"evidence":"ALL_KPI/auto_research_results/synthetic_pane_probe.json","limitations":"no image-based split discovery or orientation inference, uncertainty calibration, visibility, association, UI or real data"}
+{"type":"edge","from":"synthetic-pane-candidates","to":"synthetic-pane-consensus-fixture","relation":"tests"}
+{"type":"node","id":"validated-results-hidden-ui","strategy":"Investigate default-off, server-authorized display of completed validated results without changing ordinary rendering; writes only to authorized saved pairs","status":"frontier","limitations":"no validated real results, verified real schema or authorization design; no query-parameter authorization"}
+{"type":"edge","from":"synthetic-pane-consensus-fixture","to":"validated-results-hidden-ui","relation":"motivates_separate_design"}

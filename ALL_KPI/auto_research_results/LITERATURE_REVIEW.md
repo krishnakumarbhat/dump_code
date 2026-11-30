@@ -46,3 +46,7 @@ This iteration tests a standard HTTP systems baseline rather than proposing a ne
 ## Run 8 prior-art limitation
 
 [Long et al., Radar-Camera Pixel Depth Association for Depth Completion, CVPR 2021](https://arxiv.org/abs/2106.02778) was rechecked: its abstract describes sparse radar, wide beams and geometric association ambiguity. A pinhole projection is an ordinary geometric baseline, not a new method or proof of visibility. Public web search returned HTTP 402; the requested cross-database novelty search remains incomplete. No model or checkpoint was selected or downloaded.
+
+## Run 9 public prior-art limitation
+
+[Vaseli et al., ProtoASNet, MICCAI 2023](https://arxiv.org/abs/2307.14433) uses abstention loss to represent ambiguity in echocardiography video classification, according to its independently checked abstract. This is general abstention prior art, not a validation of pane boundaries or camera labels. A public-only search worker reported incomplete arXiv results and unsuccessful Semantic Scholar, Google Scholar, Papers with Code and OpenReview access; two other workers were unavailable. No comprehensive novelty or SOTA claim, checkpoint selection or download was made.

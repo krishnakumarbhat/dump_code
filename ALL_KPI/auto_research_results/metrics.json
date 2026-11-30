@@ -9,6 +9,7 @@
   "synthetic_unranged_precondition_probe": {"artifact": "unranged_precondition_probe.json", "cases": 14, "status_mismatches": 3, "repeat_runs_identical": true, "production_changed": false},
   "synthetic_pairing_contract": {"artifact": "synthetic_pairing_probe.json", "cases": 13, "session_decisions": 15, "label_mismatches": 0, "repeat_runs_identical": true, "production_changed": false, "real_accuracy": null},
   "synthetic_geometry_projection": {"artifact": "synthetic_geometry_probe.json", "cases": 26, "inverse_projection_checks": 3, "label_mismatches": 0, "repeat_runs_identical": true, "production_changed": false, "real_accuracy": null},
+  "synthetic_pane_hypotheses": {"artifact": "synthetic_pane_probe.json", "cases": 31, "reversed_order_checks": 31, "grid_oracle_checks": 8000, "label_mismatches": 0, "repeat_runs_identical": true, "production_changed": false, "real_accuracy": null},
   "hpcc": {
     "krakow_ssh": "connect_timeout",
     "southfield_ssh": "connect_timeout",

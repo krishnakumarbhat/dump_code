@@ -1,0 +1,20 @@
+{
+  "scope": "synthetic_pane_hypotheses_not_integrated",
+  "base_revision": "9fc1773a95bb27960c85262e149f68a968d0ee7c",
+  "harness_sha256_lf": "1ece014fd210001b61d80c14bb1b56ee3213e3fd8527288eec322c8871d6cde3",
+  "labeled_cases": 31,
+  "reversed_order_checks": 31,
+  "grid_oracle_checks": 8000,
+  "decisions": {
+    "ambiguous_layout": 3,
+    "candidate": 8,
+    "invalid_input": 11,
+    "outside_image": 3,
+    "seam": 5,
+    "unknown_orientation": 1
+  },
+  "mismatched_expectations": 0,
+  "real_data": "blocked",
+  "production_changed": false,
+  "repeat_runs_identical": true
+}
