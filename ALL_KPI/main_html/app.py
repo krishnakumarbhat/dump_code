@@ -1804,6 +1804,9 @@ def _stream_video_file(file_path: str):
     """Purpose: serve bounded byte ranges. Inputs: cached file/current request. Outputs: playable partial response."""
     import mimetypes
 
+    if os.environ.get('HYPERLINK_VIDEO_CONDITIONAL_RANGES', '0') == '1':
+        return _stream_video_file_conditional(file_path)
+
     route_started = time.perf_counter()
     mime_type = mimetypes.guess_type(file_path)[0] or 'video/mp4'
     file_size = os.path.getsize(file_path)
@@ -1867,6 +1870,91 @@ def _stream_video_file(file_path: str):
         (time.perf_counter() - route_started) * 1000,
     )
     return response
+
+
+def _stream_video_file_conditional(file_path: str):
+    """Serve a single open representation with conditional requests and bounded ranges."""
+    import mimetypes
+    from werkzeug.http import parse_date
+
+    handle = open(file_path, 'rb')
+    try:
+        stat = os.fstat(handle.fileno())
+        size = stat.st_size
+        etag = f'{stat.st_dev:x}-{stat.st_ino:x}-{stat.st_mtime_ns:x}-{stat.st_ctime_ns:x}-{size:x}'
+        modified = int(stat.st_mtime)
+        mime_type = mimetypes.guess_type(file_path)[0] or 'video/mp4'
+        response = Response(mimetype=mime_type)
+        response.set_etag(etag)
+        response.last_modified = stat.st_mtime
+        response.headers['Accept-Ranges'] = 'bytes'
+        response.headers['Cache-Control'] = 'private, no-cache'
+
+        if_match = request.headers.get('If-Match')
+        if_none_match = request.headers.get('If-None-Match')
+        unmodified = parse_date(request.headers.get('If-Unmodified-Since'))
+        since = parse_date(request.headers.get('If-Modified-Since'))
+        if ((if_match is not None and not request.if_match.contains(etag))
+                or (if_match is None and unmodified is not None and modified > int(unmodified.timestamp()))):
+            response.status_code = 412
+            return response
+        if ((if_none_match is not None and request.if_none_match.contains_weak(etag))
+                or (if_none_match is None and since is not None and modified <= int(since.timestamp()))):
+            response.status_code = 304
+            return response
+
+        range_header = (request.headers.get('Range') or '').strip() if request.method == 'GET' else ''
+        if_range = request.headers.get('If-Range')
+        if if_range:
+            date = parse_date(if_range)
+            if if_range != f'"{etag}"' and (date is None or modified != int(date.timestamp())):
+                range_header = ''
+        # ponytail: ignore a multi-range request rather than synthesize multipart
+        # responses or falsely report 416 when only the first member is invalid.
+        if not range_header.startswith('bytes=') or ',' in range_header:
+            full = send_file(handle, mimetype=mime_type, conditional=False, etag=etag, last_modified=stat.st_mtime)
+            full.content_length = size
+            full.headers['Accept-Ranges'] = 'bytes'
+            full.headers['Cache-Control'] = 'private, no-cache'
+            handle = None  # The response owns the descriptor.
+            return full
+
+        value = range_header[6:].strip()
+        first, separator, last = value.partition('-')
+        try:
+            if not separator or (first and not first.isascii()) or (last and not last.isascii()):
+                raise ValueError('Invalid range')
+            if first:
+                if not first.isdecimal() or (last and not last.isdecimal()):
+                    raise ValueError('Invalid range')
+                start = int(first)
+                requested_end = int(last) if last else size - 1
+            else:
+                if not last.isdecimal() or int(last) <= 0:
+                    raise ValueError('Invalid suffix')
+                start = max(size - int(last), 0)
+                requested_end = size - 1
+            if start >= size or requested_end < start:
+                raise ValueError('Range out of bounds')
+        except ValueError:
+            response.status_code = 416
+            response.headers['Content-Range'] = f'bytes */{size}'
+            return response
+
+        limit = (256 if detect_environment_cluster() == 'krakow' else 1024) * 1024
+        end = min(requested_end, size - 1, start + limit - 1)
+        handle.seek(start)
+        data = handle.read(end - start + 1)
+        after = os.fstat(handle.fileno())
+        if len(data) != end - start + 1 or (after.st_size, after.st_mtime_ns, after.st_ctime_ns) != (stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns):
+            return Response(status=503, headers={'Cache-Control': 'no-store'})
+        response.set_data(data)
+        response.status_code = 206
+        response.headers['Content-Range'] = f'bytes {start}-{end}/{size}'
+        return response
+    finally:
+        if handle is not None:
+            handle.close()
 
 
 def _hyperlink_browser_video_cache_path(file_path: str) -> str:
