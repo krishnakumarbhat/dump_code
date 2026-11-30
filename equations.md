@@ -167,3 +167,7 @@ For the generated four-frame 2 Hz clips, ffprobe presentation timestamps were [0
 ## Run 37: independent-evidence gate
 
 No new equation or estimator was introduced. The existing synthetic decoder, landmark bridge, clock and tracker tests passed 20 tests and 4 subtests. Those finite tests do not establish independently verified capture timing, decoded PTS semantics for real media, immutable snapshots, or physical calibration. The pre-existing bridge was not modified. No real score, synchronization, novelty or speedup claim follows.
+
+## Run 38: offline evidence gate reassessment
+
+No new equation or estimator was introduced. The existing synthetic decoder, landmark, bridge and tracker tests passed 20 tests and 4 subtests. These finite fixtures do not verify real timing, decoded PTS semantics, immutable snapshots, or physical calibration. The pre-existing bridge remains untouched. No real score, synchronization, novelty or speedup claim follows.
