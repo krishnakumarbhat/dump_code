@@ -1,0 +1,36 @@
+{
+  "scope": "synthetic_in_process_saved_pair_owner_scope",
+  "base_revision": "14fd538cfad72bba26f5c446359ef3186629c60a",
+  "test": "ALL_KPI/tests/test_hyperlink_saved_owner_scope.py",
+  "test_sha256_lf": "010ebcbc1d5cd5c1767d931b648810b96c4d7a0eb958b62f72c56e8badf5aa73",
+  "before": {
+    "unit_cases": 8,
+    "passed": 4,
+    "failed": 4,
+    "missing_owner_delete_status": 200,
+    "missing_owner_overlay_empty_body_status": 400,
+    "query_parameter_changed_status": false,
+    "writes": "mocked only"
+  },
+  "after": {
+    "unit_cases": 8,
+    "orm_in_memory_cases": 1,
+    "passed": 9,
+    "missing_owner_status": 404,
+    "other_owner_status": 404,
+    "owner_delete_status": 200,
+    "owner_overlay_empty_body_status": 400,
+    "query_parameter_grants_authority": false,
+    "python_regressions_passed": 128,
+    "python_expected_failures": 5,
+    "node_tests_passed": 18
+  },
+  "limitations": [
+    "No deployed service, real user, real saved pair, remote data or browser was tested.",
+    "Existing authenticated-user or session identity fallback is unchanged; this is not an authentication, CSRF or whole-application security audit.",
+    "Overlay success and network transfer are not exercised; only empty-body validation is checked.",
+    "No default-off validation UI, validation result store or real-data association is implemented."
+  ],
+  "real_data": "blocked",
+  "novelty_claim": "none"
+}

@@ -1403,10 +1403,9 @@ def _hyperlink_saved_pairs():
 
 def _hyperlink_saved_pair_or_404(saved_id: int) -> HyperlinkSavedPair:
     owner_net_id, _ = _hyperlink_saved_owner()
-    query = HyperlinkSavedPair.query.filter_by(id=saved_id)
-    if owner_net_id:
-        query = query.filter_by(owner_net_id=owner_net_id)
-    return query.first_or_404()
+    if not owner_net_id:
+        abort(404)
+    return HyperlinkSavedPair.query.filter_by(id=saved_id, owner_net_id=owner_net_id).first_or_404()
 
 
 def _hyperlink_saved_pair_cached(saved_pair: HyperlinkSavedPair) -> bool:

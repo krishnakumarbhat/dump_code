@@ -50,3 +50,7 @@ This iteration tests a standard HTTP systems baseline rather than proposing a ne
 ## Run 9 public prior-art limitation
 
 [Vaseli et al., ProtoASNet, MICCAI 2023](https://arxiv.org/abs/2307.14433) uses abstention loss to represent ambiguity in echocardiography video classification, according to its independently checked abstract. This is general abstention prior art, not a validation of pane boundaries or camera labels. A public-only search worker reported incomplete arXiv results and unsuccessful Semantic Scholar, Google Scholar, Papers with Code and OpenReview access; two other workers were unavailable. No comprehensive novelty or SOTA claim, checkpoint selection or download was made.
+
+## Run 10 public prior art and systems context
+
+[Sun et al., CaFNet, IROS 2024](https://arxiv.org/abs/2407.00697) describes radar-point/object association to construct confidence targets and confidence-gated radar-camera depth fusion; its public abstract was independently checked. This is relevant prior work, not evidence that an untested association gate is novel or accurate. A public-only worker reported an incomplete arXiv search and unavailable web search/OpenReview; Semantic Scholar, Google Scholar and Papers with Code were not comprehensively checked. The retained work is an ordinary access-control correction, not a new research claim. [OWASP A01](https://owasp.org/Top10/2021/A01_2021-Broken_Access_Control/) describes deny-by-default and record ownership; this focused correction is not a complete OWASP audit. No checkpoint was selected or downloaded.
