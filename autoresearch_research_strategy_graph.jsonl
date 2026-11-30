@@ -25,3 +25,7 @@
 {"type":"edge","from":"precondition-aware-bounded-ranges","to":"unranged-preconditions-fixture","relation":"tests_prerequisite"}
 {"type":"node","id":"unified-preconditions-design","strategy":"Validate explicit RFC-ordered conditional evaluation for both full and bounded responses, including wildcards and dates","status":"frontier","limitations":"prototype and integration not implemented; deployed versions and real-site behavior unknown"}
 {"type":"edge","from":"unranged-preconditions-fixture","to":"unified-preconditions-design","relation":"motivates"}
+{"type":"node","id":"synthetic-exact-pairing-contract","strategy":"Validate conservative exact session, capture and DGPS pairing with collision abstention and malformed-batch rejection","status":"done","run":7,"evidence":"ALL_KPI/auto_research_results/synthetic_pairing_probe.json","limitations":"synthetic descriptors only; unverified schema; not integrated into the viewer; no provenance or real-data accuracy"}
+{"type":"edge","from":"validation-local","to":"synthetic-exact-pairing-contract","relation":"expands"}
+{"type":"node","id":"synthetic-geometry-abstention","strategy":"Validate coordinate-frame projection and explicit abstention on synthetic fixtures before viewer integration","status":"frontier","limitations":"coordinate systems, clocks, calibration and real HDF schema remain unknown"}
+{"type":"edge","from":"synthetic-exact-pairing-contract","to":"synthetic-geometry-abstention","relation":"enables_independent_testing"}

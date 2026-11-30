@@ -1,0 +1,18 @@
+{
+  "scope": "synthetic_exact_pairing_contract_not_integrated",
+  "base_revision": "ac16dd504d48dcdb2b084bf81d32ba030de916a5",
+  "harness_sha256_lf": "c14946da1cacbc4c79b7aeb4e9278aa6e21c077199bb0cd0f5ab1ae149c8093d",
+  "labeled_cases": 13,
+  "reversed_order_checks": 13,
+  "invalid_batch_checks": 5,
+  "session_decisions": {
+    "collision": 5,
+    "mismatch": 2,
+    "missing": 4,
+    "paired": 4
+  },
+  "mismatched_expectations": 0,
+  "real_data": "blocked",
+  "production_changed": false,
+  "repeat_runs_identical": true
+}
