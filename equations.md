@@ -187,3 +187,7 @@ No new equation or estimator was introduced. The synthetic decoded-PTS, pre-exis
 ## Run 42: offline evidence gate
 
 No new equation or estimator was proposed. The synthetic decoded-PTS, existing untracked landmark bridge, clock and tracker tests passed 20 tests and 4 subtests. This finite check does not establish real capture timing, decoder semantics, immutable snapshots or physical calibration. The existing bridge was left untouched. No real score, synchronization, novelty or speed claim follows.
+
+## Run 43: offline integration gate
+
+No new equation or estimator was proposed. The existing synthetic decoder, untracked landmark bridge, clock and tracker tests passed 20 tests and 4 subtests. These tests do not independently verify actual timing, decoder PTS semantics, snapshot immutability or physical calibration. Real scoring and any novelty claim remain unvalidated.
