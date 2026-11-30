@@ -1,5 +1,24 @@
 # Phase 1 audit and experiment ledger
 
+## OpenCV + YOLO26n pilot
+
+`score_hdf_video.py` requires approved local weights and files; it never sends frames to a hosted model. `--hdf` can be repeated to compare DGPS-on and DGPS-off using the same decoded video and detection pass. From `ALL_KPI`:
+
+```bash
+python auto_research_results/score_hdf_video.py --video composite.mp4 \
+  --hdf dgps-on-projected.h5 --hdf dgps-off-projected.h5 --weights yolo26n.pt \
+  --clock-key /clock_s --points-key /radar_xy_norm --video-start-s 0 \
+  --panes layout.json --sample-fps 2 --max-seconds 30
+```
+
+Replace the example HDF keys and offset with verified values. Timestamps must be finite, increasing and in seconds. Projection shape is `[frames, objects, 2]`, in normalized composite image coordinates; `[NaN, NaN]` means padding, and points outside the configured panes do not count as misses. `layout.json` is a list of nonoverlapping `[left, top, right, bottom]` rectangles normalized to the composite; omit it only for single-view video. The pilot does not auto-calibrate, identify panes, or interpret unknown raw HDF signal names. Supply one projection per radar observation. For the pilot use official COCO-format weights; the class filter assumes car, motorcycle, bus, and truck. `.onnx` expects a compatible YOLO26 detection export sized at 640 and processes panes individually. Ultralytics is AGPL-3.0 or Enterprise; confirm clearance before company-data or deployment use.
+
+Score is `100 × matched / eligible` on sampled, timestamp-aligned observations. Spatial matching is one-to-one (point inside box); the score is null without eligible points. Cross-check `eligible`, `sampled_point_coverage`, and `aligned_video_frames / sampled_video_frames` before comparing logs. Coverage is for paired samples only, not the full recording. These are frame observations, not unique vehicles; disagreement is not a ghost rate. Frame sampling reduces detector calls, but OpenCV still grabs sequential frames, so measure elapsed time and recall before claiming a speedup.
+
+Local CPU smoke test: OpenCV 5.1.0, Ultralytics 8.4.223, official YOLO26n weights, PyTorch 2.12 and torchvision 0.27. A one-second clip made from the public Ultralytics bus image was sampled twice. Deliberately inside-box and outside-box HDF fixtures scored **100 (2/2)** and **0 (0/2)** from one video pass. This checks integration, not real paired-data accuracy or throughput.
+
+VPN retest: both cluster SSH endpoints now respond and trusted host keys check out, but noninteractive public-key/GSSAPI authentication was rejected. The supplied data paths, raw schema, and calibration are still unverified; 5009 and both older ports were untouched.
+
 Baseline: `4cc15786` on `branch_5009`. The handoff branch was not present locally. Local regression harness: from `ALL_KPI`, on Windows PowerShell:
 
 ```powershell
