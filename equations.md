@@ -132,3 +132,7 @@ No new timing equation or estimator was proposed. The existing clock-landmark an
 ## Run 28: integration evidence gate reassessment
 
 No new equation or estimator was validated. The existing synthetic clock-landmark and tracker-projection tests passed 7 tests and 4 subtests; they do not establish independently verified capture timing, decoder timestamp basis, immutable snapshots or physical calibration. The pre-existing bridge and its fixtures were not modified.
+
+## Run 29: existing offline bridge reassessment
+
+No new equation or estimator was proposed. The existing generated-fixture bridge, landmark and tracker tests passed 18 tests and 4 subtests. The bridge's video fixture is not decodable; its affine map and constructed geometry do not independently establish a real decoder timestamp basis, synchronization, immutable snapshots or calibration. No real score or novelty claim follows.
