@@ -1,0 +1,16 @@
+{
+  "base_revision": "131ce79365a5b164f7ff592fdd6ee63d868d5a8d",
+  "scope": "synthetic affine anchor audit; not clock synchronization or calibration",
+  "command": "python -m unittest ALL_KPI.tests.test_clock_audit_5009 ALL_KPI.tests.test_tracker_projection_5009 ALL_KPI.tests.test_sampling_phase_5009 ALL_KPI.tests.test_sampling_latency_5009 ALL_KPI.tests.test_sampling_cost_5009 -v",
+  "tests_passed": 16,
+  "integer_oracle_cases": 75,
+  "initial_failure": "test oracle generated a non-increasing video anchor; corrected fixture and reran",
+  "sha256": {
+    "ALL_KPI/auto_research_results/clock_audit_5009.py": "f800266ce71e34632d3f37e005f2ea5db35052b05d6989210f09d4ec37072cc7",
+    "ALL_KPI/tests/test_clock_audit_5009.py": "62f353b43297541ceaab5d0561785aa09b17d1a548c94133b311feef6d20039c"
+  },
+  "real_data": "not tested",
+  "detector_benchmark": "not run",
+  "novelty": "not checked, no claim",
+  "remote_access": false
+}

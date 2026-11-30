@@ -97,3 +97,7 @@ Do not treat the absence of a detection as a ghost label. Future experiments mus
 ## Run 20: sampled detector-call cost accounting
 
 - For recorded nonnegative per-frame detector-call durations c_i and sampled index set S, full cost C = sum_i c_i and counterfactual sampled cost C_S = sum_{i in S} c_i; C_S/C is undefined for C=0. In the synthetic test S={0,2,3}, c=(0.1,0.2,0.4,0.8), so C=1.5 s, C_S=1.3 s and the fraction is 13/15. Finite, nonnegative input, overflow, length mismatch and zero cost are checked. This arithmetic excludes decoding, scheduling, warm-up, batch effects and a separate sampled run, and does not measure speedup, event recall or real data.
+
+## Run 21: supplied clock-anchor residual audit
+
+- For given anchors `(r_i,v_i)`, supplied scale `a>0` and offset `b`, residual `e_i=a*r_i+b-v_i`; the finite anchor test passes iff `max_i |e_i| <= tolerance`. In 75 synthetic integer cases, anchors `(0,10),(4,14+d)` and offset `10+c` give maximum `max(|c|,|c-d|)`; an independent expression agreed for `c,d` in -2..2 and tolerance in 0..2. The first test run accidentally used a non-increasing video clock at one boundary and failed; the corrected oracle passed. Floating-point comparisons use no tolerance beyond the caller-provided threshold. Two matching anchors cannot prove synchronization between or beyond them, and supplied clock units and anchor correspondence remain unverified.
