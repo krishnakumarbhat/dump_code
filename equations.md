@@ -159,3 +159,7 @@ No new equation or estimator was introduced. The existing synthetic bridge, cloc
 ## Run 35: offline integration evidence remains insufficient
 
 No new equation or estimator was validated. The existing bridge, landmark and tracker fixture suite passed 18 tests and 4 subtests. The synthetic video identity fixture does not establish decoded timestamp semantics, physical calibration, timing provenance or snapshot immutability. No real scoring or synchronization inference follows.
+
+## Run 36: decoded synthetic PTS basis check
+
+For the generated four-frame 2 Hz clips, ffprobe presentation timestamps were [0, 0.5, 1, 1.5] and [2, 2.5, 3, 3.5] seconds. In this environment the scorer's OpenCV FFmpeg backend reported [0, 0.5, 1, 1.5] for both, equal to p_i - p_0 for these fixtures. This finite numerical check does not prove that the relationship holds for other media, decoder versions, missing timestamps, variable frame rates, or real captures; it does not establish synchronization, calibration, or immutable inputs. No new estimator or novelty claim is made.
