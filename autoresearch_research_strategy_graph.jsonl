@@ -17,3 +17,7 @@
 {"type":"edge","from":"web-local","to":"web-loopback-http-fixture","relation":"expands"}
 {"type":"node","id":"web-controlled-cold","strategy":"Design independently verified cold/warm local storage protocol and isolate process-startup effects without destructive shared-disk operations","status":"frontier","limitations":"fixture HTTP measurements do not identify a bottleneck"}
 {"type":"edge","from":"web-loopback-http-fixture","to":"web-controlled-cold","relation":"identifies"}
+{"type":"node","id":"stock-send-file-remediation","strategy":"Replace custom Range handler with stock Flask conditional send_file","status":"rejected","run":5,"evidence":"ALL_KPI/auto_research_results/werkzeug_range_probe.json","limitations":"synthetic Flask 3.1.3 and Werkzeug 3.1.3 only; existing 5009 handler not changed"}
+{"type":"edge","from":"conditional-ranges-remediation","to":"stock-send-file-remediation","relation":"tests"}
+{"type":"node","id":"precondition-aware-bounded-ranges","strategy":"Prototype explicit RFC-ordered conditional evaluation with strong If-Range and site byte caps; test independently before integrating","status":"frontier","limitations":"implementation and performance unvalidated; environment-specific Flask/Werkzeug versions must be verified"}
+{"type":"edge","from":"stock-send-file-remediation","to":"precondition-aware-bounded-ranges","relation":"motivates"}
