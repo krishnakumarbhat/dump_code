@@ -1,0 +1,28 @@
+{
+  "scope": "synthetic only; no detector, clip, remote data or deployment",
+  "base_revision": "83eb1fb51b0745bfd3c096885a9aed1587661bb4",
+  "sha256": {
+    "ALL_KPI/auto_research_results/sampling_latency_5009.py": "8f9766db106460d986b2dfaa6da3e4f265ffd659ad9fcca765327f960ceb07db",
+    "ALL_KPI/tests/test_sampling_latency_5009.py": "898153d9661c5c24271bb27896d7df194936a1ab518b4cfdc27f29c01188ba1b"
+  },
+  "checks": [
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p 'test_sampling_latency_5009.py' -v",
+      "exit_code": 0,
+      "tests_passed": 2,
+      "exhaustive_boolean_sequences": 64
+    },
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p 'test_tracker_projection_5009.py' -v",
+      "exit_code": 0,
+      "tests_passed": 4
+    },
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p 'test_sampling_phase_5009.py' -v",
+      "exit_code": 0,
+      "tests_passed": 5
+    }
+  ],
+  "novelty_claim": null,
+  "hpcc_result": null
+}

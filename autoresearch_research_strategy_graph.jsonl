@@ -71,3 +71,5 @@
 {"type": "edge", "from": "tracker-hdf-projection-5009", "to": "sampling-positive-run-5009", "relation": "enables_future_measurement"}
 {"type":"node","id":"sampling-phase-5009","strategy":"Quantify phase sensitivity of sampled full-rate detector-positive runs","status":"synthetic-tested","run":18,"evidence":"ALL_KPI/auto_research_results/sampling_phase_5009_evidence.json","limitations":"not event recall, no detector, benchmark, real data or inferred phase distribution; strict deadline comparison differs from scorer tolerance"}
 {"type":"edge","from":"sampling-positive-run-5009","to":"sampling-phase-5009","relation":"expands"}
+{"type": "node", "id": "sampled-run-delay-5009", "strategy": "Measure first sampled detection delay within full-rate detector-positive runs, recording missed runs separately", "status": "synthetic-tested", "run": 19, "evidence": "ALL_KPI/auto_research_results/sampling_latency_5009_evidence.json", "limitations": "not object or event recall; no actual detector, inference timing, real clip, or HPCC validation"}
+{"type": "edge", "from": "sampling-phase-5009", "to": "sampled-run-delay-5009", "relation": "extends_with_observed_run_delays"}
