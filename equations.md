@@ -109,3 +109,9 @@ For integer tick r and binary64 parameters a,b, the exact reference is q=r*Fract
 ## Run 23: blocked integration assessment
 
 The pre-existing untracked synthetic fixture checks the supplied landmark mapping `t = 0.1 scan` at scans 0, 10 and 20, giving 0, 1 and 2 seconds, and checks a synthetic projected point against the scorer. The focused run passed 18 tests and 4 subtests, including that existing fixture; this is a finite test, not independently verified capture synchronization. The video detector reads OpenCV timestamps plus the caller's offset, whereas the landmark manifest declares first-frame-relative PTS; the code inspection alone does not establish that these domains coincide. Establish and test the actual timestamp basis before using the bridge with the video workflow. No new mathematical result or evidence of calibration is claimed.
+
+## Run 24: sparse anchors do not establish intermediate timing
+
+For synthetic scan coordinates `s` in [0,20], compare `f(s)=s` and `g(s)=s+s(20-s)/40`. Exact rational arithmetic verifies they agree at 0 and 20 but differ by 5/2 at 10; both increase at all 21 integer samples. Indeed `g'(s)=3/2-s/20` is positive throughout [0,20]. Thus endpoint agreement and monotonicity alone do not prove an affine clock or its intermediate values. The test does not characterize real clocks, and an independently supported model or additional held-out anchors is still required. Existing landmark and tracker tests passed 7 tests and 4 subtests; no real synchronization or calibration was tested.
+
+Reproduce: `python -c "from fractions import Fraction as F; f=lambda s:s; g=lambda s:s+F(1,40)*s*(20-s); assert all(f(F(s))==g(F(s)) for s in (0,20)); assert g(F(10))-f(F(10))==F(5,2); assert all(g(F(s+1))>g(F(s)) for s in range(20))"`.
