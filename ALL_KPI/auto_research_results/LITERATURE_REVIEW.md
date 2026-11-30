@@ -22,3 +22,7 @@ Verified against publisher/index records, arXiv abstracts and upstream model car
 | [Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) ([arXiv:2502.13923](https://arxiv.org/abs/2502.13923)) | This exact 3B checkpoint declares **Qwen Research**, not Apache-2.0. Exclude from enterprise selection unless cleared. |
 
 File pairing is a data-contract problem: compare exact capture/session keys, then schema-verified aliases; measure erroneous pairing, coverage and unresolved duplicates. No generic perceptual matcher can establish the provenance of two DGPS variants.
+
+## Run 3 public prior-art check
+
+An independent public-only search returned [Full-Velocity Radar Returns by Radar-Camera Fusion](https://arxiv.org/abs/2108.10637) and [CramNet: Camera-Radar Fusion with Ray-Constrained Cross-Attention for Robust 3D Object Detection](https://arxiv.org/abs/2210.09267); both arXiv titles and links were checked. They show radar–camera correspondence and geometric fusion are existing research, not a novelty claim for this work. Google Scholar, Papers with Code and OpenReview were not comprehensively searched; search/rate limits prevented a complete prior-art review. No checkpoints were selected or downloaded.

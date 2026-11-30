@@ -1,0 +1,21 @@
+{
+  "scope": "synthetic_in_process_wsgi_not_http_or_hpcc",
+  "application_revision": "2112dede68a391be08666d6134ae3ce9c26f6f55",
+  "test_file": "ALL_KPI/tests/test_video_range_preconditions.py",
+  "test_sha256_lf": "d2cbdeb8c410a84c30cb6cc8823dcb46267fff7ac6b3ff7fca55ce7cdc9e4fd1",
+  "fixture_bytes": 16,
+  "controls_passed": 2,
+  "diagnostics": [
+    {"case": "stale_if_range", "expected_status": 200, "observed_status": 206},
+    {"case": "matching_if_none_match", "expected_status": 304, "observed_status": 206},
+    {"case": "failed_if_match", "expected_status": 412, "observed_status": 206},
+    {"case": "range_etag", "expected": "same_as_full_response", "observed": "absent"},
+    {"case": "head_with_range", "expected_status": 200, "observed_status": 206}
+  ],
+  "focused_python": {"passed": 69, "xfailed": 5, "warnings": 7},
+  "javascript": {"passed": 1},
+  "runxfail_diagnostic": {"passed": 2, "failed": 5, "expected_exit_code": 1},
+  "http_network": "not exercised",
+  "real_data": "blocked",
+  "production_changed": false
+}
