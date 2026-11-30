@@ -93,3 +93,7 @@ Do not treat the absence of a detection as a ghost label. Future experiments mus
 ## Run 19: sampled positive-run delay
 
 - For a full-rate detector-positive index run R with first index a and selected indices S, the run is observed iff R intersects S; when observed, its delay is t[min(R intersect S)] - t[a]. A missed run has no delay rather than zero. This uses full-rate detector output as a reference, not ground-truth onset, and excludes decoding and inference latency. The synthetic example has a run starting at 0.1 s first sampled at 0.5 s, giving 0.4 s, and a second missed run. A separate grouping oracle checked all 64 Boolean sequences on six timestamps with sample indices [0, 3, 5]. No detector, real video, calibration or HPCC performance was measured.
+
+## Run 20: sampled detector-call cost accounting
+
+- For recorded nonnegative per-frame detector-call durations c_i and sampled index set S, full cost C = sum_i c_i and counterfactual sampled cost C_S = sum_{i in S} c_i; C_S/C is undefined for C=0. In the synthetic test S={0,2,3}, c=(0.1,0.2,0.4,0.8), so C=1.5 s, C_S=1.3 s and the fraction is 13/15. Finite, nonnegative input, overflow, length mismatch and zero cost are checked. This arithmetic excludes decoding, scheduling, warm-up, batch effects and a separate sampled run, and does not measure speedup, event recall or real data.

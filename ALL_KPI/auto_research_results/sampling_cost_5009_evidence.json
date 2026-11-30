@@ -1,0 +1,32 @@
+{
+  "scope": "synthetic tests only; no detector, clip, remote access or deployment",
+  "base_revision": "756f4b050dadf414ad16f40cd05b76cff3f55212",
+  "sha256": {
+    "ALL_KPI/auto_research_results/sampling_cost_5009.py": "7cb10482dcb476233a0575f09218ebf869de9201ddeedba43bf68b64dceba30e",
+    "ALL_KPI/tests/test_sampling_cost_5009.py": "e9ffa48b80e081cc6171b345baf78ae744a907cde7604c0aaa585358a1b1e517"
+  },
+  "checks": [
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p test_sampling_cost_5009.py -v",
+      "exit_code": 0,
+      "output": "test_bad_costs_and_timestamps (test_sampling_cost_5009.SamplingCost5009Test.test_bad_costs_and_timestamps) ... ok\ntest_subset_and_zero (test_sampling_cost_5009.SamplingCost5009Test.test_subset_and_zero) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p test_tracker_projection_5009.py -v",
+      "exit_code": 0,
+      "output": "test_nonmonotonic_clock_rejected (test_tracker_projection_5009.Projection5009Test.test_nonmonotonic_clock_rejected) ... ok\ntest_rejects_bad_calibration_clock_and_partial_padding (test_tracker_projection_5009.Projection5009Test.test_rejects_bad_calibration_clock_and_partial_padding) ... ok\ntest_scorer_compatibility (test_tracker_projection_5009.Projection5009Test.test_scorer_compatibility) ... ok\ntest_synthetic_projection_and_coverage (test_tracker_projection_5009.Projection5009Test.test_synthetic_projection_and_coverage) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.054s\n\nOK\n"
+    },
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p test_sampling_phase_5009.py -v",
+      "exit_code": 0,
+      "output": "test_boundaries_and_errors (test_sampling_phase_5009.SamplingPhase5009Test.test_boundaries_and_errors) ... ok\ntest_exhaustive_run_oracle (test_sampling_phase_5009.SamplingPhase5009Test.test_exhaustive_run_oracle) ... ok\ntest_phase_can_miss_all (test_sampling_phase_5009.SamplingPhase5009Test.test_phase_can_miss_all) ... ok\ntest_phase_changes_coverage (test_sampling_phase_5009.SamplingPhase5009Test.test_phase_changes_coverage) ... ok\ntest_sparse_and_empty_positive (test_sampling_phase_5009.SamplingPhase5009Test.test_sparse_and_empty_positive) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p test_sampling_latency_5009.py -v",
+      "exit_code": 0,
+      "output": "test_concrete_and_invalid (test_sampling_latency_5009.SamplingLatency5009Test.test_concrete_and_invalid) ... ok\ntest_exhaustive_runs (test_sampling_latency_5009.SamplingLatency5009Test.test_exhaustive_runs) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK\n"
+    }
+  ],
+  "novelty_claim": null,
+  "hpcc_result": null
+}
