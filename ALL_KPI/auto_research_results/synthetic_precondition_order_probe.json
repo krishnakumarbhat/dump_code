@@ -1,0 +1,17 @@
+{
+  "scope": "synthetic_precondition_order_trusted_facts_not_http",
+  "base_revision": "6e9a202a281f72b40b60b8be5725ae4b6d418745",
+  "harness_sha256_lf": "9aabdd6e79940f136db76deb7eee79a5ab6338e25d3d0e107045f341187c94d7",
+  "named_cases": 14,
+  "truth_table_cases": 972,
+  "status_counts": {
+    "200": 250,
+    "206": 50,
+    "304": 240,
+    "412": 432
+  },
+  "invalid_fact_cases": 5,
+  "mismatches": 0,
+  "production_changed": false,
+  "real_data": "blocked"
+}

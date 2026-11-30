@@ -106,3 +106,9 @@ Run the Run 10 sandboxed suite plus `tests/test_hyperlink_legacy_comments.py`: 1
 ## Run 12: synthetic result-provenance read gate
 
 From the repository root, run `python ALL_KPI/auto_research_results/synthetic_result_gate_probe.py`. The standalone synthetic probe checks 16 combinations of server-trusted feature, authorization, producer and completion facts and 13 malformed, stale, swapped-role or cross-pair cases. Two runs agree; `synthetic_result_gate_probe.json` pins the base revision and LF-normalized probe hash. The existing sandboxed suite passed 152 Python, five expected Range failures and 18 Node tests. The probe does not establish how to authenticate facts, compute hashes on immutable snapshots, handle concurrent changes, publish results atomically or safely display them. No production code, UI, browser, real data, HPCC, deployment or benchmark was exercised.
+
+## Run 13: abstract conditional ordering
+
+From the repository root run `python ALL_KPI/auto_research_results/synthetic_precondition_order_probe.py`. This self-checking standalone program evaluates 14 named examples, 972 combinations of pre-evaluated conditional facts and five invalid inputs. Two executions agreed; `synthetic_precondition_order_probe.json` pins the base revision and LF-normalized harness hash. The sandboxed 5009/Hyperlink/runtime suite passed 152 Python, five expected failures and 18 Node tests. No production handler was changed.
+
+The probe assumes an existing representation and a valid, applicable, satisfiable Range which the server elects to honor. It does not parse HTTP, validate ETag/date strength or wildcards, test 416, generate headers/bodies, implement site byte caps, account for representation races, or compare dependency versions. The existing five Range expected failures remain. No actual 5009 traffic, service restart, hardware benchmark, real media, HPCC data, performance winner or novelty result follows.

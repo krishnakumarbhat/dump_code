@@ -62,3 +62,7 @@ This iteration tests a standard HTTP systems baseline rather than proposing a ne
 ## Run 12 public prior-art limitation
 
 [Cao et al., A 4D Radar Camera Extrinsic Calibration Tool Based on 3D Uncertainty Perspective N Points](https://arxiv.org/abs/2507.19829) models spherical radar noise propagation for camera calibration, according to its independently checked abstract. This is relevant prior work, not a validation of the synthetic result gate. Public-only workers reported incomplete public-index searches and one worker was unavailable. No comprehensive novelty or SOTA claim is made; no checkpoint was selected or downloaded.
+
+## Run 13 prior-art limitation
+
+The retained work is a finite HTTP ordering diagnostic, not a radar association method or a novel research claim. [RFC 9110 §§13.1.5 and 13.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.2.2) describes If-Range and precondition order; the synthetic table assumes conditions have already been evaluated. The public abstract of [Long et al., Radar-Camera Pixel Depth Association for Depth Completion](https://arxiv.org/abs/2106.02778) was rechecked: radar-pixel association and wide-beam ambiguity are existing work. Generic public OpenAlex and arXiv API requests succeeded, Semantic Scholar returned 429, OpenReview returned 403, and web search returned 402; Google Scholar and Papers with Code were not comprehensively searched. No novelty, SOTA, model or checkpoint claim is made.

@@ -13,6 +13,7 @@
   "synthetic_saved_owner_scope": {"artifact": "saved_owner_scope_evidence.json", "before_unit_failures": 4, "after_new_tests_passed": 9, "python_regressions_passed": 128, "python_xfailed": 5, "node_tests_passed": 18, "real_data": null},
   "synthetic_legacy_comment_retirement": {"artifact": "legacy_comment_retirement_evidence.json", "before_outside_read_cases": 4, "before_outside_overwrite_cases": 4, "after_new_tests_passed": 24, "python_regressions_passed": 152, "python_xfailed": 5, "node_tests_passed": 18, "real_data": null},
   "synthetic_result_read_gate": {"artifact": "synthetic_result_gate_probe.json", "boolean_combinations": 16, "negative_cases": 13, "mismatches": 0, "repeat_runs_identical": true, "python_regressions_passed": 152, "python_xfailed": 5, "node_tests_passed": 18, "real_data": null},
+  "synthetic_precondition_order": {"artifact": "synthetic_precondition_order_probe.json", "named_cases": 14, "truth_table_cases": 972, "invalid_fact_cases": 5, "mismatches": 0, "repeat_runs_identical": true, "python_regressions_passed": 152, "python_xfailed": 5, "node_tests_passed": 18, "production_changed": false, "real_data": null},
   "hpcc": {
     "krakow_ssh": "connect_timeout",
     "southfield_ssh": "connect_timeout",
