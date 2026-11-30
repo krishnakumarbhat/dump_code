@@ -144,3 +144,7 @@ No new equation or estimator was validated. The existing synthetic bridge, clock
 ## Run 31: blocked offline timing and calibration gate
 
 No new equation or estimator was introduced. The existing synthetic bridge, landmark and tracker tests passed 18 tests and 4 subtests; the fixture does not establish decoded timestamp basis, independently verified physical synchronization, immutable snapshots or calibration. The pre-existing bridge and its fixture remain untouched. No real score, novelty or speed claim follows.
+
+## Run 32: blocked landmark integration assessment
+
+The existing synthetic landmark bridge, clock and tracker tests passed 18 tests and 4 subtests. No new equation, estimator, or independent real-clock evidence was established. The synthetic video identity fixture does not verify decoded PTS; hashing does not establish immutable inputs or calibration. No real score, calibration, novelty or speed claim follows.
