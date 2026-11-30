@@ -58,3 +58,7 @@ This iteration tests a standard HTTP systems baseline rather than proposing a ne
 ## Run 11 public prior-art limitation
 
 [Geifman and El-Yaniv, Selective Classification for Deep Neural Networks](https://arxiv.org/abs/1705.08500), independently checked at arXiv, describes rejecting inputs to trade coverage against risk under its own assumptions; it does not validate our radar-video seams. Public-only workers reported incomplete arXiv searches, Semantic Scholar rate limiting and unavailable general search; Google Scholar, Papers with Code and OpenReview were not comprehensively searched. No novelty or SOTA claim is made. The retained change retires unsafe file-path APIs and is an ordinary access-control mitigation, not an association method or a whole-application OWASP audit.
+
+## Run 12 public prior-art limitation
+
+[Cao et al., A 4D Radar Camera Extrinsic Calibration Tool Based on 3D Uncertainty Perspective N Points](https://arxiv.org/abs/2507.19829) models spherical radar noise propagation for camera calibration, according to its independently checked abstract. This is relevant prior work, not a validation of the synthetic result gate. Public-only workers reported incomplete public-index searches and one worker was unavailable. No comprehensive novelty or SOTA claim is made; no checkpoint was selected or downloaded.

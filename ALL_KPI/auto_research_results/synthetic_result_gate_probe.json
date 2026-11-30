@@ -1,0 +1,10 @@
+{
+  "scope": "synthetic_result_read_gate_not_integrated",
+  "base_revision": "679399421e2e7e043f172e115fe2fe4e1a2a3070",
+  "harness_sha256_lf": "3ab3f330a28ea2df57fa68c88f34ce4efde298ab4979ce36ee111d3cde3f1676",
+  "boolean_combinations_checked": 16,
+  "negative_cases_checked": 13,
+  "mismatched_expectations": 0,
+  "production_changed": false,
+  "real_data": "blocked"
+}
