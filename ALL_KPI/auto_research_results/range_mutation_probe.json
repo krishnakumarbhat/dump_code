@@ -1,0 +1,77 @@
+{
+  "scope": "synthetic_mutation_application_in_process_not_http",
+  "base_revision": "f18ec7f7e4fa9a41f2de5a8c5281059bf021225b",
+  "harness_sha256_lf": "c12c237b52d28338a89eb7371bde2daff05666cd9d62c5cf02a262584c08fe23",
+  "flask": "3.1.3",
+  "werkzeug": "3.1.3",
+  "cases": [
+    {
+      "site_setting": "krakow",
+      "case": "stable",
+      "mutation_fired": false,
+      "status": 206,
+      "content_range": "bytes 1-7/8",
+      "content_length": "7",
+      "body_length": 7,
+      "body_matches_current_fixture": true,
+      "current_fixture_size": 8
+    },
+    {
+      "site_setting": "krakow",
+      "case": "truncate",
+      "mutation_fired": true,
+      "status": 206,
+      "content_range": "bytes 1-7/8",
+      "content_length": "2",
+      "body_length": 2,
+      "body_matches_current_fixture": true,
+      "current_fixture_size": 3
+    },
+    {
+      "site_setting": "krakow",
+      "case": "replace_longer",
+      "mutation_fired": true,
+      "status": 206,
+      "content_range": "bytes 1-7/8",
+      "content_length": "7",
+      "body_length": 7,
+      "body_matches_current_fixture": true,
+      "current_fixture_size": 10
+    },
+    {
+      "site_setting": "southfield",
+      "case": "stable",
+      "mutation_fired": false,
+      "status": 206,
+      "content_range": "bytes 1-7/8",
+      "content_length": "7",
+      "body_length": 7,
+      "body_matches_current_fixture": true,
+      "current_fixture_size": 8
+    },
+    {
+      "site_setting": "southfield",
+      "case": "truncate",
+      "mutation_fired": true,
+      "status": 206,
+      "content_range": "bytes 1-7/8",
+      "content_length": "2",
+      "body_length": 2,
+      "body_matches_current_fixture": true,
+      "current_fixture_size": 3
+    },
+    {
+      "site_setting": "southfield",
+      "case": "replace_longer",
+      "mutation_fired": true,
+      "status": 206,
+      "content_range": "bytes 1-7/8",
+      "content_length": "7",
+      "body_length": 7,
+      "body_matches_current_fixture": true,
+      "current_fixture_size": 10
+    }
+  ],
+  "production_changed": false,
+  "real_data": "blocked"
+}

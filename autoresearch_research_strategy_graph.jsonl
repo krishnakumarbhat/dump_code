@@ -61,3 +61,7 @@
 {"type":"edge","from":"bounded-whole-set-range-remediation","to":"synthetic-site-cap-boundaries","relation":"tests_prerequisite"}
 {"type":"node","id":"capped-suffix-client-compatibility","strategy":"Verify client expectations and protocol semantics for large capped suffixes before any change","status":"frontier","limitations":"no real browser, proxy, actual site or real media tested; no RFC violation inferred"}
 {"type":"edge","from":"synthetic-site-cap-boundaries","to":"capped-suffix-client-compatibility","relation":"identifies_open_question"}
+{"type":"node","id":"synthetic-range-mutation","strategy":"Test a deterministic mutation between size lookup and file open on generated fixture bytes","status":"done","run":16,"evidence":"ALL_KPI/auto_research_results/range_mutation_probe.json","limitations":"forced ordering, in-process only; deployment mutation frequency and filesystem semantics unknown; no remedy"}
+{"type":"edge","from":"precondition-parser-and-response","to":"synthetic-range-mutation","relation":"tests_representation_snapshot"}
+{"type":"node","id":"range-immutable-snapshot","strategy":"Design and separately validate bounded response and validator consistency under replacement and in-place mutation","status":"frontier","limitations":"open-plus-fstat alone does not prevent in-place mutation; no trusted immutable snapshot or cross-platform concurrency contract established"}
+{"type":"edge","from":"synthetic-range-mutation","to":"range-immutable-snapshot","relation":"identifies_counterexamples"}
