@@ -124,3 +124,7 @@ Reproduce: `python ALL_KPI/auto_research_results/scorer_offset_counterexample_50
 ## Run 26: timestamp-basis integration gate
 
 The existing landmark bridge outputs first-frame-relative PTS, while the video scorer uses OpenCV `CAP_PROP_POS_MSEC / 1000 + video_start_s`. Equality of these quantities is an external precondition, not established by either expression or by the synthetic byte-string video fixture. No new mathematical model or timing estimate was validated. The existing synthetic bridge, clock and tracker tests passed 18 tests and 4 subtests; they do not establish the decoded-video timestamp basis, immutable snapshots, real synchronization or calibration.
+
+## Run 27: blocked offline integration
+
+No new timing equation or estimator was proposed. The existing clock-landmark and tracker projection tests passed 7 tests and 4 subtests on synthetic inputs; they do not verify physical calibration, timing provenance or the decoded timestamp basis. The existing bridge and its fixture belong to another workstream and were not altered. Real scoring remains blocked pending independent evidence.
