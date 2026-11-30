@@ -26,6 +26,39 @@ let savedRailResizeState = null;
 let pathBrowserTarget = '';
 let pathBrowserCurrent = '';
 let lastMatchReport = null;
+let validateEnabled = false;
+let validationRevision = 0;
+
+async function initializeValidation() {
+  if (new URLSearchParams(window.location.search).get('dev_validate') !== '1') return;
+  try {
+    const response = await fetch(apiPath('api/validate-feature?dev_validate=1'), {cache: 'no-store', credentials: 'same-origin'});
+    const data = await response.json();
+    if (!response.ok || data.enabled !== true) return;
+    validateEnabled = true;
+    const button = document.getElementById('validateBtn');
+    button.hidden = false;
+    button.disabled = !(mappings[currentKey] && mappings[currentKey].saved_id);
+  } catch (_) { /* Feature remains hidden on errors. */ }
+}
+
+async function validateCurrentLog() {
+  const entry = mappings[currentKey];
+  if (!validateEnabled || !entry || !entry.saved_id) return;
+  const revision = ++validationRevision;
+  const output = document.getElementById('validationResult');
+  output.hidden = false;
+  output.textContent = 'Checking offline result…';
+  try {
+    const response = await fetch(apiPath('api/saved-logs/' + encodeURIComponent(entry.saved_id) + '/validation?dev_validate=1'), {cache: 'no-store', credentials: 'same-origin'});
+    const data = await response.json();
+    if (revision !== validationRevision) return;
+    output.textContent = response.ok && data.status === 'unavailable'
+      ? 'Validation unavailable: ' + data.reason : 'Validation unavailable.';
+  } catch (_) {
+    if (revision === validationRevision) output.textContent = 'Validation unavailable.';
+  }
+}
 
 function appBasePath() {
   const pathname = window.location.pathname || '/';
@@ -89,7 +122,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   setupEventListeners();
   // These endpoints are independent. Parallel startup saves two round trips on
   // high-latency/mobile links before the saved-log list becomes usable.
-  await Promise.allSettled([loadMappings(), checkClusterStatus()]);
+  await Promise.allSettled([loadMappings(), checkClusterStatus(), initializeValidation()]);
 });
 
 async function fetchJson(path, options, timeoutMs) {
@@ -149,6 +182,7 @@ function initializeUI() {
 }
 
 function setupEventListeners() {
+  document.getElementById('validateBtn').addEventListener('click', validateCurrentLog);
   document.getElementById('savedRailToggle').addEventListener('click', function () {
     setSavedRailOpen(!savedRailOpen);
   });
@@ -639,6 +673,9 @@ async function attachOverlay(savedId, entry) {
 
 async function updateScenario(key) {
   currentKey = key && mappings[key] ? key : null;
+  validationRevision++;
+  document.getElementById('validationResult').hidden = true;
+  document.getElementById('validateBtn').disabled = !validateEnabled || !(mappings[currentKey] && mappings[currentKey].saved_id);
   renderSavedList();
 
   const logNameDisplay = document.getElementById('logNameDisplay');

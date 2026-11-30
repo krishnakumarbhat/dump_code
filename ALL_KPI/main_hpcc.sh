@@ -28,6 +28,20 @@ if [[ -f "$RUNTIME_CONFIG_FILE" ]]; then
     source "$RUNTIME_CONFIG_FILE"
 fi
 
+if [[ "${HPCC_5009_GUARD:-0}" == 1 ]]; then
+    if [[ "${PORT:-}" != 5009 || "${HPCC_BROKER_PORT:-}" != 9209 ||
+          "${HPCC_BROKER_PORT_END:-}" != 9209 || "${RAG_PORT:-}" != 33009 ||
+          "${HPCC_PORT_CONFLICT_POLICY:-}" != fail || "${HPCC_AUTO_START_RAG:-}" != 0 ]]; then
+        echo 'Refusing to start 5009: expected fixed UI/broker ports 5009/9209, disabled RAG and fail-on-conflict.' >&2
+        exit 1
+    fi
+    if [[ -z "${SECRET_KEY:-}" || "${SECRET_KEY}" == your-secret-key-change-in-production ]]; then
+        echo 'Refusing to start 5009 without a private Flask SECRET_KEY.' >&2
+        exit 1
+    fi
+    export SINGULARITYENV_SECRET_KEY="$SECRET_KEY" APPTAINERENV_SECRET_KEY="$SECRET_KEY"
+fi
+
 # /local (and /var/tmp, /tmp) is node-local storage shared by every account on
 # the login node. A bare /local/hpc_tools root makes all users converge on the
 # same SQLite file; whoever creates it first owns it with mode 0644, so every

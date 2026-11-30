@@ -4,7 +4,7 @@
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <title>Hyperlink Stream</title>
-  <link rel='stylesheet' href='/hyperlink/static/css/viewer.css?v=20261127_stream_count_216'>
+  <link rel='stylesheet' href='/hyperlink/static/css/viewer.css?v=20261130_validate'>
   <link rel='stylesheet' href='/hyperlink/static/css/cluster.css?v=20261124_stream_204'>
 </head>
 <body>
@@ -72,6 +72,8 @@
         <button id='openHtmlBtn' class='open-html-btn' type='button' disabled>Ground Truth vs Tracker HTML</button>
         <button id='openHtml2Btn' class='open-html-btn' type='button' disabled>Vehicle vs Virtual HTML</button>
         <button id='compareHtmlBtn' class='compare-html-btn' type='button' disabled title='Two HTML reports are needed for comparison.'>Compare side by side</button>
+        <button id='validateBtn' class='compare-html-btn' type='button' disabled hidden>Validate</button>
+        <span id='validationResult' role='status' aria-live='polite' hidden></span>
       </div>
     </div>
   </div>
@@ -209,6 +211,6 @@
     </div>
   </div>
 
-  <script src='/hyperlink/static/js/viewer.js?v=20261127_stream_count_216'></script>
+  <script src='/hyperlink/static/js/viewer.js?v=20261130_validate'></script>
 </body>
 </html>

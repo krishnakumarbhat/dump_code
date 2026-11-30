@@ -2203,6 +2203,26 @@ def hyperlink_mappings():
     return jsonify({'success': True, 'mappings': {}})
 
 
+@app.route('/hyperlink/api/validate-feature')
+@login_required
+def hyperlink_validate_feature():
+    """Purpose: expose the opt-in switch; inputs: query and server config; output: feature status."""
+    enabled = (os.environ.get('HYPERLINK_VALIDATE_ENABLED') == '1'
+               and request.args.get('dev_validate') == '1')
+    return jsonify({'enabled': enabled}), 200, {'Cache-Control': 'no-store'}
+
+
+@app.route('/hyperlink/api/saved-logs/<int:saved_id>/validation')
+@login_required
+def hyperlink_saved_log_validation(saved_id: int):
+    """Purpose: report validation availability; inputs: owned saved ID; output: read-only result."""
+    if os.environ.get('HYPERLINK_VALIDATE_ENABLED') != '1' or request.args.get('dev_validate') != '1':
+        abort(404)
+    _hyperlink_saved_pair_or_404(saved_id)
+    # ponytail: no trusted, identity-bound offline result store exists yet; add one before reporting scores.
+    return jsonify({'status': 'unavailable', 'reason': 'No verified offline validation result is available.'}), 200, {'Cache-Control': 'no-store'}
+
+
 @app.route('/hyperlink/api/saved-logs/<int:saved_id>', methods=['DELETE'])
 def hyperlink_delete_saved_log(saved_id: int):
     saved_pair = _hyperlink_saved_pair_or_404(saved_id)
