@@ -1,0 +1,23 @@
+{
+  "scope": "synthetic only; no detector, clip, remote data or deployment",
+  "base_revision": "b963d1cfebfe62a8c52349d6a3eb3303a4092462",
+  "sha256": {
+    "ALL_KPI/auto_research_results/tracker_projection_5009.py": "71e9a2f8faa2b8cff6b80dc5954262cacca95cc328b86219a2ad202a27889fea",
+    "ALL_KPI/auto_research_results/sampling_5009.py": "cba337081b10451c927397adf2da31321b7f286f4fac49a75b5d443c48a20f66",
+    "ALL_KPI/tests/test_tracker_projection_5009.py": "a6b27791cccbc079b997125b89965d94676579ab1117859c58d43a700ae7acd3"
+  },
+  "checks": [
+    {
+      "command": "python -m unittest discover -s ALL_KPI/tests -p test_tracker_projection_5009.py -v",
+      "exit_code": 0,
+      "output": "test_nonmonotonic_clock_rejected (test_tracker_projection_5009.Projection5009Test.test_nonmonotonic_clock_rejected) ... ok\ntest_rejects_bad_calibration_clock_and_partial_padding (test_tracker_projection_5009.Projection5009Test.test_rejects_bad_calibration_clock_and_partial_padding) ... ok\ntest_scorer_compatibility (test_tracker_projection_5009.Projection5009Test.test_scorer_compatibility) ... ok\ntest_synthetic_projection_and_coverage (test_tracker_projection_5009.Projection5009Test.test_synthetic_projection_and_coverage) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.057s\n\nOK"
+    },
+    {
+      "command": "python ALL_KPI/auto_research_results/sampling_5009.py",
+      "exit_code": 0,
+      "output": "64 synthetic sequences passed; no detector or real clip used"
+    }
+  ],
+  "novelty_claim": null,
+  "hpcc_result": null
+}
