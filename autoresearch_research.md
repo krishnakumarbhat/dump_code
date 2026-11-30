@@ -1,0 +1,17 @@
+# Autoresearch research: Hyperlink radar–video and HPCC 5009
+
+## Scope and guardrails
+
+- Stay on existing `branch_5009`, starting at `4cc15786`. Production edits only under `ALL_KPI/`; use targeted `rg` and reads. Do not edit or deploy 5007/5008, read unrelated trees, push any branch, or expose credentials, hosts, recordings, or manifests to third parties. No hosted inference or Kaggle/Colab for internal data. No live traffic generation or service restarts until both 5009 targets are verified and an approved test window is available.
+- Ship in independently testable increments. Read `ALL_KPI/auto_research_results/BENCHMARK_EXPERIMENTS.md`, `metrics.json`, `LITERATURE_REVIEW.md`, `strategies.md`, `equations.md`, and `experiments/worklog.md` before each iteration. Do not pause all local work for HPCC: implement synthetic test seams and measure local regressions, but mark HPCC/real-data results blocked. Logs must not contain raw HDF arrays, videos, passwords, or session tokens.
+- Optimize evidence-backed association and system reliability, not a subjective novelty score. No synthetic measurements in real-data rows; choose neither a model nor a cleanest log without held-out data. Relevant venues: CVPR/ICCV, IEEE T-ITS/ITSC, MLSys. Review license on exact checkpoints; do not claim a literature novelty result without a verified search and evidence.
+- Git commits must stage only explicit files. Current remote read-only access has timed out. Use an approved network/session or mounted dataset if available. If reachable, keep staged samples only in Desktop `data_dir`, organized by capture and DGPS mode with checksums. Treat same-session collisions as unpaired until reviewed. Run bounded read-only hardware inspection before any benchmark; do not benchmark shared disk destructively.
+- 5009 only: `ALL_KPI/docs/PORT_5009.md`, `all_services_9`, UI 5009/broker 9209. Keep `AI Description` intact. Default-off, server-gated validation; a query parameter is visibility, not authorization. Report unavailable results as unknown. Do not run VLM, scanning or HDF parsing inline in the stream route.
+
+## Iteration order
+
+1. Establish a reproducible 10/25/50-user local baseline for anonymous or approved fixture endpoints; inspect Range correctness and measure cold/warm runs separately. Add safe before/after instrumentation or optimization only against a measured bottleneck. Run the existing 5009/Hyperlink/runtime regression suite before each keep.
+2. Implement conservative file pairing and geometry on synthetic fixtures, bounded pane split candidates and explicit abstention, then a hidden UI capable of displaying completed validated results without changing normal rendering. Keep writes scoped to authorized saved pairs.
+3. If HPCC access becomes available, run the read-only inventory against the approved roots in the benchmark notes. Confirm timestamps, HDF units/clock/coordinates, overlay data, pane labeling, CPU flags/memory/GPU and local storage. Stage verified paired logs, pin benchmark revisions, and compare both DGPS modes and sites. Choose winners only from measured evidence.
+
+Use Luna for scoped tasks and Terra for integration/complex reasoning, sequentially if both run on Copilot. Follow the driver deadline (4h maximum). Add evidence to JSONL and strategy graph, update docs, and exit each iteration. If no useful, new, locally testable work remains and access is still blocked, record the blocker and stop, rather than retrying indefinitely.

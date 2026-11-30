@@ -1,0 +1,7 @@
+{"type":"node","id":"phase1","strategy":"Existing 5009 regression baseline and evidence inventory","status":"done","run":1}
+{"type":"node","id":"web-local","strategy":"Reproducible bounded web baseline and measured safe changes","status":"frontier"}
+{"type":"node","id":"validation-local","strategy":"Strict pairing and abstention on synthetic fixtures; default-off UI","status":"frontier"}
+{"type":"node","id":"hpcc-real","strategy":"Run metadata and hardware probes, stage captures and compare both sites","status":"blocked","reason":"SSH timeouts and missing mounts"}
+{"type":"edge","from":"phase1","to":"web-local"}
+{"type":"edge","from":"phase1","to":"validation-local"}
+{"type":"edge","from":"phase1","to":"hpcc-real"}

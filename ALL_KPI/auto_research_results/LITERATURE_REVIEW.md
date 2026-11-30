@@ -1,0 +1,24 @@
+# Phase 1 literature and license review
+
+Verified against publisher/index records, arXiv abstracts and upstream model cards. Counts below are OpenAlex observations, not Semantic Scholar counts. The web-search integration returned HTTP 402; targeted OpenAlex searches and direct primary-source retrieval worked. No SOTA or novelty claim is made.
+
+| Problem | Source | Implication for the trial |
+|---|---|---|
+| Candidate fusion | [Lin et al., RCBEVDet, CVPR 2024, arXiv:2403.16440](https://arxiv.org/abs/2403.16440) | Trainable BEV fusion is a reference point, not a prerequisite for an auditable validator with sparse labels. |
+| Calibration | [RC-AutoCalib, CVPR 2025, DOI:10.1109/CVPR52734.2025.00628](https://doi.org/10.1109/CVPR52734.2025.00628) (17 OpenAlex citations); [Cheng & Cao, IEEE T-ITS, DOI:10.1109/TITS.2025.3624716, arXiv:2510.20794](https://arxiv.org/abs/2510.20794); [Targetless Radar–Camera Calibration via Trajectory Alignment, Sensors 2025](https://doi.org/10.3390/s25247574) | Compare supplied extrinsics against trajectory-based calibration. Require held-out sessions, enough motion diversity, and explicit abstention on degenerate geometry. |
+| Pane orientation | [Estimating optical flow: A comprehensive review of the state of the art, CVIU 2024](https://doi.org/10.1016/j.cviu.2024.104160) (128 OpenAlex citations); [Flow-Anything, IEEE TPAMI, DOI:10.1109/TPAMI.2025.3576851](https://doi.org/10.1109/TPAMI.2025.3576851) | Compare sparse flow on static background with stronger flow, OCR and VLM. Verify signed flow with coordinate/mirroring convention; discard turning, reversing and stationary segments unless modeled. |
+| Track association | [ByteTrack, ECCV 2022](https://arxiv.org/abs/2110.06864); [OC-SORT, CVPR 2023](https://arxiv.org/abs/2203.14360) | Older implementation baselines. Compare framewise gates vs. track-level agreement with unmatched outcomes. Deduplicate seam crossings before counting events. |
+| Sampling | [LongVU, arXiv:2410.17434](https://arxiv.org/abs/2410.17434); [EventSTU, arXiv:2511.18920](https://arxiv.org/abs/2511.18920) | Measure full sweep vs. fixed-rate vs. event-triggered sampling; report event recall and wall time, not just model FPS. |
+| HPC caching | [Benchmarking the Open Science Data Federation services to develop XRootD best practices, EPJ Web Conf. 2025](https://doi.org/10.1051/epjconf/202533701256) | Separate metadata, cold transfer and warm cache runs. Do not extrapolate node-local gains from published storage benchmarks. |
+| Concurrency, HTTP | [SQLite WAL](https://sqlite.org/wal.html), [Gunicorn settings](https://docs.gunicorn.org/en/stable/settings.html), [RFC 9110 §14](https://www.rfc-editor.org/rfc/rfc9110.html#section-14) | WAL requires same-host filesystem semantics; `gthread` does not make blocking handler work disappear. Preserve valid `206`, `416`, validators, and private media-cache semantics. |
+
+## Candidates and deployment checks
+
+| Candidate | Verified upstream license/scope |
+|---|---|
+| [RF-DETR](https://github.com/roboflow/rf-detr) ([arXiv:2511.09554](https://arxiv.org/abs/2511.09554)), [D-FINE](https://github.com/Peterande/D-FINE) ([arXiv:2410.13842](https://arxiv.org/abs/2410.13842)), [RTMDet](https://arxiv.org/abs/2212.07784) via [MMDetection](https://github.com/open-mmlab/mmdetection), [OpenCV](https://github.com/opencv/opencv) | Apache-2.0 repositories; verify each downloaded checkpoint and its dataset/use terms separately. |
+| [Ultralytics YOLO26](https://docs.ultralytics.com/models/yolo26/) and YOLO11 | [AGPL-3.0 repository](https://github.com/ultralytics/ultralytics); enterprise deployment needs a license review before adoption. |
+| [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) ([arXiv:2511.21631](https://arxiv.org/abs/2511.21631)), [SmolVLM2-2.2B-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM2-2.2B-Instruct), [ViT-GPT2 ONNX](https://huggingface.co/Xenova/vit-gpt2-image-captioning) | Model cards declare Apache-2.0. Use captioning only for descriptions or review assistance; not ground truth. |
+| [Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) ([arXiv:2502.13923](https://arxiv.org/abs/2502.13923)) | This exact 3B checkpoint declares **Qwen Research**, not Apache-2.0. Exclude from enterprise selection unless cleared. |
+
+File pairing is a data-contract problem: compare exact capture/session keys, then schema-verified aliases; measure erroneous pairing, coverage and unresolved duplicates. No generic perceptual matcher can establish the provenance of two DGPS variants.

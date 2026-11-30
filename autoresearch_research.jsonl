@@ -1,0 +1,2 @@
+{"type":"config","topic":"Hyperlink radar–video validation and HPCC 5009","metric":"local_regression_pass_count","unit":"checks","goal":"nondecreasing","baseline_commit":"4cc15786","secondary":["radar_video_event_precision","radar_video_event_recall","coverage","web_p50_ms","web_p95_ms","error_rate","throughput_rps","rss_bytes"]}
+{"run":1,"commit":"4cc15786","metric":67,"status":"keep","description":"Unmodified application baseline: 66 Python checks and 1 viewer check passed; no real-data or throughput measurement."}
