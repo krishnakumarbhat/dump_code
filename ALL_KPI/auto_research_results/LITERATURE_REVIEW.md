@@ -42,3 +42,7 @@ This iteration tests a standard HTTP systems baseline rather than proposing a ne
 ## Run 7 public prior art
 
 [Dong et al., Radar Camera Fusion via Representation Learning in Autonomous Driving, CVPR 2021](https://arxiv.org/abs/2103.07825) describes noisy sparse radar measurements and 2D-box depth ambiguity, and uses learned feature interaction for object association. [Yao et al., Radar-Camera Fusion for Object Detection and Semantic Segmentation in Autonomous Driving: A Comprehensive Review, IEEE T-IV 2023](https://arxiv.org/abs/2304.10410) surveys fusion and datasets. Both public abstracts were checked directly. Neither validates capture provenance or the synthetic pairing contract here. arXiv, Semantic Scholar, Google Scholar, Papers with Code and OpenReview were not comprehensively searched; no novelty, SOTA or model-selection claim is made.
+
+## Run 8 prior-art limitation
+
+[Long et al., Radar-Camera Pixel Depth Association for Depth Completion, CVPR 2021](https://arxiv.org/abs/2106.02778) was rechecked: its abstract describes sparse radar, wide beams and geometric association ambiguity. A pinhole projection is an ordinary geometric baseline, not a new method or proof of visibility. Public web search returned HTTP 402; the requested cross-database novelty search remains incomplete. No model or checkpoint was selected or downloaded.

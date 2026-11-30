@@ -29,3 +29,7 @@
 {"type":"edge","from":"validation-local","to":"synthetic-exact-pairing-contract","relation":"expands"}
 {"type":"node","id":"synthetic-geometry-abstention","strategy":"Validate coordinate-frame projection and explicit abstention on synthetic fixtures before viewer integration","status":"frontier","limitations":"coordinate systems, clocks, calibration and real HDF schema remain unknown"}
 {"type":"edge","from":"synthetic-exact-pairing-contract","to":"synthetic-geometry-abstention","relation":"enables_independent_testing"}
+{"type":"node","id":"synthetic-pinhole-fixture","strategy":"Test explicit proper rotation, camera pinhole projection, shared-clock gate and conservative image-margin abstention","status":"done","run":8,"evidence":"ALL_KPI/auto_research_results/synthetic_geometry_probe.json","limitations":"synthetic fixed examples only; no calibration verification, clock synchronization, uncertainty, occlusion, lens distortion, association, UI or real data"}
+{"type":"edge","from":"synthetic-geometry-abstention","to":"synthetic-pinhole-fixture","relation":"tests"}
+{"type":"node","id":"synthetic-pane-candidates","strategy":"Independently test bounded pane split candidates with explicit seam and unknown-orientation abstention","status":"frontier","limitations":"real pane layouts and labels unverified; hidden UI not yet authorized or implemented"}
+{"type":"edge","from":"synthetic-pinhole-fixture","to":"synthetic-pane-candidates","relation":"motivates"}
