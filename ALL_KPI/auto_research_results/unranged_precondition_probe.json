@@ -1,0 +1,139 @@
+{
+  "scope": "synthetic_application_unranged_preconditions_in_process_not_http",
+  "base_revision": "c1d553e3b3ddd1bf9a68ff902faf56f6894129eb",
+  "harness_sha256_lf": "495340df973a112ba80afe26323bae928f2380e0d56109b57cd331aca46dced1",
+  "flask": "3.1.3",
+  "werkzeug": "3.1.3",
+  "fixture_bytes": 512,
+  "cases": [
+    {
+      "case": "strong_match",
+      "method": "GET",
+      "expected_status": 200,
+      "observed_status": 200,
+      "expected_body_matches": true,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "weak_match",
+      "method": "GET",
+      "expected_status": 412,
+      "observed_status": 412,
+      "expected_body_matches": null,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "wildcard_match",
+      "method": "GET",
+      "expected_status": 200,
+      "observed_status": 412,
+      "expected_body_matches": true,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "stale_match",
+      "method": "GET",
+      "expected_status": 412,
+      "observed_status": 412,
+      "expected_body_matches": null,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "weak_none_match",
+      "method": "GET",
+      "expected_status": 304,
+      "observed_status": 304,
+      "expected_body_matches": true,
+      "body_length": 0,
+      "etag_matches_full": true
+    },
+    {
+      "case": "wildcard_none_match",
+      "method": "GET",
+      "expected_status": 304,
+      "observed_status": 304,
+      "expected_body_matches": true,
+      "body_length": 0,
+      "etag_matches_full": true
+    },
+    {
+      "case": "stale_none_match",
+      "method": "GET",
+      "expected_status": 200,
+      "observed_status": 200,
+      "expected_body_matches": true,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "match_then_none_match",
+      "method": "GET",
+      "expected_status": 304,
+      "observed_status": 200,
+      "expected_body_matches": false,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "failed_match_before_none_match",
+      "method": "GET",
+      "expected_status": 412,
+      "observed_status": 412,
+      "expected_body_matches": null,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "ignore_date_with_if_match",
+      "method": "GET",
+      "expected_status": 200,
+      "observed_status": 200,
+      "expected_body_matches": true,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "ignore_date_with_if_none_match",
+      "method": "GET",
+      "expected_status": 200,
+      "observed_status": 200,
+      "expected_body_matches": true,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "unmodified_since_failed",
+      "method": "GET",
+      "expected_status": 412,
+      "observed_status": 200,
+      "expected_body_matches": null,
+      "body_length": 512,
+      "etag_matches_full": true
+    },
+    {
+      "case": "modified_since_matching",
+      "method": "GET",
+      "expected_status": 304,
+      "observed_status": 304,
+      "expected_body_matches": true,
+      "body_length": 0,
+      "etag_matches_full": true
+    },
+    {
+      "case": "head_weak_none_match",
+      "method": "HEAD",
+      "expected_status": 304,
+      "observed_status": 304,
+      "expected_body_matches": true,
+      "body_length": 0,
+      "etag_matches_full": true
+    }
+  ],
+  "real_data": "blocked",
+  "production_changed": false,
+  "repeat_runs_identical": true
+}

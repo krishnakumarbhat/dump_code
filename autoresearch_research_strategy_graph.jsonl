@@ -21,3 +21,7 @@
 {"type":"edge","from":"conditional-ranges-remediation","to":"stock-send-file-remediation","relation":"tests"}
 {"type":"node","id":"precondition-aware-bounded-ranges","strategy":"Prototype explicit RFC-ordered conditional evaluation with strong If-Range and site byte caps; test independently before integrating","status":"frontier","limitations":"implementation and performance unvalidated; environment-specific Flask/Werkzeug versions must be verified"}
 {"type":"edge","from":"stock-send-file-remediation","to":"precondition-aware-bounded-ranges","relation":"motivates"}
+{"type":"node","id":"unranged-preconditions-fixture","strategy":"Test ordinary file response precondition precedence before designing a bounded-range correction","status":"done","run":6,"evidence":"ALL_KPI/auto_research_results/unranged_precondition_probe.json","limitations":"synthetic local application WSGI, 14 cases; neither deployment nor actual transport tested"}
+{"type":"edge","from":"precondition-aware-bounded-ranges","to":"unranged-preconditions-fixture","relation":"tests_prerequisite"}
+{"type":"node","id":"unified-preconditions-design","strategy":"Validate explicit RFC-ordered conditional evaluation for both full and bounded responses, including wildcards and dates","status":"frontier","limitations":"prototype and integration not implemented; deployed versions and real-site behavior unknown"}
+{"type":"edge","from":"unranged-preconditions-fixture","to":"unified-preconditions-design","relation":"motivates"}
