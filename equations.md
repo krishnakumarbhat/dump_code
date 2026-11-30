@@ -140,3 +140,7 @@ No new equation or estimator was proposed. The existing generated-fixture bridge
 ## Run 30: blocked independent evidence gate
 
 No new equation or estimator was validated. The existing synthetic bridge, clock-landmark and tracker tests passed 18 tests and 4 subtests; the identity-byte video fixture does not test decoded PTS. Independent timing, snapshot immutability and physical calibration are not established. The pre-existing bridge and its fixture remain untouched. No real score, synchronization, novelty or performance claim follows.
+
+## Run 31: blocked offline timing and calibration gate
+
+No new equation or estimator was introduced. The existing synthetic bridge, landmark and tracker tests passed 18 tests and 4 subtests; the fixture does not establish decoded timestamp basis, independently verified physical synchronization, immutable snapshots or calibration. The pre-existing bridge and its fixture remain untouched. No real score, novelty or speed claim follows.
