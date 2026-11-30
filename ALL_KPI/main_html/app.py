@@ -219,9 +219,6 @@ def _load_hyperlink_log_viewer_app():
     return log_viewer_app
 
 
-def _load_hyperlink_vlm_module():
-    return _load_hyperlink_module('hyperlink_html_online_vlm', 'vlm.py')
-
 
 @app.context_processor
 def _inject_asset_helpers():
@@ -1007,7 +1004,6 @@ def tool_hyperlink():
         session['hyperlink_html_root'] = (request.form.get('input_path') or '').strip()
         session['hyperlink_html_root_2'] = (request.form.get('input_path_2') or '').strip()
         session['hyperlink_video_root'] = (request.form.get('video_path') or '').strip()
-        session['hyperlink_ai_enabled'] = bool(request.form.get('hyperlink_ai_enabled'))
 
         job = JobHistory(
             user_id=current_user.id,
@@ -1019,7 +1015,6 @@ def tool_hyperlink():
                 'html_root': session.get('hyperlink_html_root', ''),
                 'html_root_2': session.get('hyperlink_html_root_2', ''),
                 'video_root': session.get('hyperlink_video_root', ''),
-                'hyperlink_ai_enabled': _hyperlink_ai_enabled(),
             },
             status='COMPLETED',
             started_at=datetime.utcnow(),
@@ -1309,16 +1304,6 @@ def _hyperlink_get_user_key():
     if current_user.is_authenticated:
         return (current_user.net_id or '').strip()
     return (session.get('hyperlink_net_id', '') or '').strip()
-
-
-def _hyperlink_ai_enabled() -> bool:
-    value = session.get('hyperlink_ai_enabled')
-    if value is None:
-        default_value = (os.environ.get('HPCC_HYPERLINK_AI_ENABLED') or '0').strip().lower()
-        return default_value in {'1', 'true', 'yes', 'y'}
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in {'1', 'true', 'yes', 'y'}
 
 
 def _hyperlink_resolve_output_root(raw: str) -> str:
@@ -2289,78 +2274,6 @@ def hyperlink_get_comment():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
-@app.route('/hyperlink/api/vlm/process', methods=['POST'])
-def hyperlink_vlm_process():
-    """Generate a text description for a video via Slurm job on the cluster
-    (runs Gemma-4 VLM inside rag.simg on a compute node)."""
-    try:
-        if not _hyperlink_ai_enabled():
-            return jsonify({
-                'success': False,
-                'status': 'disabled',
-                'error': 'AI video description is disabled for this Hyperlink session.',
-            }), 403
-
-        data = request.get_json() or {}
-        force = bool(data.get('force', False))
-
-        user_key = _hyperlink_get_user_key()
-        sess = _hyperlink_get_live_session(user_key)
-        if not sess or not sess.get('ssh'):
-            return jsonify({
-                'success': False,
-                'status': 'disconnected',
-                'error': 'Not connected to a cluster. Please connect first.',
-            }), 409
-
-        remote_video_path = (data.get('video_path') or session.get('hyperlink_remote_video_path') or '').strip()
-        if not remote_video_path:
-            return jsonify({
-                'success': False,
-                'status': 'no_video',
-                'error': 'No remote video path available.',
-            }), 400
-
-        from vlm_client import VlmJobClient
-        client = VlmJobClient(sess['ssh'])
-        result = client.process_video(remote_video_path, force=force, poll=False)
-
-        # If .txt already existed on cluster, try to download it to local cache
-        if result.get('status') == 'skipped':
-            _, _, video_dir = _hyperlink_get_user_dirs()
-            local_txt = os.path.join(video_dir, os.path.basename(result['text_path']))
-            try:
-                sftp = sess['sftp']
-                sftp.get(result['text_path'], local_txt)
-            except Exception:
-                pass
-            if result.get('description'):
-                return jsonify(result), 200
-            return jsonify(result), 200
-
-        return jsonify(result), (200 if result.get('success') else 500)
-    except Exception as e:
-        logger.exception('VLM process error')
-        return jsonify({'success': False, 'status': 'error', 'error': str(e)}), 500
-
-
-@app.route('/hyperlink/api/vlm/job/<job_id>', methods=['GET'])
-def hyperlink_vlm_job_status(job_id: str):
-    """Check the status of a VLM Slurm job."""
-    try:
-        user_key = _hyperlink_get_user_key()
-        sess = _hyperlink_get_live_session(user_key)
-        if not sess or not sess.get('ssh'):
-            return jsonify({'status': 'disconnected', 'error': 'Cluster session lost'}), 409
-
-        from vlm_client import VlmJobClient
-        client = VlmJobClient(sess['ssh'])
-        state = client.check_job(job_id)
-        return jsonify({'job_id': job_id, 'status': state})
-    except Exception as e:
-        return jsonify({'status': 'error', 'error': str(e)}), 500
-
-
 @app.route('/hyperlink/api/cluster/servers', methods=['GET'])
 def hyperlink_get_servers():
     """Get available cluster servers"""
@@ -2400,20 +2313,6 @@ def hyperlink_cluster_status():
         'overlay_path': session.get('hyperlink_remote_overlay_path'),
         'hdf_path': session.get('hyperlink_remote_hdf_path'),
         'output_root': session.get('hyperlink_output_root') or VIEWER_CACHE_DIR,
-        'vlm_enabled': _hyperlink_ai_enabled(),
-    })
-
-
-@app.route('/hyperlink/api/vlm/status', methods=['GET'])
-def hyperlink_vlm_status():
-    user_key = _hyperlink_get_user_key()
-    sess = _hyperlink_get_live_session(user_key)
-    connected = bool(sess and sess.get('ssh'))
-    return jsonify({
-        'enabled': _hyperlink_ai_enabled(),
-        'connected': connected,
-        'backend': 'gemma-4-vl (rag.simg via Slurm)',
-        'net_id': current_user.net_id if current_user.is_authenticated else '',
     })
 
 
@@ -2518,7 +2417,6 @@ def hyperlink_cluster_connect():
         session['hyperlink_remote_html_path_2'] = html_path_2
         session['hyperlink_remote_video_path'] = video_path
         session['hyperlink_remote_hdf_path'] = hdf_path
-        session['hyperlink_ai_enabled'] = bool(data.get('hyperlink_ai_enabled', _hyperlink_ai_enabled()))
         if overlay_path:
             session['hyperlink_remote_overlay_path'] = overlay_path
         else:
@@ -2721,8 +2619,6 @@ def hyperlink_cluster_scan_logs():
     session['hyperlink_remote_html_path_2'] = html_path_2
     session['hyperlink_remote_video_path'] = video_path
     session['hyperlink_remote_hdf_path'] = hdf_path
-    if 'hyperlink_ai_enabled' in data:
-        session['hyperlink_ai_enabled'] = bool(data.get('hyperlink_ai_enabled'))
     if overlay_path:
         session['hyperlink_remote_overlay_path'] = overlay_path
     else:
@@ -2752,12 +2648,14 @@ def hyperlink_cluster_scan_logs():
     try:
         find_overlay_video_name, is_supported_video_file, is_overlay_video_name = _hyperlink_overlay_tools()
         html_sources = []
+        scan_errors = []
         for source_tag, root_path in (('html1', html_path), ('html2', html_path_2)):
             if not root_path:
                 continue
             try:
                 items = _hyperlink_sftp_list_dir(sftp, root_path)
             except OSError:
+                scan_errors.append({'path': root_path, 'error': 'Directory is missing or not readable.'})
                 items = []
             html_sources.append((source_tag, root_path, items))
         # Index every readable directory without an arbitrary file-count cap.
@@ -2776,6 +2674,8 @@ def hyperlink_cluster_scan_logs():
                     items = _hyperlink_sftp_list_dir(sftp, path)
                 except OSError:
                     scan_budget['unreadable_dirs'] += 1
+                    if path == root_path:
+                        scan_errors.append({'path': root_path, 'error': 'Directory is missing or not readable.'})
                     continue
                 for item in items:
                     item_path = f"{path.rstrip('/')}/{item['name']}"
@@ -2798,6 +2698,7 @@ def hyperlink_cluster_scan_logs():
         try:
             overlay_items = _hyperlink_sftp_list_dir(sftp, overlay_path) if overlay_path else []
         except OSError:
+            scan_errors.append({'path': overlay_path, 'error': 'Directory is missing or not readable.'})
             overlay_items = []
 
         video_files = {}
@@ -2838,23 +2739,20 @@ def hyperlink_cluster_scan_logs():
                             'cache_name': cache_name,
                         })
         logs = {}
-        if (html_path or html_path_2) and video_path:
+        if html_path or html_path_2:
             candidates = []
-            for session_key in sorted(set(html_items_by_key) & set(video_files)):
+            for session_key in sorted(html_items_by_key):
+                seen_names = set()
                 for report in sorted(html_items_by_key[session_key], key=lambda item: (item['source'], item['name'].lower())):
+                    # The same report in both roots is one log, not two separate rows.
+                    identity = report['name'].casefold()
+                    if identity in seen_names:
+                        continue
+                    seen_names.add(identity)
                     row_key = f"{session_key}::{report['cache_name']}"
-                    clips = list(video_files[session_key])
-                    primary = _hyperlink_select_best_video(report['name'], clips)
-                    alternatives = [clip for clip in clips if clip['path'] != primary.get('path')]
-                    secondary = _hyperlink_select_best_video(report['name'], alternatives) if alternatives else {}
-                    candidates.append((row_key, session_key, report, primary.get('path', ''), secondary.get('path', '')))
-        elif html_path or html_path_2:
-            candidates = [
-                (f"{session_key}::{report['cache_name']}",
-                 session_key, report, '', '')
-                for session_key in sorted(html_items_by_key)
-                for report in sorted(html_items_by_key[session_key], key=lambda item: (item['source'], item['name'].lower()))
-            ]
+                    clips = video_files.get(session_key, [])
+                    primary = _hyperlink_select_best_video(report['name'], clips) if clips else {}
+                    candidates.append((row_key, session_key, report, primary.get('path', ''), ''))
         else:
             candidates = []
             for key in sorted(video_files):
@@ -2865,6 +2763,14 @@ def hyperlink_cluster_scan_logs():
             folder_name = report['name'] if report else ''
             remote_html_path = f"{report['root'].rstrip('/')}/{folder_name}" if report else ''
             html_cache_name = report['cache_name'] if report else ''
+            other_report = None
+            if report:
+                others = [item for item in html_items_by_key.get(key, []) if item['source'] != report['source']]
+                if others:
+                    # The timestamp key is the safe identity; prefer matching MRR/SRR names within it.
+                    other_report = max(others, key=lambda item: difflib.SequenceMatcher(None, report['name'].lower(), item['name'].lower()).ratio())
+            other_html_path = f"{other_report['root'].rstrip('/')}/{other_report['name']}" if other_report else ''
+            other_cache_name = other_report['cache_name'] if other_report else ''
             video_name = os.path.basename(remote_video_path) if remote_video_path else ''
             capture = re.search(r'(\d{8}_\d{6}_\d+)', ' '.join((folder_name, video_name, key)))
             # ponytail: avoid quadratic fuzzy matching on huge non-timestamped directories; add a filename index for that case.
@@ -2879,7 +2785,7 @@ def hyperlink_cluster_scan_logs():
                 saved_overlay_name = (saved_pair.overlay_name or os.path.basename(saved_pair.remote_overlay_path or '')).strip()
                 saved_overlay_path = (saved_pair.remote_overlay_path or '').strip()
 
-            overlay_name = find_overlay_video_name(folder_name, video_name, overlay_names) if folder_name and video_name else None
+            overlay_name = find_overlay_video_name(folder_name, video_name, overlay_names) if folder_name and overlay_path else None
             remote_overlay_path = f"{overlay_path.rstrip('/')}/{overlay_name}" if overlay_path and overlay_name else ''
             overlay_cache_name = overlay_name or ''
             comparison_video = False
@@ -2888,10 +2794,10 @@ def hyperlink_cluster_scan_logs():
                 overlay_cache_name = 'comparison/' + posixpath.relpath(comparison_path, video_path).replace('\\', '/')
                 overlay_name = os.path.basename(comparison_path)
                 comparison_video = True
-            if not overlay_name and saved_overlay_name:
+            if not overlay_path and not overlay_name and saved_overlay_name:
                 overlay_name = saved_overlay_name
                 overlay_cache_name = saved_pair.overlay_name or saved_overlay_name
-            if not remote_overlay_path and saved_overlay_path:
+            if not overlay_path and not remote_overlay_path and saved_overlay_path:
                 remote_overlay_path = saved_overlay_path
 
             cached_html = os.path.join(html_dir, html_cache_name) if html_cache_name else ''
@@ -2906,6 +2812,10 @@ def hyperlink_cluster_scan_logs():
                 'name': (f"HTML 2 · {folder_name}" if report and report['source'] == 'html2' else folder_name) or video_name or key,
                 'html_path': remote_html_path,
                 'html_cache_name': html_cache_name,
+                'other_html_path': other_html_path,
+                'other_html_cache_name': other_cache_name,
+                'needs_html_pair': bool(other_cache_name and not os.path.isdir(os.path.join(html_dir, other_cache_name))),
+                'needs_overlay_update': bool(saved_pair and overlay_path and remote_overlay_path and remote_overlay_path != saved_overlay_path),
                 'video_path': remote_video_path,
                 'video_name': video_name,
                 'video_cache_name': video_cache_name,
@@ -2932,6 +2842,7 @@ def hyperlink_cluster_scan_logs():
             'logs': logs,
             'truncated': False,
             'unreadable_dirs': scan_budget.get('unreadable_dirs', 0),
+            'scan_errors': scan_errors,
             'matched_roots': bool((html_path or html_path_2) and video_path),
         })
     except Exception as e:
@@ -2949,10 +2860,25 @@ def hyperlink_cluster_download_log():
     overlay_path = (data.get('overlay_path') or '').strip()
     output_path = (data.get('output_path') or '').strip()
     html_cache_name = (data.get('html_cache_name') or '').strip()
+    other_html_path = (data.get('other_html_path') or '').strip()
+    other_html_cache_name = (data.get('other_html_cache_name') or '').strip()
     overlay_cache_name = (data.get('overlay_cache_name') or '').strip()
 
     if not key or not (html_path or video_path):
         return jsonify({'success': False, 'error': 'A scan key and at least one media path are required'}), 400
+
+    if other_html_path:
+        # Only a sibling discovered under the other selected root, with the same capture key, may be paired.
+        roots = [session.get('hyperlink_remote_html_path', ''), session.get('hyperlink_remote_html_path_2', '')]
+        parent = posixpath.dirname(other_html_path.rstrip('/'))
+        if (parent not in [root.rstrip('/') for root in roots if root]
+                or not html_path or _hyperlink_key_from_name(html_path) != _hyperlink_key_from_name(other_html_path)
+                or not _hyperlink_key_from_name(html_path)):
+            return jsonify({'success': False, 'error': 'Invalid matching HTML directory'}), 400
+        expected = os.path.basename(other_html_path.rstrip('/'))
+        expected = ('html2__' if parent == (roots[1] or '').rstrip('/') else '') + expected
+        if other_html_cache_name != expected:
+            return jsonify({'success': False, 'error': 'Invalid matching HTML cache name'}), 400
 
     if output_path:
         session['hyperlink_output_root'] = _hyperlink_resolve_output_root(output_path)
@@ -2994,6 +2920,8 @@ def hyperlink_cluster_download_log():
         _HYPERLINK_PROGRESS[user_key] = {'active': True, 'phase': 'downloading', 'message': 'Downloading...'}
 
         skipped_html = _hyperlink_sftp_download_dir(sftp, html_path, local_html_folder) if html_path else 0
+        if other_html_path:
+            skipped_html += _hyperlink_sftp_download_dir(sftp, other_html_path, os.path.join(html_dir, _hyperlink_safe_component(other_html_cache_name)))
         if video_path:
             if not _hyperlink_sftp_download_file(sftp, video_path, local_video_file):
                 _HYPERLINK_PROGRESS[user_key] = {'active': False, 'phase': 'error', 'message': 'Video permission denied'}
@@ -3789,7 +3717,6 @@ def _rerun_history_job(job: JobHistory):
             parameters={
                 'html_root': html_root,
                 'video_root': video_root,
-                'hyperlink_ai_enabled': _hyperlink_ai_enabled(),
             },
             status='COMPLETED',
             started_at=datetime.utcnow(),
@@ -5481,8 +5408,13 @@ def serve_job_file(job_id, rel_path):
         return "No output path", 404
     
     # Security check: ensure the requested file is within the output directory
-    full_path = os.path.normpath(os.path.join(job.output_path, rel_path))
-    if not full_path.startswith(os.path.normpath(job.output_path)):
+    root_path = os.path.realpath(job.output_path)
+    full_path = os.path.realpath(os.path.join(root_path, rel_path))
+    try:
+        inside_output = os.path.commonpath([root_path, full_path]) == root_path
+    except ValueError:
+        inside_output = False
+    if not inside_output:
         return "Access denied", 403
     
     if not os.path.exists(full_path):
@@ -5490,6 +5422,14 @@ def serve_job_file(job_id, rel_path):
     
     # For HTML files, serve inline. For others, allow download
     if full_path.lower().endswith('.html'):
+        report = Path(rel_path)
+        if report.stem == report.parent.name:
+            from job_report_navigation import add_big_script_navigation
+            with open(full_path, encoding='utf-8') as handle:
+                page = handle.read()
+            page = add_big_script_navigation(page, rel_path, root_path,
+                lambda relative: url_for('serve_job_file', job_id=job_id, rel_path=relative))
+            return Response(page, mimetype='text/html')
         return send_file(full_path, mimetype='text/html')
     else:
         return send_file(full_path, as_attachment=True)

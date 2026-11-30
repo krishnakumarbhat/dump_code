@@ -151,6 +151,17 @@ def test_full_capture_name_video_beats_same_session_bus_fallback():
     assert viewer.select_best_video(report, candidates)['name'] == matching
 
 
+def test_overlay_matching_preserves_radar_mode_and_rejects_ambiguity():
+    viewer = _load_viewer_module()
+    report = 'IRep10_SRR_CEER_PT047_20261016_120213_0003_b05_HDF_Report.h5'
+    mrr = 'MRR_CEER_PT047_20261016_120213_0003_b05_HDF_Report_output_video_overlay.mp4'
+    srr = 'SRR_CEER_PT047_20261016_120213_0003_b05_HDF_Report_output_video_overlay.mp4'
+    assert viewer.find_overlay_video_name(report, '', [mrr, srr]) == srr
+    assert viewer.find_overlay_video_name(report, '', [mrr]) is None
+    assert viewer.find_overlay_video_name(report, '', [srr, 'copy_' + srr]) is None
+    assert viewer.find_overlay_video_name('CEER_20261016_120213_0003', '', [mrr, srr]) is None
+
+
 def test_unmatched_videos_remain_visible_as_individual_rows(tmp_path):
     viewer = _load_viewer_module()
     html = tmp_path / 'html'
@@ -231,9 +242,70 @@ def test_remote_scan_keeps_second_html_root_and_two_best_videos(monkeypatch, tmp
     html2 = next(item for item in logs.values() if item['html_cache_name'].startswith('html2__'))
     assert html2['html_path'] == f'/mnt/reports2/{report_two}'
     assert html2['video_path'].endswith('/bus91100/bus91100.mp4')
-    assert html2['overlay_path'].endswith('/bus91200/bus91200.mp4')
-    assert html2['overlay_cache_name'].startswith('comparison/')
+    assert not html2['overlay_path']
     assert html2['hdf_path'] == f'/mnt/hdf/captures/IRep158_SRR_ThunderMCIP_WS11656_{timestamp}_b05_HDF.h5'
+
+
+def test_scan_groups_identical_reports_and_keeps_unmatched_video_rows(monkeypatch, tmp_path):
+    from main_html import app as main
+    import stat
+    matching = 'IRep1_MRR_CEER_20261016_120213_0001_b05_HDF_Report.h5'
+    missing = 'IRep2_MRR_CEER_20261016_120213_0002_b05_HDF_Report.h5'
+    def item(name, directory):
+        return SimpleNamespace(filename=name, st_mode=stat.S_IFDIR if directory else stat.S_IFREG, st_size=1)
+    class Sftp:
+        def listdir_attr(self, path):
+            if path in ('/mnt/a', '/mnt/b'):
+                return [item(matching, True), item(missing, True)]
+            if path == '/mnt/video':
+                return [item('CEER_20261016_120213_0001.mp4', False)]
+            return []
+    monkeypatch.setattr(main, '_hyperlink_get_live_session', lambda user: {'sftp': Sftp(), 'server': 'southfield'})
+    monkeypatch.setattr(main, '_hyperlink_saved_pairs', lambda: [])
+    monkeypatch.setattr(main, '_hyperlink_get_user_dirs', lambda: (str(tmp_path), str(tmp_path / 'html'), str(tmp_path / 'video')))
+    response = main.app.test_client().post('/hyperlink/api/cluster/scan-logs', json={
+        'html_path': '/mnt/a', 'html_path_2': '/mnt/b', 'video_path': '/mnt/video'})
+    assert response.status_code == 200
+    rows = list(response.json['logs'].values())
+    assert len(rows) == 2
+    assert sum(not row['video_missing'] for row in rows) == 1
+    assert all(row['other_html_path'].startswith('/mnt/b/') for row in rows)
+    assert all(not row['overlay_path'] for row in rows)
+
+
+def test_scan_reports_unreadable_selected_root(monkeypatch, tmp_path):
+    from main_html import app as main
+    class Sftp:
+        def listdir_attr(self, path):
+            raise PermissionError('unreadable')
+    monkeypatch.setattr(main, '_hyperlink_get_live_session', lambda user: {'sftp': Sftp(), 'server': 'southfield'})
+    monkeypatch.setattr(main, '_hyperlink_saved_pairs', lambda: [])
+    monkeypatch.setattr(main, '_hyperlink_get_user_dirs', lambda: (str(tmp_path), str(tmp_path / 'html'), str(tmp_path / 'video')))
+    response = main.app.test_client().post('/hyperlink/api/cluster/scan-logs', json={'html_path': '/mnt/private'})
+    assert response.status_code == 200
+    assert response.json['scan_errors'] == [{'path': '/mnt/private', 'error': 'Directory is missing or not readable.'}]
+
+
+def test_scan_matches_overlay_even_when_primary_video_is_missing(monkeypatch, tmp_path):
+    from main_html import app as main
+    import stat
+    name = 'IRep10_SRR_CEER_20261016_120213_0003_b05_HDF_Report.h5'
+    overlay = 'SRR_CEER_20261016_120213_0003_b05_HDF_Report_output_video_overlay.mp4'
+    class Sftp:
+        def listdir_attr(self, path):
+            if path == '/mnt/reports':
+                return [SimpleNamespace(filename=name, st_mode=stat.S_IFDIR, st_size=1)]
+            if path == '/mnt/overlay':
+                return [SimpleNamespace(filename=overlay, st_mode=stat.S_IFREG, st_size=1)]
+            return []
+    monkeypatch.setattr(main, '_hyperlink_get_live_session', lambda user: {'sftp': Sftp(), 'server': 'southfield'})
+    monkeypatch.setattr(main, '_hyperlink_saved_pairs', lambda: [])
+    monkeypatch.setattr(main, '_hyperlink_get_user_dirs', lambda: (str(tmp_path), str(tmp_path / 'html'), str(tmp_path / 'video')))
+    response = main.app.test_client().post('/hyperlink/api/cluster/scan-logs', json={
+        'html_path': '/mnt/reports', 'video_path': '/mnt/videos', 'overlay_path': '/mnt/overlay'})
+    row = next(iter(response.json['logs'].values()))
+    assert row['video_missing'] is True
+    assert row['overlay_path'] == '/mnt/overlay/' + overlay
 
 
 def test_remote_video_scan_returns_more_than_ten_thousand_indexed_files(monkeypatch, tmp_path):

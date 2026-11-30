@@ -90,3 +90,27 @@ def test_single_media_add_returns_persisted_viewer_entry(monkeypatch, tmp_path, 
         assert response.json['entry']['cached_video'] is video_only
     assert len(pairs) == 1
     assert pairs[0].html_folder == ('' if video_only else (html_cache_name or 'report'))
+
+
+def test_second_html_report_is_cached_with_matching_capture(monkeypatch, tmp_path):
+    from main_html import app as main
+    name = 'CEER_20261016_120213_0003'
+    downloads = []
+    monkeypatch.setattr(main, '_hyperlink_get_user_key', lambda: 'tester')
+    monkeypatch.setattr(main, '_hyperlink_get_live_session', lambda user: {'sftp': object()})
+    monkeypatch.setattr(main, '_hyperlink_get_user_dirs', lambda: (str(tmp_path), str(tmp_path / 'html'), str(tmp_path / 'video')))
+    monkeypatch.setattr(main, '_hyperlink_sftp_download_dir', lambda sftp, source, target: downloads.append((source, target)) or 0)
+    monkeypatch.setattr(main, '_hyperlink_upsert_saved_pair', lambda **kwargs: SimpleNamespace(id=1))
+    monkeypatch.setattr(main, '_hyperlink_saved_entry', lambda pair: {'saved_id': pair.id})
+    client = main.app.test_client()
+    with client.session_transaction() as session:
+        session['hyperlink_remote_html_path'] = '/reports/one'
+        session['hyperlink_remote_html_path_2'] = '/reports/two'
+    data = {'key': name, 'html_path': '/reports/one/' + name,
+            'other_html_path': '/reports/two/' + name, 'other_html_cache_name': 'html2__' + name}
+    result = client.post('/hyperlink/api/cluster/download-log', json=data)
+    assert result.status_code == 200
+    assert len(downloads) == 2
+    assert downloads[1][1].endswith('html2__' + name)
+    data['other_html_path'] = '/reports/two/CEER_20261016_120213_0004'
+    assert client.post('/hyperlink/api/cluster/download-log', json=data).status_code == 400

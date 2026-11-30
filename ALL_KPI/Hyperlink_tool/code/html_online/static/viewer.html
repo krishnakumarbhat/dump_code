@@ -4,7 +4,7 @@
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <title>Hyperlink Stream</title>
-  <link rel='stylesheet' href='/hyperlink/static/css/viewer.css?v=20261125_reports_206'>
+  <link rel='stylesheet' href='/hyperlink/static/css/viewer.css?v=20261127_stream_count_216'>
   <link rel='stylesheet' href='/hyperlink/static/css/cluster.css?v=20261124_stream_204'>
 </head>
 <body>
@@ -15,7 +15,7 @@
       <div class='saved-rail-header'>
         <div>
           <div class='saved-rail-eyebrow'>Stream</div>
-          <h2>Saved Logs <span id='savedLogCount'>(0)</span></h2>
+          <h2>Stream logs</h2>
         </div>
         <button id='savedRailClose' class='saved-rail-close' type='button' aria-label='Hide stream list'>×</button>
       </div>
@@ -27,8 +27,9 @@
         <div id='remoteLogsList' class='remote-logs-list'></div>
       </section>
       <div id='savedList' class='saved-list'>
-        <div class='saved-empty'>No saved logs yet.</div>
+        <div class='saved-empty'>No logs yet.</div>
       </div>
+      <small id='savedLogCount' class='saved-log-count' aria-live='polite' hidden>0 logs in stream</small>
       <button id='savedRailResizeHandle' class='saved-rail-resize-handle' type='button' aria-label='Resize saved log list' aria-orientation='vertical' tabindex='0'></button>
     </aside>
 
@@ -40,6 +41,7 @@
           <span id='toolbarMeta' class='toolbar-meta'>Scan matching HTML and video paths, then add the logs you want to keep.</span>
         </div>
         <div class='toolbar-spacer'></div>
+        <button id='matchReportBtn' class='match-report-btn' type='button' title='Available after a successful scan' disabled hidden>Match Report</button>
         <button id='goOnlineBtn' class='online-btn' type='button'>
           <span>⬈</span> Stream
         </button>
@@ -63,35 +65,21 @@
             </div>
           </div>
 
-          <div class='box text-box'>
-            <button class='expand-btn' type='button'>⛶</button>
-            <textarea id='commentBox' readonly placeholder='No comments available'></textarea>
-            <div class='text-actions'>
-              <span id='commentPath' class='text-path'></span>
-              <div class='text-buttons'>
-                <button id='generateVlmBtn' type='button'>Generate Summary</button>
-                <button id='editCommentBtn' type='button'>Edit</button>
-                <button id='saveCommentBtn' type='button'>Save</button>
-              </div>
-            </div>
-            <div id='vlmStatus' class='vlm-status' aria-live='polite'></div>
-          </div>
         </div>
 
       </div>
-    </div>
-
-    <div class='report-actions' aria-label='HTML reports'>
-      <button id='openHtmlBtn' class='open-html-btn' type='button' disabled>Ground Truth vs Tracker HTML</button>
-      <button id='openHtml2Btn' class='open-html-btn' type='button' disabled>Vehicle vs Virtual HTML</button>
-      <button id='compareHtmlBtn' class='compare-html-btn' type='button' disabled title='Two HTML reports are needed for comparison.'>Compare side by side</button>
+      <div class='report-actions' aria-label='HTML reports'>
+        <button id='openHtmlBtn' class='open-html-btn' type='button' disabled>Ground Truth vs Tracker HTML</button>
+        <button id='openHtml2Btn' class='open-html-btn' type='button' disabled>Vehicle vs Virtual HTML</button>
+        <button id='compareHtmlBtn' class='compare-html-btn' type='button' disabled title='Two HTML reports are needed for comparison.'>Compare side by side</button>
+      </div>
     </div>
   </div>
 
   <div id='htmlCompareModal' class='html-compare-modal' role='dialog' aria-modal='true' aria-labelledby='htmlCompareTitle'>
     <div class='html-compare-content'>
       <div class='html-compare-header'>
-        <div><h2 id='htmlCompareTitle'>Compare HTML Reports</h2><p>Select two reports from this session.</p></div>
+        <div><h2 id='htmlCompareTitle'>Compare HTML Reports</h2><p>Choose reports from Ground Truth vs Tracker or Vehicle vs Virtual.</p></div>
         <button id='htmlCompareClose' class='html-compare-close' type='button' aria-label='Close HTML comparison'>×</button>
       </div>
       <div class='html-compare-grid'>
@@ -155,10 +143,6 @@
           <div class='form-group'>
             <label for='outputPathInput'>Viewer cache root <span class='field-optional'>Optional</span></label>
             <div class='path-input-row'><input type='text' id='outputPathInput' placeholder='Leave blank to use your default cache'><button class='path-browse-btn' type='button' data-browse-path='outputPathInput'>Browse</button></div>
-          </div>
-          <div class='form-group viewer-ai-option'>
-            <label class='viewer-ai-label'><input type='checkbox' id='hyperlinkAiEnabled'> <span>Enable AI video description</span></label>
-            <small>Optional. Keep off unless the offline model is configured on this cluster.</small>
           </div>
           <input type='hidden' id='netIdInput' value=''>
           <div class='form-actions'>
@@ -225,6 +209,6 @@
     </div>
   </div>
 
-  <script src='/hyperlink/static/js/viewer.js?v=20261125_reports_206'></script>
+  <script src='/hyperlink/static/js/viewer.js?v=20261127_stream_count_216'></script>
 </body>
 </html>

@@ -74,7 +74,7 @@ echo '[inplot_can] combined CAN KPI + Interactive Plot run'
 port=\$(( 20000 + (\$\$ % 20000) ))
 bundle_set_container_env CAN_KPI_SERVER_HOST 127.0.0.1
 bundle_set_container_env CAN_KPI_SERVER_PORT "\$port"
-bundle_run_image --app server "$COMBINED_IMAGE" "\$port" > "$RUN_DIR/can_kpi_server.log" 2>&1 &
+bundle_run_image --app server "$COMBINED_IMAGE" zmq "\$port" > "$RUN_DIR/can_kpi_server.log" 2>&1 &
 server_pid=\$!
 trap 'kill "\$server_pid" >/dev/null 2>&1 || true' EXIT
 if ! bundle_wait_for_port 127.0.0.1 "\$port" 90 1; then

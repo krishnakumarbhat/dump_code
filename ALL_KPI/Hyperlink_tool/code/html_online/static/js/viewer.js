@@ -3,9 +3,7 @@
 let mappings = {};
 let currentKey = null;
 let remoteLogs = {};
-let vlmInFlight = false;
-let vlmEnabled = true;
-let vlmModelDir = '';
+let savedLogCountVisible = false;
 let connectMode = 'cluster';
 let pendingClusterAction = null;
 let savedRailOpen = true;
@@ -17,6 +15,9 @@ const videoLoadState = {
   primary: { token: 0, blobUrl: null },
   overlay: { token: 0, blobUrl: null },
 };
+// ponytail: keep completed fallback videos in this tab only, bounded to 128 MiB.
+const videoMemoryCache = new Map();
+const VIDEO_MEMORY_LIMIT = 128 * 1024 * 1024;
 const SAVED_RAIL_WIDTH_KEY = 'hyperlink.savedRailWidth';
 const SAVED_RAIL_DEFAULT_WIDTH = 320;
 const SAVED_RAIL_MIN_WIDTH = 320;
@@ -24,6 +25,7 @@ const SAVED_RAIL_MAX_WIDTH = 780;
 let savedRailResizeState = null;
 let pathBrowserTarget = '';
 let pathBrowserCurrent = '';
+let lastMatchReport = null;
 
 function appBasePath() {
   const pathname = window.location.pathname || '/';
@@ -47,6 +49,14 @@ function browserVideoUrl(url) {
 
 function comparisonVideoForEntry(entry) {
   const url = entry ? (entry.comparison_video || entry.overlay_video || '') : '';
+  return url.startsWith('/data/') ? apiPath(url) : url;
+}
+
+function explicitOverlayVideo(entry, selectedPath) {
+  const root = String(selectedPath || '').trim().replace(/\/+$/, '');
+  const remote = String(entry && entry.remote_overlay_path || '').trim().replace(/\/+$/, '');
+  if (!root || !remote || (remote !== root && !remote.startsWith(root + '/'))) return '';
+  const url = String(entry.overlay_video || '');
   return url.startsWith('/data/') ? apiPath(url) : url;
 }
 
@@ -79,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   setupEventListeners();
   // These endpoints are independent. Parallel startup saves two round trips on
   // high-latency/mobile links before the saved-log list becomes usable.
-  await Promise.allSettled([loadVlmStatus(), loadMappings(), checkClusterStatus()]);
+  await Promise.allSettled([loadMappings(), checkClusterStatus()]);
 });
 
 async function fetchJson(path, options, timeoutMs) {
@@ -131,30 +141,6 @@ async function loadMappings(preferredKey) {
   await updateScenario(currentKey);
 }
 
-async function loadVlmStatus() {
-  try {
-    const resp = await fetch(apiPath('api/vlm/status'));
-    const data = await resp.json();
-    vlmEnabled = Boolean(data.enabled);
-    vlmModelDir = data.model_dir || '';
-    setVlmBusy(false);
-
-    if (!vlmEnabled) {
-      setVlmStatus('AI video description is disabled for this session.', 'error');
-      return;
-    }
-    if (vlmModelDir) {
-      setVlmStatus('Offline model ready: ' + vlmModelDir, 'success');
-    } else {
-      setVlmStatus('AI video description is enabled, but no local model path is configured yet.', 'error');
-    }
-  } catch (error) {
-    vlmEnabled = false;
-    setVlmBusy(false);
-    setVlmStatus('Unable to load AI status: ' + error.message, 'error');
-  }
-}
-
 function initializeUI() {
   savedRailOpen = window.innerWidth > 1180;
   initializeSavedRailWidth();
@@ -173,15 +159,6 @@ function setupEventListeners() {
   setupSavedRailResizer();
   window.addEventListener('resize', handleViewportResize);
 
-  document.getElementById('editCommentBtn').addEventListener('click', function () {
-    const box = document.getElementById('commentBox');
-    box.readOnly = false;
-    box.focus();
-  });
-  document.getElementById('saveCommentBtn').addEventListener('click', saveComment);
-  document.getElementById('generateVlmBtn').addEventListener('click', function () {
-    generateVlmDescription(false);
-  });
   document.getElementById('openHtmlBtn').addEventListener('click', () => openHtmlPreview(false));
   document.getElementById('openHtml2Btn').addEventListener('click', () => openHtmlPreview(true));
   document.getElementById('compareHtmlBtn').addEventListener('click', openHtmlComparison);
@@ -199,6 +176,19 @@ function setupEventListeners() {
     document.getElementById(id).addEventListener('change', updateHtmlComparisonFrames);
   });
   document.getElementById('goOnlineBtn').addEventListener('click', openClusterModal);
+  document.getElementById('remoteOverlayPathInput').addEventListener('input', function () {
+    if (!explicitOverlayVideo(mappings[currentKey], this.value)) {
+      setOverlayPanelVisible(false);
+      resetVideoPlayer(document.getElementById('overlayVideoPlayer'), 'overlayVideoInfo', 'No overlay', 'overlay');
+    }
+  });
+  ['remoteHtmlPathInput', 'remoteHtmlPath2Input', 'remoteVideoPathInput', 'remoteOverlayPathInput', 'remoteHdfPathInput'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      lastMatchReport = null;
+      setMatchReportButton(false);
+    });
+  });
+  document.getElementById('matchReportBtn').addEventListener('click', openMatchReport);
 
   document.getElementById('clusterModalClose').addEventListener('click', closeClusterModal);
   document.getElementById('modeStreamBtn').addEventListener('click', function () {
@@ -345,8 +335,7 @@ function setupSavedRailResizer() {
 
 function renderSavedList() {
   const list = document.getElementById('savedList');
-  const count = document.getElementById('savedLogCount');
-  if (count) count.textContent = '(' + Object.keys(mappings).length + ')';
+  updateSavedLogCount();
   const query = (document.getElementById('savedSearchInput').value || '').trim().toLowerCase();
   list.innerHTML = '';
 
@@ -382,6 +371,7 @@ function renderSavedList() {
     main.type = 'button';
     main.className = 'saved-item-main';
     main.addEventListener('click', async function () {
+      revealSavedLogCount();
       await updateScenario(key);
       if (window.innerWidth < 1180) {
         setSavedRailOpen(false);
@@ -402,14 +392,9 @@ function renderSavedList() {
     meta.textContent = metaParts.join(' • ');
     meta.title = meta.textContent;
 
-    const badge = document.createElement('span');
-    badge.className = 'saved-item-badge' + (entry.saved_id ? ' saved' : ' local');
-    badge.textContent = entry.saved_id ? 'Saved' : 'Local';
-
     main.appendChild(title);
     main.appendChild(meta);
     row.appendChild(main);
-    row.appendChild(badge);
 
     if (entry.saved_id) {
       const actions = document.createElement('div');
@@ -445,8 +430,50 @@ function getVideoState(slot) {
   return slot === 'overlay' ? videoLoadState.overlay : videoLoadState.primary;
 }
 
+function updateSavedLogCount() {
+  const count = document.getElementById('savedLogCount');
+  if (!count) return;
+  count.hidden = !savedLogCountVisible;
+  count.textContent = Object.keys(mappings).length + ' logs in stream';
+}
+
+function revealSavedLogCount() {
+  savedLogCountVisible = true;
+  updateSavedLogCount();
+}
+
+function videoCacheKey(source) {
+  const status = clusterStatusState;
+  return status && status.net_id && status.output_root
+    ? JSON.stringify([status.net_id, status.output_root, source]) : '';
+}
+
+function getCachedVideo(key) {
+  if (!key || !videoMemoryCache.has(key)) return null;
+  const blob = videoMemoryCache.get(key);
+  videoMemoryCache.delete(key);
+  videoMemoryCache.set(key, blob);
+  return blob;
+}
+
+function cacheVideo(key, blob) {
+  if (!key || blob.size > VIDEO_MEMORY_LIMIT) return;
+  videoMemoryCache.delete(key);
+  videoMemoryCache.set(key, blob);
+  let total = Array.from(videoMemoryCache.values()).reduce((size, item) => size + item.size, 0);
+  while (total > VIDEO_MEMORY_LIMIT) {
+    const oldest = videoMemoryCache.keys().next().value;
+    total -= videoMemoryCache.get(oldest).size;
+    videoMemoryCache.delete(oldest);
+  }
+}
+
 function clearVideoBlobUrl(slot) {
   const state = getVideoState(slot);
+  if (state.fallbackTimer) clearTimeout(state.fallbackTimer);
+  if (state.controller) state.controller.abort();
+  state.fallbackTimer = null;
+  state.controller = null;
   if (state.blobUrl) {
     URL.revokeObjectURL(state.blobUrl);
     state.blobUrl = null;
@@ -481,16 +508,64 @@ function loadVideoIntoPlayer(video, entry, label, options) {
   const infoId = (options && options.infoId) || 'videoInfo';
   const urlKey = (options && options.urlKey) || 'video';
   const state = getVideoState(slot);
-  ++state.token;
+  const token = ++state.token;
   clearVideoBlobUrl(slot);
   video.pause();
   const videoInfo = document.getElementById(infoId);
   videoInfo.textContent = 'Loading video...';
 
   video.preload = slot === 'primary' ? 'auto' : 'metadata';
-  video.src = browserVideoUrl(entry[urlKey]);
+  const source = browserVideoUrl(entry[urlKey]);
+  const cached = getCachedVideo(videoCacheKey(source));
+  if (cached) {
+    state.blobUrl = URL.createObjectURL(cached);
+    video.src = state.blobUrl;
+    video.load();
+    return;
+  }
+  video.src = source;
   video.load();
+  state.fallbackTimer = setTimeout(() => loadVideoChunkFallback(video, source, slot, token, videoInfo), 3000);
   // Keep Loading visible until onloadedmetadata/onerror confirms the outcome.
+}
+
+async function loadVideoChunkFallback(video, source, slot, token, info) {
+  const prefix = '/hyperlink/data/video/';
+  if (!source.startsWith(prefix)) return;
+  const state = getVideoState(slot);
+  if (state.token !== token || video.readyState > 0) return;
+  const controller = new AbortController();
+  state.controller = controller;
+  video.removeAttribute('src');
+  video.load();
+  info.textContent = 'Loading cached video using the network fallback…';
+  try {
+    const chunkSize = 256 * 1024;
+    const endpoint = '/hyperlink/api/video-chunk/' + source.slice(prefix.length);
+    async function chunk(start) {
+      const response = await fetch(endpoint + '?start=' + start + '&size=' + chunkSize, {signal: controller.signal});
+      if (!response.ok) throw new Error('Video cache request failed (' + response.status + ')');
+      return {bytes: await response.arrayBuffer(), size: Number(response.headers.get('X-File-Size'))};
+    }
+    const first = await chunk(0);
+    // ponytail: cap in-browser fallback memory; upgrade to fragmented MP4/MSE for larger videos.
+    if (!Number.isSafeInteger(first.size) || first.size <= 0 || first.size > 128 * 1024 * 1024) throw new Error('Video is too large for the network fallback (128 MiB limit).');
+    const parts = [first.bytes];
+    for (let start = chunkSize; start < first.size; start += chunkSize * 4) {
+      const batch = [];
+      for (let offset = start; offset < Math.min(start + chunkSize * 4, first.size); offset += chunkSize) batch.push(chunk(offset));
+      parts.push(...(await Promise.all(batch)).map(item => item.bytes));
+    }
+    if (state.token !== token || controller.signal.aborted) return;
+    if (parts.reduce((sum, part) => sum + part.byteLength, 0) !== first.size) throw new Error('Incomplete video cache transfer.');
+    const blob = new Blob(parts, {type: 'video/mp4'});
+    cacheVideo(videoCacheKey(source), blob);
+    state.blobUrl = URL.createObjectURL(blob);
+    video.src = state.blobUrl;
+    video.load();
+  } catch (error) {
+    if (state.token === token && error.name !== 'AbortError') info.textContent = 'Video unavailable: ' + error.message;
+  }
 }
 
 async function deleteSavedLog(savedId) {
@@ -500,6 +575,7 @@ async function deleteSavedLog(savedId) {
     if (!data.success) {
       throw new Error(data.error || 'Delete failed');
     }
+    videoMemoryCache.clear();
     if (String(savedId) === String(currentKey)) {
       currentKey = null;
     }
@@ -550,6 +626,7 @@ async function attachOverlay(savedId, entry) {
     if (!data.success) {
       throw new Error(data.error || 'Overlay attach failed');
     }
+    videoMemoryCache.clear();
     await loadMappings();
     if (mappings[String(savedId)]) {
       await updateScenario(String(savedId));
@@ -570,18 +647,12 @@ async function updateScenario(key) {
   const overlayVideo = document.getElementById('overlayVideoPlayer');
   const videoInfo = document.getElementById('videoInfo');
   const overlayVideoInfo = document.getElementById('overlayVideoInfo');
-  const commentBox = document.getElementById('commentBox');
-
   if (!currentKey) {
     resetVideoPlayer(video, 'videoInfo', 'No video', 'primary');
     resetVideoPlayer(overlayVideo, 'overlayVideoInfo', 'No overlay', 'overlay');
     setOverlayPanelVisible(false);
     logNameDisplay.textContent = 'No stream selected';
     toolbarMeta.textContent = 'Scan matching HTML and video paths, then add the logs you want to keep.';
-    commentBox.value = '';
-    document.getElementById('commentPath').textContent = '';
-    setVlmStatus(vlmEnabled ? '' : 'AI video description is disabled for this session.', vlmEnabled ? '' : 'error');
-    setVlmBusy(false);
     updateHtmlCompareButton(null);
     return;
   }
@@ -591,13 +662,15 @@ async function updateScenario(key) {
   const label = getVisibleLabel(entry, currentKey);
   logNameDisplay.textContent = label;
   const toolbarParts = [entry.remote_html_path || entry.video_name || 'Cached stream'];
-  if (entry.has_overlay) {
+  const selectedOverlay = document.getElementById('remoteOverlayPathInput').value;
+  if (explicitOverlayVideo(entry, selectedOverlay)) {
     toolbarParts.push(entry.remote_overlay_path ? 'Overlay attached' : 'Overlay ready');
   }
   toolbarMeta.textContent = toolbarParts.join(' • ');
 
   video.onloadedmetadata = function () {
     videoInfo.textContent = entry.video_name || label;
+    videoInfo.title = videoInfo.textContent;
   };
   video.onerror = function () {
     videoInfo.textContent = entry.remote_video_path
@@ -619,12 +692,13 @@ async function updateScenario(key) {
     });
   }
 
-  const comparisonVideoUrl = comparisonVideoForEntry(entry);
+  const comparisonVideoUrl = explicitOverlayVideo(entry, selectedOverlay);
   const comparisonVideoName = entry.comparison_video_name || entry.overlay_video_name || '';
-  const hasOverlay = Boolean(comparisonVideoUrl || entry.remote_overlay_path);
+  const hasOverlay = Boolean(comparisonVideoUrl);
   setOverlayPanelVisible(hasOverlay);
   overlayVideo.onloadedmetadata = function () {
     overlayVideoInfo.textContent = comparisonVideoName || 'Comparison video';
+    overlayVideoInfo.title = overlayVideoInfo.textContent;
   };
   overlayVideo.onerror = function () {
     overlayVideoInfo.textContent = hasOverlay ? 'Overlay could not be loaded' : 'No overlay';
@@ -643,179 +717,23 @@ async function updateScenario(key) {
     });
   }
 
-  await loadExistingComment(entry);
-  setVlmStatus(vlmEnabled ? '' : 'AI video description is disabled for this session.', vlmEnabled ? '' : 'error');
-}
-
-async function loadExistingComment(entry) {
-  const commentBox = document.getElementById('commentBox');
-  const commentPath = document.getElementById('commentPath');
-  if (!entry) {
-    commentBox.value = '';
-    commentPath.textContent = '';
-    return;
-  }
-
-  commentPath.textContent = entry.comment_path || '';
-  commentBox.value = entry.comment_content || '';
-  commentBox.readOnly = true;
-  if (!entry.comment_path) return;
-  try {
-    const data = await fetchJson('api/get-comment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: entry.comment_path })
-    });
-    if (mappings[currentKey] !== entry) return;
-    commentBox.value = data.success ? (data.content || '') : (entry.comment_content || '');
-  } catch (error) {
-    commentBox.value = entry.comment_content || '';
-  }
-  commentBox.readOnly = true;
-}
-
-async function saveComment() {
-  const entry = mappings[currentKey];
-  if (!entry) {
-    return;
-  }
-
-  const commentBox = document.getElementById('commentBox');
-  try {
-    const resp = await fetch(apiPath('api/save-comment'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        path: entry.comment_path,
-        content: commentBox.value
-      })
-    });
-    const data = await resp.json();
-    if (!data.success) {
-      throw new Error(data.error || 'Save failed');
-    }
-    commentBox.readOnly = true;
-    showNotification('Comment saved.', 'success');
-  } catch (error) {
-    showNotification('Error saving comment: ' + error.message, 'error');
-  }
-}
-
-function setVlmStatus(message, tone) {
-  const status = document.getElementById('vlmStatus');
-  status.textContent = message || '';
-  status.className = 'vlm-status' + (tone ? ' ' + tone : '');
-}
-
-function setVlmBusy(isBusy) {
-  vlmInFlight = isBusy;
-  const button = document.getElementById('generateVlmBtn');
-  if (!button) {
-    return;
-  }
-  button.disabled = isBusy || !vlmEnabled;
-  if (!vlmEnabled) {
-    button.textContent = 'AI Summary Disabled';
-    return;
-  }
-  button.textContent = isBusy ? 'Generating...' : 'Generate Summary';
-}
-
-async function generateVlmDescription(force) {
-  if (!vlmEnabled) {
-    setVlmStatus('AI video description is disabled for this session.', 'error');
-    return;
-  }
-
-  const entry = mappings[currentKey];
-  if (!entry || !entry.video) {
-    setVlmStatus('No video is available for the current log.', 'error');
-    return;
-  }
-  if (vlmInFlight) {
-    return;
-  }
-
-  setVlmBusy(true);
-  setVlmStatus('Submitting VLM analysis job to cluster...', 'busy');
-  try {
-    const resp = await fetch(apiPath('api/vlm/process'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        video_path: entry.video,
-        force: Boolean(force)
-      })
-    });
-    const data = await resp.json();
-    if (!data.success) {
-      throw new Error(data.error || 'Failed to generate description');
-    }
-
-    // Fast path: .txt already existed on cluster
-    if (data.status === 'skipped' || data.status === 'processed') {
-      if (typeof data.description === 'string') {
-        entry.comment_content = data.description;
-      }
-      await loadExistingComment(entry);
-      setVlmStatus(
-        data.status === 'skipped'
-          ? 'A summary already existed for this video. The existing text was kept.'
-          : 'Summary generated and saved to the log comment file.',
-        'success'
-      );
-      setVlmBusy(false);
-      return;
-    }
-
-    // Async path: job submitted to Slurm, poll for completion
-    if (data.status === 'submitted' && data.job_id) {
-      setVlmStatus('Job submitted to Slurm. Waiting for compute resources...', 'busy');
-      const jobId = data.job_id;
-      const maxPolls = 60; // 5 minutes
-      for (let i = 0; i < maxPolls; i++) {
-        await new Promise(r => setTimeout(r, 5000));
-        try {
-          const statusResp = await fetch(apiPath('api/vlm/job/' + jobId));
-          const statusData = await statusResp.json();
-          if (statusData.status === 'completed') {
-            // Reload the comment — the .txt file should now exist locally
-            await loadExistingComment(entry);
-            if (entry.comment_content) {
-              setVlmStatus('Summary generated successfully on the cluster.', 'success');
-            } else {
-              setVlmStatus('Job completed. Refresh the page to see the summary.', 'success');
-            }
-            setVlmBusy(false);
-            return;
-          }
-          if (statusData.status === 'failed' || statusData.status === 'cancelled' || statusData.status === 'timeout') {
-            throw new Error('Cluster job ' + statusData.status + ': ' + (statusData.error || ''));
-          }
-          // still running — update message periodically
-          if (i === 2) setVlmStatus('Allocating 64 GB node for VLM analysis...', 'busy');
-          if (i === 6) setVlmStatus('Running Gemma-4 VLM inference on the cluster...', 'busy');
-        } catch (pollErr) {
-          if (pollErr.message && pollErr.message.includes('Cluster job')) throw pollErr;
-          // network glitch — keep polling
-        }
-      }
-      throw new Error('Timed out waiting for cluster job. Check back later (Job ID: ' + jobId + ').');
-    }
-
-    throw new Error(data.error || 'Unexpected response from server');
-  } catch (error) {
-    setVlmStatus('Error generating summary: ' + error.message, 'error');
-  } finally {
-    setVlmBusy(false);
-  }
 }
 
 function htmlReportForDirectory(entry, second) {
-  return htmlReportsForEntry(entry).find(report => {
+  const reports = htmlReportsForEntry(entry).filter(report => {
     const folder = report.folder || (entry && entry.html_folder) || '';
     return folder.startsWith('html2__') === second;
   });
+  const rank = report => {
+    const url = String(report.url || '').split(/[?#]/)[0];
+    const relative = url.split('/data/html/')[1] || url;
+    const depth = Math.max(0, relative.split('/').filter(Boolean).length - 2);
+    const name = String(report.name || url).split(/[?#]/)[0].split(/[\\/]/).pop().toLowerCase();
+    const stem = name.replace(/\.[^.]+$/, '');
+    if (/histogram/i.test(url)) return 100 + depth;
+    return depth * 10 + (/^(index|main)(?:$|[_-])/.test(stem) ? 0 : 1);
+  };
+  return reports.sort((left, right) => rank(left) - rank(right))[0];
 }
 
 function openHtmlPreview(second) {
@@ -856,7 +774,7 @@ function updateHtmlCompareButton(entry) {
   const count = htmlReportsForEntry(entry).length;
   button.disabled = count < 2;
   button.title = count < 2 ? 'Two HTML reports are needed for comparison.' : 'Compare two HTML reports side by side.';
-  button.textContent = count >= 2 ? 'Compare side by side (' + count + ')' : 'Compare side by side';
+  button.textContent = 'Compare side by side';
 }
 
 function openHtmlComparison() {
@@ -873,15 +791,14 @@ function openHtmlComparison() {
       const option = document.createElement('option');
       option.value = htmlReportUrl(report.url);
       const reportFolder = report.folder || '';
-      const reportType = htmlReportType(report);
-      const folderLabel = reportType
-        ? reportType + ' HTML'
-        : (reportFolder.startsWith('html2__')
-          ? 'HTML 2 · ' + reportFolder.slice('html2__'.length)
-          : (reportFolder ? 'HTML 1 · ' + reportFolder : ''));
+      const folderLabel = reportFolder.startsWith('html2__')
+        ? 'Vehicle vs Virtual · ' + reportFolder.slice('html2__'.length)
+        : (reportFolder ? 'Ground Truth vs Tracker · ' + reportFolder : '');
       option.textContent = (folderLabel ? folderLabel + ' · ' : '') + report.name;
       select.appendChild(option);
-      if (reportIndex === index) select.value = htmlReportUrl(report.url);
+      const preferred = htmlReportForDirectory(entry, index === 1);
+      if (preferred && report.url === preferred.url) select.value = htmlReportUrl(report.url);
+      else if (!preferred && reportIndex === index) select.value = htmlReportUrl(report.url);
     });
   });
   updateHtmlComparisonFrames();
@@ -902,12 +819,13 @@ function updateHtmlComparisonFrames() {
     if (!select || !frame) return;
     frame.src = select.value || 'about:blank';
     const selectedLabel = select.options[select.selectedIndex]?.textContent || '';
-    const typeMatch = selectedLabel.match(/^(Ground Truth|Tracker|Vehicle|Virtual) HTML/);
-    if (label) label.textContent = typeMatch ? typeMatch[1] + ' HTML' : ('HTML report ' + slot);
+    const source = selectedLabel.startsWith('Vehicle vs Virtual · ') ? 'Vehicle vs Virtual'
+      : (selectedLabel.startsWith('Ground Truth vs Tracker · ') ? 'Ground Truth vs Tracker' : 'Report');
+    if (label) label.textContent = source;
     if (heading) {
-      heading.textContent = typeMatch ? typeMatch[1] + ' HTML' : (selectedLabel || ('HTML report ' + slot));
+      heading.textContent = selectedLabel || ('Report ' + slot);
     }
-    frame.title = typeMatch ? typeMatch[1] + ' HTML report' : ('HTML report ' + slot);
+    frame.title = source + ' HTML report';
   });
 }
 
@@ -979,8 +897,6 @@ function applyClusterStatus(data) {
   if (outputEl) {
     outputEl.value = data.output_root || '';
   }
-  const aiEnabled = document.getElementById('hyperlinkAiEnabled');
-  if (aiEnabled && typeof data.vlm_enabled === 'boolean') aiEnabled.checked = data.vlm_enabled;
   if (netIdEl && data.net_id) {
     netIdEl.value = data.net_id;
   }
@@ -1062,7 +978,11 @@ function browseViewerParent() {
 }
 
 function selectViewerPath() {
-  if (pathBrowserTarget) document.getElementById(pathBrowserTarget).value = pathBrowserCurrent;
+  if (pathBrowserTarget) {
+    const input = document.getElementById(pathBrowserTarget);
+    input.value = pathBrowserCurrent;
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+  }
   closeViewerPathBrowser();
 }
 
@@ -1188,7 +1108,6 @@ async function clusterConnect() {
         overlay_path: overlayPath,
         hdf_path: hdfPath,
         output_path: outputPath,
-        hyperlink_ai_enabled: document.getElementById('hyperlinkAiEnabled').checked,
         net_id: netId,
         password: password,
       })
@@ -1244,6 +1163,8 @@ async function clusterDisconnect() {
   try {
     await fetch(apiPath('api/cluster/disconnect'), { method: 'POST' });
     remoteLogs = {};
+    lastMatchReport = null;
+    setMatchReportButton(false);
     document.getElementById('remoteLogsList').innerHTML = '';
     document.getElementById('remoteLogsSection').style.display = 'none';
     document.getElementById('passwordInput').value = '';
@@ -1263,6 +1184,9 @@ async function scanRemoteLogs(skipConnect) {
   const overlayPath = document.getElementById('remoteOverlayPathInput').value.trim();
   const hdfPath = document.getElementById('remoteHdfPathInput').value.trim();
   const outputPath = document.getElementById('outputPathInput').value.trim();
+
+  lastMatchReport = null;
+  setMatchReportButton(false);
 
   if (!htmlPath && !htmlPath2 && !videoPath) {
     showClusterMessage('Enter an HTML path, a video path, or both.', 'error');
@@ -1288,7 +1212,6 @@ async function scanRemoteLogs(skipConnect) {
         overlay_path: overlayPath,
         hdf_path: hdfPath,
         output_path: outputPath,
-        hyperlink_ai_enabled: document.getElementById('hyperlinkAiEnabled').checked,
       })
     });
     const data = await resp.json();
@@ -1297,8 +1220,19 @@ async function scanRemoteLogs(skipConnect) {
       throw new Error(data.error || 'Scan failed');
     }
     remoteLogs = data.logs || {};
+    if (htmlPath || htmlPath2 || videoPath || overlayPath || hdfPath) {
+      lastMatchReport = {
+        scannedAt: new Date().toISOString(),
+        selectedPaths: { html: htmlPath, html2: htmlPath2, video: videoPath, overlay: overlayPath, hdf: hdfPath },
+        logs: remoteLogs,
+        scanErrors: data.scan_errors || [],
+        unreadableDirs: data.unreadable_dirs || 0,
+      };
+      setMatchReportButton(true);
+    }
     displayRemoteLogs();
-    const unreadableNote = data.unreadable_dirs ? ' ' + data.unreadable_dirs + ' directories were unreadable.' : '';
+    revealSavedLogCount();
+    const unreadableNote = data.scan_errors && data.scan_errors.length ? ' Some selected directories could not be read; see Match Report.' : (data.unreadable_dirs ? ' ' + data.unreadable_dirs + ' directories were unreadable.' : '');
     showClusterMessage((htmlPath || htmlPath2) && videoPath
       ? 'Loaded ' + Object.keys(remoteLogs).length + ' matched logs.' + unreadableNote
       : 'Loaded ' + Object.keys(remoteLogs).length + ' ' + (htmlPath || htmlPath2 ? 'HTML' : 'video') + ' entries.' + unreadableNote, 'success');
@@ -1307,6 +1241,146 @@ async function scanRemoteLogs(skipConnect) {
   } catch (error) {
     hideLoading();
     showClusterMessage('Scan error: ' + error.message, 'error');
+  }
+}
+
+function setMatchReportButton(isAvailable) {
+  const button = document.getElementById('matchReportBtn');
+  if (!button) return;
+  button.hidden = !isAvailable;
+  button.disabled = !isAvailable;
+}
+
+function matchReportText(value) {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (Array.isArray(value)) return value.map(matchReportText).filter(Boolean).join(', ');
+  if (typeof value === 'object') return matchReportText(value.path || value.html_path || value.video_path || value.hdf_path || value.name || '');
+  return '';
+}
+
+function matchReportPaths(log, keys) {
+  const values = [];
+  keys.forEach(function (key) {
+    const value = log && log[key];
+    if (Array.isArray(value)) values.push(...value);
+    else if (value !== undefined && value !== null && value !== '') values.push(value);
+  });
+  return Array.from(new Set(values.map(matchReportText).filter(Boolean)));
+}
+
+function escapeReportHtml(value) {
+  return matchReportText(value).replace(/[&<>"']/g, function (character) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+  });
+}
+
+function matchReportRows(scan) {
+  const logs = scan && scan.logs;
+  const entries = Array.isArray(logs)
+    ? logs.map(function (log, index) { return [String(index + 1), log || {}]; })
+    : Object.entries(logs && typeof logs === 'object' ? logs : {});
+  const selected = (scan && scan.selectedPaths) || {};
+  return entries.map(function (entry) {
+    const key = matchReportText(entry[0]);
+    const log = entry[1] && typeof entry[1] === 'object' ? entry[1] : {};
+    const html = matchReportPaths(log, ['source_html_paths', 'html_paths', 'html_files', 'source_html_path', 'html_path', 'other_html_path']);
+    const video = matchReportPaths(log, ['matched_video_paths', 'video_paths', 'matched_video_path', 'video_path']);
+    const hdf = matchReportPaths(log, ['matched_hdf_paths', 'hdf_paths', 'matched_hdf_path', 'hdf_path']);
+    const overlayRoot = matchReportText(selected.overlay).replace(/\/+$/, '');
+    const overlay = matchReportPaths(log, ['overlay_path']).filter(path => overlayRoot && (path === overlayRoot || path.startsWith(overlayRoot + '/')));
+    const htmlMissing = Boolean(selected.html || selected.html2) && (log.html_missing === true || (log.html_missing !== false && html.length === 0));
+    const videoMissing = Boolean(selected.video) && (log.video_missing === true || (log.video_missing !== false && video.length === 0));
+    const hdfMissing = Boolean(selected.hdf) && (log.hdf_missing === true || (log.hdf_missing !== false && hdf.length === 0));
+    const overlayMissing = Boolean(overlayRoot) && !overlay.length;
+    const firstIsSecond = String(log.html_cache_name || '').startsWith('html2__');
+    const html1 = matchReportText(firstIsSecond ? log.other_html_path : log.html_path);
+    const html2 = matchReportText(firstIsSecond ? log.html_path : log.other_html_path);
+    const secondMissing = Boolean(selected.html && selected.html2 && (!html1 || !html2));
+    const flags = [];
+    if (htmlMissing) flags.push('Missing HTML');
+    if (secondMissing && !htmlMissing) flags.push('Missing second HTML');
+    if (videoMissing) flags.push('Missing video');
+    if (hdfMissing) flags.push('Missing HDF');
+    if (overlayMissing) flags.push('Missing overlay');
+    const status = matchReportText(log.status) || (flags.length ? flags.join('; ') : 'Matched');
+    return {
+      key: key,
+      name: matchReportText(log.name || log.label || key) || key || 'Unnamed result',
+      html: html,
+      video: video,
+      hdf: hdf,
+      overlay: overlay,
+      htmlMissing: htmlMissing,
+      videoMissing: videoMissing,
+      hdfMissing: hdfMissing,
+      overlayMissing: overlayMissing,
+      secondMissing: secondMissing,
+      html1: html1,
+      html2: html2,
+      hdfNotSelected: !selected.hdf,
+      status: status,
+    };
+  });
+}
+
+function buildMatchReportHtml(scan) {
+  const selected = (scan && scan.selectedPaths) || {};
+  const rows = matchReportRows(scan);
+  const counts = {
+    total: rows.length,
+    htmlMissing: rows.filter(row => row.htmlMissing || row.secondMissing).length,
+    videoMissing: rows.filter(row => row.videoMissing).length,
+    hdfMissing: rows.filter(row => row.hdfMissing).length,
+    overlayMissing: rows.filter(row => row.overlayMissing).length,
+    matched: rows.filter(row => !row.htmlMissing && !row.secondMissing && !row.videoMissing && !row.hdfMissing && !row.overlayMissing).length,
+  };
+  const paths = [
+    ['HTML directory', selected.html], ['Second HTML directory', selected.html2],
+    ['Video directory', selected.video], ['Overlay directory', selected.overlay], ['HDF directory', selected.hdf],
+  ].filter(item => item[1]).map(item => '<li><strong>' + escapeReportHtml(item[0]) + ':</strong> <code>' + escapeReportHtml(item[1]) + '</code></li>').join('');
+  const pathList = value => value.length ? value.map(path => '<code>' + escapeReportHtml(path) + '</code>').join('<br>') : '<span class="muted">Not matched</span>';
+  const rowsHtml = rows.map(function (row) {
+    const filters = [(row.htmlMissing || row.secondMissing) && 'html-missing', row.videoMissing && 'video-missing', row.hdfMissing && 'hdf-missing', row.overlayMissing && 'overlay-missing'].filter(Boolean).join(' ');
+    const status = row.status + (row.htmlMissing && row.status.indexOf('Missing HTML') < 0 ? '; Missing HTML' : '') +
+      (row.videoMissing && row.status.indexOf('Missing video') < 0 ? '; Missing video' : '') +
+      (row.hdfMissing && row.status.indexOf('Missing HDF') < 0 ? '; Missing HDF' : '');
+    const hdfText = row.hdfNotSelected ? '<span class="muted">Not selected</span>' : pathList(row.hdf);
+    const html1Text = selected.html ? pathList(row.html1 ? [row.html1] : []) : '<span class="muted">Not selected</span>';
+    const html2Text = selected.html2 ? pathList(row.html2 ? [row.html2] : []) : '<span class="muted">Not selected</span>';
+    const videoText = selected.video ? pathList(row.video) : '<span class="muted">Not selected</span>';
+    const overlayText = selected.overlay ? pathList(row.overlay) : '<span class="muted">Not selected</span>';
+    return '<tr data-issues="' + filters + '"><th scope="row">' + escapeReportHtml(row.name) + '</th><td>' + html1Text + '</td><td>' + html2Text + '</td><td>' + videoText + '</td><td>' + overlayText + '</td><td>' + hdfText + '</td><td>' + escapeReportHtml(status) + '</td></tr>';
+  }).join('');
+  const scannedAt = escapeReportHtml(scan && scan.scannedAt || new Date().toISOString());
+  const errors = Array.isArray(scan && scan.scanErrors) ? scan.scanErrors : [];
+  const warnings = errors.map(item => '<li><code>' + escapeReportHtml(item.path) + '</code>: ' + escapeReportHtml(item.error) + '</li>').join('');
+  const unreadable = Number(scan && scan.unreadableDirs) || 0;
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hyperlink Match Report</title>' +
+    '<style>body{margin:0;background:#f8fafc;color:#172033;font:16px/1.5 system-ui,sans-serif}.wrap{max-width:1500px;margin:auto;padding:2rem}h1{margin:.1rem 0}.muted{color:#64748b}code{overflow-wrap:anywhere;white-space:pre-wrap}.summary{display:flex;gap:.7rem;flex-wrap:wrap;margin:1.2rem 0}.summary span{background:#e2e8f0;border-radius:.5rem;padding:.45rem .7rem}.controls{display:flex;gap:.75rem;align-items:end;flex-wrap:wrap;margin:1.25rem 0}.controls label{display:grid;gap:.25rem;font-weight:650}input,select{font:inherit;padding:.5rem;border:1px solid #94a3b8;border-radius:.35rem;background:#fff}.table-wrap{overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:.6rem}table{border-collapse:collapse;width:100%;min-width:850px}th,td{text-align:left;vertical-align:top;padding:.7rem;border-bottom:1px solid #e2e8f0}thead{background:#eaf0f7}thead th{position:sticky;top:0}tbody th{min-width:140px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}</style></head><body><main class="wrap"><h1>Hyperlink Match Report</h1><p>Scan completed <time>' + scannedAt + '</time></p>' +
+    '<section aria-labelledby="scan-paths-title"><h2 id="scan-paths-title">Selected scan paths</h2><ul>' + (paths || '<li>None recorded</li>') + '</ul></section>' +
+    (warnings || unreadable ? '<section role="alert"><h2>Scan warnings</h2>' + (warnings ? '<ul>' + warnings + '</ul>' : '') + (unreadable ? '<p>' + unreadable + ' video/HDF directories could not be read. Results may be incomplete.</p>' : '') + '</section>' : '') +
+    '<section class="summary" aria-label="Scan counts"><span>Total results: <strong>' + counts.total + '</strong></span><span>Matched: <strong>' + counts.matched + '</strong></span><span>Missing HTML: <strong>' + counts.htmlMissing + '</strong></span><span>Missing video: <strong>' + counts.videoMissing + '</strong></span><span>Missing overlay: <strong>' + counts.overlayMissing + '</strong></span><span>Missing HDF: <strong>' + counts.hdfMissing + '</strong></span></section>' +
+    '<div class="controls"><label for="reportSearch">Search results<input id="reportSearch" type="search" autocomplete="off" placeholder="Name or any path"></label><label for="issueFilter">Filter status<select id="issueFilter"><option value="all">All results</option><option value="matched">Matched</option><option value="html-missing">Missing HTML</option><option value="video-missing">Missing video</option><option value="overlay-missing">Missing overlay</option><option value="hdf-missing">Missing HDF</option></select></label><span id="visibleCount" role="status" aria-live="polite"></span></div>' +
+    '<div class="table-wrap"><table><caption class="muted">Each row is one scan result. Paths shown are the paths returned by the scan.</caption><thead><tr><th scope="col">Result</th><th scope="col">Ground Truth vs Tracker</th><th scope="col">Vehicle vs Virtual</th><th scope="col">Matched video path(s)</th><th scope="col">Matched overlay video</th><th scope="col">Matched HDF path(s)</th><th scope="col">Status</th></tr></thead><tbody id="results">' + (rowsHtml || '<tr><td colspan="7">No results were returned by this successful scan.</td></tr>') + '</tbody></table></div></main>' +
+    '<script>(function(){const search=document.getElementById("reportSearch"),filter=document.getElementById("issueFilter"),rows=Array.from(document.querySelectorAll("#results tr[data-issues]")),count=document.getElementById("visibleCount");function update(){const q=search.value.trim().toLocaleLowerCase(),f=filter.value;let visible=0;rows.forEach(function(row){const issues=(row.dataset.issues||"").split(" ").filter(Boolean),matched=issues.length===0,show=(f==="all"||(f==="matched"&&matched)||issues.includes(f))&&(!q||row.textContent.toLocaleLowerCase().includes(q));row.hidden=!show;if(show)visible++;});count.textContent="Showing "+visible+" of "+rows.length+" results";}search.addEventListener("input",update);filter.addEventListener("change",update);update();})();</script></body></html>';
+}
+
+function openMatchReport() {
+  if (!lastMatchReport) return;
+  let reportUrl = '';
+  try {
+    reportUrl = URL.createObjectURL(new Blob([buildMatchReportHtml(lastMatchReport)], {type: 'text/html;charset=utf-8'}));
+    const reportWindow = window.open(reportUrl, '_blank');
+    if (!reportWindow) {
+      URL.revokeObjectURL(reportUrl);
+      showNotification('Match Report was blocked. Allow pop-ups for Hyperlink and try again.', 'error');
+      return;
+    }
+    reportWindow.opener = null;
+  } catch (error) {
+    if (reportUrl) URL.revokeObjectURL(reportUrl);
+    showNotification('Could not open Match Report: ' + error.message, 'error');
   }
 }
 
@@ -1363,7 +1437,7 @@ function displayRemoteLogs() {
     const status = document.createElement('div');
     status.className = 'remote-log-status';
     status.textContent = log.saved
-      ? 'Already saved to your stream list'
+      ? (log.needs_html_pair || log.needs_overlay_update ? 'Matching media ready to update' : 'Ready to open')
       : (log.downloaded
         ? 'Downloaded to local cache'
         : (log.html_missing || log.video_missing
@@ -1387,7 +1461,7 @@ function displayRemoteLogs() {
     const actionButton = document.createElement('button');
     actionButton.type = 'button';
     actionButton.className = 'remote-log-action' + (log.saved ? ' open' : ' add');
-    actionButton.textContent = log.saved ? 'Open' : 'Add';
+    actionButton.textContent = log.saved && !log.needs_html_pair && !log.needs_overlay_update ? 'Open' : (log.saved ? 'Update' : 'Add');
     actionButton.addEventListener('click', async function () {
       await downloadLog(key);
     });
@@ -1422,7 +1496,7 @@ async function downloadLog(key) {
     return;
   }
 
-  if (log.saved && log.saved_id) {
+  if (log.saved && log.saved_id && !log.needs_html_pair && !log.needs_overlay_update) {
     try {
       document.getElementById('savedSearchInput').value = '';
       if (!mappings[String(log.saved_id)]) await loadMappings(log.saved_id);
@@ -1451,6 +1525,8 @@ async function downloadLog(key) {
         key: key,
         html_path: log.html_missing ? '' : log.html_path,
         html_cache_name: log.html_cache_name || '',
+        other_html_path: log.other_html_path || '',
+        other_html_cache_name: log.other_html_cache_name || '',
         video_path: log.video_missing ? '' : log.video_path,
         video_cache_name: log.video_cache_name || '',
         overlay_path: log.overlay_path || '',
@@ -1459,6 +1535,7 @@ async function downloadLog(key) {
       })
     }, 120000);
     if (!data.saved_id) throw new Error('Media downloaded but not saved to the list. Reload the page and retry Add.');
+    videoMemoryCache.clear();
     const savedKey = String(data.saved_id);
     document.getElementById('savedSearchInput').value = '';
     if (data.entry && String(data.entry.saved_id) === savedKey) {
@@ -1471,6 +1548,8 @@ async function downloadLog(key) {
     currentKey = savedKey;
     renderSavedList();
     log.saved = true;
+    log.needs_html_pair = false;
+    log.needs_overlay_update = false;
     log.cached = true;
     log.saved_id = data.saved_id;
     displayRemoteLogs();
@@ -1521,6 +1600,7 @@ async function localUpload() {
     }
     closeClusterModal();
     await loadMappings();
+    revealSavedLogCount();
     showNotification('Upload complete.', 'success');
   } catch (error) {
     hideLoading();

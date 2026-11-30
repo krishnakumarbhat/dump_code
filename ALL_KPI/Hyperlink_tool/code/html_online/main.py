@@ -225,6 +225,23 @@ def find_overlay_video_name(log_name: str, primary_video_name: str, candidate_na
     if not candidate_names:
         return None
 
+    capture = re.search(r'(?i)(\d{8}_\d{6}_\d+)', os.path.basename(log_name or ''))
+    mode = re.search(r'(?i)(?:^|[_\-.])(mrr|srr)(?:$|[_\-.])', os.path.basename(log_name or ''))
+    if capture:
+        matches = []
+        for candidate_name in candidate_names:
+            if not is_overlay_video_name(candidate_name):
+                continue
+            candidate_capture = re.search(r'(?i)(\d{8}_\d{6}_\d+)', os.path.basename(candidate_name))
+            candidate_mode = re.search(r'(?i)(?:^|[_\-.])(mrr|srr)(?:$|[_\-.])', os.path.basename(candidate_name))
+            if not candidate_capture or candidate_capture.group(1).lower() != capture.group(1).lower():
+                continue
+            if mode and (not candidate_mode or candidate_mode.group(1).lower() != mode.group(1).lower()):
+                continue
+            matches.append(candidate_name)
+        # A timestamp-only or duplicate-mode ambiguity must never silently select the wrong render.
+        return matches[0] if len(matches) == 1 else None
+
     folder_base = normalized_video_base(log_name).lower()
     primary_base = normalized_video_base(primary_video_name).lower()
     matching = []
