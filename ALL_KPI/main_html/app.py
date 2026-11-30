@@ -2214,63 +2214,11 @@ def hyperlink_delete_saved_log(saved_id: int):
 
 
 @app.route('/hyperlink/api/save-comment', methods=['POST'])
-def hyperlink_save_comment():
-    """Save a comment for a video"""
-    try:
-        data = request.get_json()
-        file_path = data.get('path')
-        content = data.get('content', '')
-        
-        if not file_path:
-            return jsonify({'success': False, 'error': 'No path provided'}), 400
-        
-        # Resolve path
-        if file_path.startswith('/data/video/') or file_path.startswith('/hyperlink/data/video/'):
-            rel = file_path.split('/data/video/')[-1]
-            _, _, video_dir = _hyperlink_get_user_dirs()
-            abs_path = os.path.join(video_dir, rel)
-        else:
-            abs_path = os.path.abspath(file_path)
-        
-        os.makedirs(os.path.dirname(abs_path), exist_ok=True)
-        with open(abs_path, 'w', encoding='utf-8') as f:
-            f.write(content)
-        
-        return jsonify({'success': True, 'path': abs_path})
-    except Exception as e:
-        if getattr(e, 'errno', None) == 13 or 'permission denied' in str(e).lower():
-            return jsonify({
-                'success': False,
-                'error': 'Permission denied while scanning this media root. Your cluster account needs directory traverse and read access.',
-                'errno': 13,
-            }), 403
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
 @app.route('/hyperlink/api/get-comment', methods=['POST'])
-def hyperlink_get_comment():
-    """Get a comment for a video (viewer expects this endpoint)."""
-    try:
-        data = request.get_json() or {}
-        file_path = data.get('path')
-        if not file_path:
-            return jsonify({'success': False, 'error': 'No path provided'}), 400
-
-        if file_path.startswith('/data/video/') or file_path.startswith('/hyperlink/data/video/'):
-            rel = file_path.split('/data/video/')[-1]
-            _, _, video_dir = _hyperlink_get_user_dirs()
-            abs_path = os.path.join(video_dir, rel)
-        else:
-            abs_path = os.path.abspath(file_path)
-
-        if not os.path.exists(abs_path):
-            return jsonify({'success': True, 'content': ''})
-
-        with open(abs_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-        return jsonify({'success': True, 'content': content})
-    except Exception as e:
-        return jsonify({'success': False, 'error': str(e)}), 500
+def hyperlink_retired_comments():
+    """Retire path-addressed comments; no input is interpreted and no files are touched."""
+    # ponytail: restore comments only with an authorized saved-pair store and CSRF controls.
+    return jsonify({'success': False, 'error': 'Legacy comments are unavailable'}), 410
 
 
 @app.route('/hyperlink/api/cluster/servers', methods=['GET'])

@@ -1,0 +1,29 @@
+{
+  "scope": "synthetic_in_process_legacy_comment_retirement",
+  "base_revision": "6fa4cc3736efe7932c8072381367d90f231124c8",
+  "test": "ALL_KPI/tests/test_hyperlink_legacy_comments.py",
+  "test_sha256_lf": "613dc5b1903d9e1ebf16e2c1689be7cb61e12c822610999a831bbfd54469d58c",
+  "before": {
+    "owner": "absent",
+    "absolute_and_relative_escape_with_and_without_visibility_query": 4,
+    "outside_fixture_reads": 4,
+    "outside_fixture_overwrites": 4,
+    "original_regression_cases_failed": 8,
+    "scope": "temporary synthetic files only; one in-process client"
+  },
+  "after": {
+    "retired_route_status": 410,
+    "regression_cases_passed": 24,
+    "python_regressions_passed": 152,
+    "python_expected_failures": 5,
+    "node_tests_passed": 18
+  },
+  "limitations": [
+    "Both legacy comment endpoints are disabled for all clients; external API clients may break.",
+    "No deployed service, real user, real saved pair, remote data or browser was tested.",
+    "This does not audit authentication, CSRF, other endpoints, or separate Hyperlink applications.",
+    "No default-off validation UI, validation result store or real-data association is implemented."
+  ],
+  "real_data": "blocked",
+  "novelty_claim": "none"
+}
