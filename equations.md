@@ -128,3 +128,7 @@ The existing landmark bridge outputs first-frame-relative PTS, while the video s
 ## Run 27: blocked offline integration
 
 No new timing equation or estimator was proposed. The existing clock-landmark and tracker projection tests passed 7 tests and 4 subtests on synthetic inputs; they do not verify physical calibration, timing provenance or the decoded timestamp basis. The existing bridge and its fixture belong to another workstream and were not altered. Real scoring remains blocked pending independent evidence.
+
+## Run 28: integration evidence gate reassessment
+
+No new equation or estimator was validated. The existing synthetic clock-landmark and tracker-projection tests passed 7 tests and 4 subtests; they do not establish independently verified capture timing, decoder timestamp basis, immutable snapshots or physical calibration. The pre-existing bridge and its fixtures were not modified.
