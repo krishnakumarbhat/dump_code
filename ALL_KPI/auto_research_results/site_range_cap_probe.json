@@ -1,0 +1,139 @@
+{
+  "scope": "synthetic_site_caps_application_in_process_not_http",
+  "base_revision": "144fc1cab848590d9017b7b477cc87c981a81689",
+  "harness_sha256_lf": "156cec15bcad8335c12573d2fbff433c6842c6d4f1a4a560099eccb39b4ce8ed",
+  "flask": "3.1.3",
+  "werkzeug": "3.1.3",
+  "fixture_bytes": 1573120,
+  "cases": [
+    {
+      "site_setting": "krakow",
+      "case": "open_cap",
+      "status": 206,
+      "bytes": 262144,
+      "expected_start": 0,
+      "expected_end": 262143,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "explicit_cap",
+      "status": 206,
+      "bytes": 262144,
+      "expected_start": 7,
+      "expected_end": 262150,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "exact_cap",
+      "status": 206,
+      "bytes": 262144,
+      "expected_start": 3,
+      "expected_end": 262146,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "one_over_cap",
+      "status": 206,
+      "bytes": 262144,
+      "expected_start": 3,
+      "expected_end": 262146,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "short_suffix",
+      "status": 206,
+      "bytes": 17,
+      "expected_start": 1573103,
+      "expected_end": 1573119,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "large_suffix",
+      "status": 206,
+      "bytes": 262144,
+      "expected_start": 1310959,
+      "expected_end": 1573102,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "end_clamped",
+      "status": 206,
+      "bytes": 3,
+      "expected_start": 1573117,
+      "expected_end": 1573119,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "open_cap",
+      "status": 206,
+      "bytes": 1048576,
+      "expected_start": 0,
+      "expected_end": 1048575,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "explicit_cap",
+      "status": 206,
+      "bytes": 1048576,
+      "expected_start": 7,
+      "expected_end": 1048582,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "exact_cap",
+      "status": 206,
+      "bytes": 1048576,
+      "expected_start": 3,
+      "expected_end": 1048578,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "one_over_cap",
+      "status": 206,
+      "bytes": 1048576,
+      "expected_start": 3,
+      "expected_end": 1048578,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "short_suffix",
+      "status": 206,
+      "bytes": 17,
+      "expected_start": 1573103,
+      "expected_end": 1573119,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "large_suffix",
+      "status": 206,
+      "bytes": 1048576,
+      "expected_start": 524527,
+      "expected_end": 1573102,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "end_clamped",
+      "status": 206,
+      "bytes": 3,
+      "expected_start": 1573117,
+      "expected_end": 1573119,
+      "matches_fixture_contract": true
+    }
+  ],
+  "mismatches": 0,
+  "production_changed": false,
+  "real_data": "blocked"
+}

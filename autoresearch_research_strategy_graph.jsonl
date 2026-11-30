@@ -57,3 +57,7 @@
 {"type":"edge","from":"precondition-parser-and-response","to":"synthetic-multi-range-satisfiability","relation":"tests_prerequisite"}
 {"type":"node","id":"bounded-whole-set-range-remediation","strategy":"Evaluate or deliberately ignore the complete valid range set while bounding parsing and preserving HTTP precondition order and site caps","status":"frontier","limitations":"no implementation, production fix, multipart or deployed dependency verification"}
 {"type":"edge","from":"synthetic-multi-range-satisfiability","to":"bounded-whole-set-range-remediation","relation":"identifies_counterexample"}
+{"type":"node","id":"synthetic-site-cap-boundaries","strategy":"Test generated-byte responses at both mocked site caps, including large suffix behavior","status":"done","run":15,"evidence":"ALL_KPI/auto_research_results/site_range_cap_probe.json","limitations":"in-process and mocked sites only; suffix client impact, RFC interpretation, validators, empty files, actual deployment and real data unknown"}
+{"type":"edge","from":"bounded-whole-set-range-remediation","to":"synthetic-site-cap-boundaries","relation":"tests_prerequisite"}
+{"type":"node","id":"capped-suffix-client-compatibility","strategy":"Verify client expectations and protocol semantics for large capped suffixes before any change","status":"frontier","limitations":"no real browser, proxy, actual site or real media tested; no RFC violation inferred"}
+{"type":"edge","from":"synthetic-site-cap-boundaries","to":"capped-suffix-client-compatibility","relation":"identifies_open_question"}
