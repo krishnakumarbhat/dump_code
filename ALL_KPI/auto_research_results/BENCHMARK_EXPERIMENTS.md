@@ -17,7 +17,11 @@ Score is `100 × matched / eligible` on sampled, timestamp-aligned observations.
 
 Local CPU smoke test: OpenCV 5.1.0, Ultralytics 8.4.223, official YOLO26n weights, PyTorch 2.12 and torchvision 0.27. A one-second clip made from the public Ultralytics bus image was sampled twice. Deliberately inside-box and outside-box HDF fixtures scored **100 (2/2)** and **0 (0/2)** from one video pass. This checks integration, not real paired-data accuracy or throughput.
 
-VPN retest: both cluster SSH endpoints now respond and trusted host keys check out, but noninteractive public-key/GSSAPI authentication was rejected. The supplied data paths, raw schema, and calibration are still unverified; 5009 and both older ports were untouched.
+VPN retest: authenticated to both sites using the configured deployment credentials and existing trusted host keys. The Krakow mount was readable; Southfield could not read the same roots. On Krakow, the report roots contained generated HTML, PT47 video included four `bus9100{1–4}` streams and `_combined.mp4`, and the two run roots contained nested `HDF_Input` and `HDF_Output` files. An exact shared capture, `20261016_120947_0001` (SRR), was copied to `Desktop/data_dir` with SHA-256 verification: four HDFs, one composite MP4 and one contextual overlay. Overlay DGPS provenance is unknown.
+
+Both HDF pairs have 197 equal scan indices; the input reports contain `unique_id` and 64 position slots, the output reports contain `trkID` and 128 position slots. Tested tracker and detection time candidates were constant across scans, so do not equate scan number with video PTS: the composite is 157 frames at 25 FPS, and the overlay is 196 frames at 10 FPS. The radar/video score remains unavailable without an independent time mapping and calibration. The existing normalized Hungarian tracker KPI ran against both real HDF pairs: DGPS-on matched 0 of 197 eligible reference observations; DGPS-off had zero eligible reference observations, so reference agreement is unavailable. Neither result is a ghost rate or a radar/video score.
+
+Login-node `/local` was ext4 at both sites, with 13 GiB available in Krakow (21 GiB total) and 7.2 GiB available in Southfield (11 GiB total) at probe time. Use profile timings to size transient caches; neither disk throughput nor an HPCC performance gain has been measured.
 
 Baseline: `4cc15786` on `branch_5009`. The handoff branch was not present locally. Local regression harness: from `ALL_KPI`, on Windows PowerShell:
 

@@ -22,11 +22,14 @@ def validation_client(monkeypatch):
         def first_or_404(self):
             if self.filters != {'id': 7, 'owner_net_id': 'alice'}:
                 abort(404)
-            return SimpleNamespace(id=7)
+            return SimpleNamespace(id=7, owner_net_id='alice', html_folder='h', video_name='v',
+                                   overlay_name=None, remote_html_path='/h', remote_video_path='/v',
+                                   remote_overlay_path=None)
 
     monkeypatch.setattr(main, 'HyperlinkSavedPair', SimpleNamespace(query=Query()))
     monkeypatch.setitem(main.app.config, 'LOGIN_DISABLED', True)
     monkeypatch.delenv('HYPERLINK_VALIDATE_ENABLED', raising=False)
+    monkeypatch.delenv('HYPERLINK_VALIDATION_RESULT_DIR', raising=False)
     client = main.app.test_client()
     with client.session_transaction() as session:
         session['hyperlink_net_id'] = 'alice'
@@ -69,3 +72,22 @@ def test_login_is_required(validation_client, monkeypatch):
     monkeypatch.setenv('HYPERLINK_VALIDATE_ENABLED', '1')
     assert client.get('/hyperlink/api/saved-logs/7/validation?dev_validate=1').status_code in (302, 401)
     assert client.get('/hyperlink/api/validate-feature?dev_validate=1').status_code in (302, 401)
+
+
+def test_verified_result_is_bound_to_owned_assets(validation_client, monkeypatch, tmp_path):
+    """Return only verified measurements and use the persisted, not requested, binding."""
+    import hyperlink_validation_store
+
+    _, client, _ = validation_client
+    monkeypatch.setenv('HYPERLINK_VALIDATE_ENABLED', '1')
+    monkeypatch.setenv('HYPERLINK_VALIDATION_RESULT_DIR', str(tmp_path))
+    measurements = {'score': 75., 'pass_percentage': 75., 'ranking': 1, 'total_count': 4, 'passed_count': 3}
+
+    def fake_read(root, saved_id, binding):
+        assert root == str(tmp_path) and saved_id == 7
+        assert binding['owner_net_id'] == 'alice' and binding['remote_video_path'] == '/v'
+        return measurements
+
+    monkeypatch.setattr(hyperlink_validation_store, 'read_result', fake_read)
+    response = client.get('/hyperlink/api/saved-logs/7/validation?dev_validate=1&remote_video_path=/untrusted')
+    assert response.json == {'status': 'verified', 'summary': measurements}

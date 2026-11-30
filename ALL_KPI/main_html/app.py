@@ -2218,9 +2218,44 @@ def hyperlink_saved_log_validation(saved_id: int):
     """Purpose: report validation availability; inputs: owned saved ID; output: read-only result."""
     if os.environ.get('HYPERLINK_VALIDATE_ENABLED') != '1' or request.args.get('dev_validate') != '1':
         abort(404)
-    _hyperlink_saved_pair_or_404(saved_id)
-    # ponytail: no trusted, identity-bound offline result store exists yet; add one before reporting scores.
+    pair = _hyperlink_saved_pair_or_404(saved_id)
+    result_root = os.environ.get('HYPERLINK_VALIDATION_RESULT_DIR')
+    if result_root:
+        result = _read_saved_validation(result_root, pair)
+        if result is not None:
+            return jsonify({'status': 'verified', 'summary': result}), 200, {'Cache-Control': 'no-store'}
     return jsonify({'status': 'unavailable', 'reason': 'No verified offline validation result is available.'}), 200, {'Cache-Control': 'no-store'}
+
+
+def _read_saved_validation(root: str, pair: HyperlinkSavedPair):
+    """Return the offline summary bound to this already authorized saved pair."""
+    from hyperlink_validation_store import read_result
+
+    binding = {key: getattr(pair, key) for key in (
+        'owner_net_id', 'html_folder', 'video_name', 'overlay_name',
+        'remote_html_path', 'remote_video_path', 'remote_overlay_path',
+    )}
+    return read_result(root, pair.id, binding)
+
+
+@app.route('/hyperlink/api/validation-index')
+@login_required
+def hyperlink_validation_index():
+    """Return recent verified summaries only for the opted-in, authenticated owner."""
+    if os.environ.get('HYPERLINK_VALIDATE_ENABLED') != '1' or request.args.get('dev_validate') != '1':
+        abort(404)
+    root = os.environ.get('HYPERLINK_VALIDATION_RESULT_DIR')
+    owner, _ = _hyperlink_saved_owner()
+    results = {}
+    if root and owner:
+        pairs = HyperlinkSavedPair.query.filter_by(owner_net_id=owner).order_by(
+            HyperlinkSavedPair.last_used_at.desc(), HyperlinkSavedPair.id.desc(),
+        ).limit(100).all()
+        for pair in pairs:
+            result = _read_saved_validation(root, pair)
+            if result is not None:
+                results[str(pair.id)] = result
+    return jsonify({'results': results, 'recent_log_limit': 100}), 200, {'Cache-Control': 'no-store'}
 
 
 @app.route('/hyperlink/api/saved-logs/<int:saved_id>', methods=['DELETE'])

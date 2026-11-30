@@ -21,6 +21,13 @@
       </div>
       <div class='saved-search-wrap'>
         <input id='savedSearchInput' class='saved-search' type='search' placeholder='Search log names'>
+        <select id='validationSort' class='saved-search' aria-label='Sort by verified validation' hidden>
+          <option value='recent'>Recently used</option>
+          <option value='score'>Best verified score</option>
+          <option value='passed_count'>Most matched observations</option>
+          <option value='pass_percentage'>Highest verified agreement</option>
+        </select>
+        <button id='validationBestLog' type='button' hidden>Open best verified log</button>
       </div>
       <section id='remoteLogsSection' class='remote-logs-section' style='display: none;'>
         <h3 id='remoteLogsHeading'>Scan Results (0)</h3>

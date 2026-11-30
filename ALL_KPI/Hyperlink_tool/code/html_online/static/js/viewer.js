@@ -28,6 +28,31 @@ let pathBrowserCurrent = '';
 let lastMatchReport = null;
 let validateEnabled = false;
 let validationRevision = 0;
+let verifiedValidation = {};
+
+function validationBadge(summary) {
+  return `Score ${summary.score.toFixed(1)}/100 · ${summary.passed_count}/${summary.total_count} (${summary.pass_percentage.toFixed(1)}%)`;
+}
+
+async function loadVerifiedValidation() {
+  const revision = mappingRevision;
+  const response = await fetch(apiPath('api/validation-index?dev_validate=1'), {cache: 'no-store', credentials: 'same-origin'});
+  if (!response.ok) return;
+  const data = await response.json();
+  if (revision !== mappingRevision) return;
+  verifiedValidation = data.results || {};
+  const sort = document.getElementById('validationSort');
+  const best = document.getElementById('validationBestLog');
+  const any = Object.keys(verifiedValidation).length > 0;
+  sort.hidden = best.hidden = !any;
+  sort.onchange = renderSavedList;
+  best.onclick = () => {
+    sort.value = 'score';
+    const top = getMappingEntries().find((item) => verifiedValidation[item[1].saved_id]);
+    if (top) updateScenario(top[0]);
+  };
+  renderSavedList();
+}
 
 async function initializeValidation() {
   if (new URLSearchParams(window.location.search).get('dev_validate') !== '1') return;
@@ -53,8 +78,13 @@ async function validateCurrentLog() {
     const response = await fetch(apiPath('api/saved-logs/' + encodeURIComponent(entry.saved_id) + '/validation?dev_validate=1'), {cache: 'no-store', credentials: 'same-origin'});
     const data = await response.json();
     if (revision !== validationRevision) return;
-    output.textContent = response.ok && data.status === 'unavailable'
-      ? 'Validation unavailable: ' + data.reason : 'Validation unavailable.';
+    if (response.ok && data.status === 'verified' && data.summary) {
+      output.textContent = validationBadge(data.summary);
+    } else {
+      output.textContent = response.ok && data.status === 'unavailable'
+        ? 'Validation unavailable: ' + data.reason : 'Validation unavailable.';
+    }
+    loadVerifiedValidation().catch(() => {});
   } catch (_) {
     if (revision === validationRevision) output.textContent = 'Validation unavailable.';
   }
@@ -105,9 +135,16 @@ function getVisibleLabel(entry, key) {
 }
 
 function getMappingEntries() {
+  const sort = document.getElementById('validationSort');
+  const field = sort && sort.value;
   return Object.entries(mappings).sort(function (left, right) {
     const leftEntry = left[1] || {};
     const rightEntry = right[1] || {};
+    if (validateEnabled && ['score', 'passed_count', 'pass_percentage'].includes(field)) {
+      const a = verifiedValidation[leftEntry.saved_id]?.[field] ?? -1;
+      const b = verifiedValidation[rightEntry.saved_id]?.[field] ?? -1;
+      if (a !== b) return b - a;
+    }
     const leftStamp = Date.parse(leftEntry.last_used_at || leftEntry.saved_at || '') || 0;
     const rightStamp = Date.parse(rightEntry.last_used_at || rightEntry.saved_at || '') || 0;
     if (leftStamp !== rightStamp) {
@@ -154,6 +191,11 @@ async function loadMappings(preferredKey) {
       throw new Error('Invalid saved-list response');
     }
     mappings = data.mappings;
+    verifiedValidation = {};
+    for (const id of ['validationSort', 'validationBestLog']) {
+      const control = document.getElementById(id);
+      if (control) control.hidden = true;
+    }
   } catch (error) {
     console.error('Failed to load mappings:', error);
     showNotification('Saved Logs could not refresh: ' + error.message, 'error');
@@ -415,6 +457,8 @@ function renderSavedList() {
     const title = document.createElement('div');
     title.className = 'saved-item-title';
     title.textContent = getVisibleLabel(entry, key);
+    const verified = verifiedValidation[entry.saved_id];
+    if (verified) title.textContent += ' · ' + validationBadge(verified);
     title.title = title.textContent;
 
     const meta = document.createElement('div');
@@ -699,6 +743,7 @@ async function updateScenario(key) {
   const label = getVisibleLabel(entry, currentKey);
   logNameDisplay.textContent = label;
   const toolbarParts = [entry.remote_html_path || entry.video_name || 'Cached stream'];
+  if (verifiedValidation[entry.saved_id]) toolbarParts.push(validationBadge(verifiedValidation[entry.saved_id]));
   const selectedOverlay = document.getElementById('remoteOverlayPathInput').value;
   if (explicitOverlayVideo(entry, selectedOverlay)) {
     toolbarParts.push(entry.remote_overlay_path ? 'Overlay attached' : 'Overlay ready');
