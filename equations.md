@@ -156,3 +156,6 @@ No new equation or estimator was introduced. The pre-existing synthetic landmark
 ## Run 34: blocked offline landmark integration reassessment
 
 No new equation or estimator was introduced. The existing synthetic bridge, clock-landmark and tracker tests passed 18 tests and 4 subtests. The fixture video is not decoded; no independently verified capture timing, decoder timestamp basis, immutable snapshots or physical calibration were established. The existing untracked bridge and fixtures were not modified. No real score, synchronization, novelty or speedup claim follows.
+## Run 35: offline integration evidence remains insufficient
+
+No new equation or estimator was validated. The existing bridge, landmark and tracker fixture suite passed 18 tests and 4 subtests. The synthetic video identity fixture does not establish decoded timestamp semantics, physical calibration, timing provenance or snapshot immutability. No real scoring or synchronization inference follows.

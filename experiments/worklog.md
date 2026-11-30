@@ -82,3 +82,10 @@
 - Validation: `python -m pytest -q -p no:cacheprovider ALL_KPI/tests/test_landmark_projection_5009.py ALL_KPI/tests/test_clock_landmarks_5009.py ALL_KPI/tests/test_tracker_projection_5009.py` — 18 passed, 4 subtests. No real data, service, HPCC or cache measurement was used.
 - Public abstract independently checked: https://arxiv.org/abs/2507.19829 models radar noise in camera extrinsic calibration; it does not validate this workflow. Public web search returned HTTP 503; complete novelty search and paper graph unavailable. No novelty or performance claim.
 - Decision: blocked; no new useful integration retained. Independent timing, decoded PTS basis, immutable snapshots and calibration remain prerequisites.
+
+## Run 35 — blocked offline integration
+
+- The pre-existing bridge and fixture were left untouched. Its first-frame-relative PTS contract is not established by the synthetic video identity fixture; hashes do not independently establish timing provenance, immutability or physical calibration. No guessed synchronization or duplicate integration was introduced.
+- Local validation: `python -m pytest -q -p no:cacheprovider ALL_KPI/tests/test_landmark_projection_5009.py ALL_KPI/tests/test_clock_landmarks_5009.py ALL_KPI/tests/test_tracker_projection_5009.py` — 18 passed, 4 subtests; synthetic only. No independently verified OS-cold state is available, so no cold-path claim or test was made.
+- Existing paper graph absent; no sensitive graph built. Public web search failed with HTTP 503; cross-database novelty search incomplete, so no novelty or performance claim. Three independent reviews were dispatched; local inspection used as fallback. No real capture, HPCC, live probes, rollout, source-update staging, app/viewer work, or service load.
+- Decision: blocked; no new useful integration retained. Preserve pre-existing workspace changes and lock.
