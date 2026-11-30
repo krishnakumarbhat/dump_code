@@ -163,3 +163,7 @@ No new equation or estimator was validated. The existing bridge, landmark and tr
 ## Run 36: decoded synthetic PTS basis check
 
 For the generated four-frame 2 Hz clips, ffprobe presentation timestamps were [0, 0.5, 1, 1.5] and [2, 2.5, 3, 3.5] seconds. In this environment the scorer's OpenCV FFmpeg backend reported [0, 0.5, 1, 1.5] for both, equal to p_i - p_0 for these fixtures. This finite numerical check does not prove that the relationship holds for other media, decoder versions, missing timestamps, variable frame rates, or real captures; it does not establish synchronization, calibration, or immutable inputs. No new estimator or novelty claim is made.
+
+## Run 37: independent-evidence gate
+
+No new equation or estimator was introduced. The existing synthetic decoder, landmark bridge, clock and tracker tests passed 20 tests and 4 subtests. Those finite tests do not establish independently verified capture timing, decoded PTS semantics for real media, immutable snapshots, or physical calibration. The pre-existing bridge was not modified. No real score, synchronization, novelty or speedup claim follows.
