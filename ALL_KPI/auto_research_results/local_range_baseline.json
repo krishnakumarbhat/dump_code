@@ -1,0 +1,86 @@
+{
+  "scope": "synthetic_in_process_wsgi_not_http_or_hpcc",
+  "revision": "1c31543f8f8e93c89103997afd44dbb7159b63d2",
+  "harness_sha256_lf": "3e0cf8c02ef7a1c8b37977a9e2f167bf95fafc1ea7a8b4cb8a46ff761ff8061b",
+  "python": "3.13.4",
+  "flask": "3.1.3",
+  "werkzeug": "3.1.3",
+  "logical_cpus": 20,
+  "fixture_bytes": 262144,
+  "rss_bytes_after": 89518080,
+  "cases": [
+    "bytes=0-4095",
+    "bytes=1024-8191",
+    "bytes=-2048",
+    "bytes=262143-999999",
+    "bytes=262144-"
+  ],
+  "os_cache_state": "unknown",
+  "transcode": "bypassed",
+  "range_profile": "southfield",
+  "results": [
+    {
+      "users": 10,
+      "fresh_fixture_first_pass": {
+        "requests": 10,
+        "bad_responses": 0,
+        "p50_ms": 1019.839,
+        "p95_ms": 1040.407,
+        "wall_seconds": 1.054,
+        "completed_per_second": 9.48
+      },
+      "warmed_fixture": {
+        "requests": 60,
+        "bad_responses": 0,
+        "p50_ms": 7.058,
+        "p95_ms": 11.973,
+        "wall_seconds": 0.05,
+        "completed_per_second": 1209.44
+      }
+    },
+    {
+      "users": 25,
+      "fresh_fixture_first_pass": {
+        "requests": 25,
+        "bad_responses": 0,
+        "p50_ms": 10.941,
+        "p95_ms": 16.198,
+        "wall_seconds": 0.035,
+        "completed_per_second": 713.87
+      },
+      "warmed_fixture": {
+        "requests": 150,
+        "bad_responses": 0,
+        "p50_ms": 30.312,
+        "p95_ms": 58.759,
+        "wall_seconds": 0.207,
+        "completed_per_second": 724.04
+      }
+    },
+    {
+      "users": 50,
+      "fresh_fixture_first_pass": {
+        "requests": 50,
+        "bad_responses": 0,
+        "p50_ms": 20.476,
+        "p95_ms": 33.424,
+        "wall_seconds": 0.064,
+        "completed_per_second": 778.67
+      },
+      "warmed_fixture": {
+        "requests": 300,
+        "bad_responses": 0,
+        "p50_ms": 34.186,
+        "p95_ms": 74.307,
+        "wall_seconds": 0.265,
+        "completed_per_second": 1129.94
+      }
+    }
+  ],
+  "conditional_probe": {
+    "etag_present": true,
+    "stale_if_range_status": 206,
+    "if_none_match_with_range_status": 206,
+    "head_with_range_status": 206
+  }
+}

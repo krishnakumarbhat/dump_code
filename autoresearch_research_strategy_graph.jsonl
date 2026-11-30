@@ -5,3 +5,7 @@
 {"type":"edge","from":"phase1","to":"web-local"}
 {"type":"edge","from":"phase1","to":"validation-local"}
 {"type":"edge","from":"phase1","to":"hpcc-real"}
+{"type":"node","id":"web-wsgi-range-pilot","strategy":"Bounded synthetic WSGI Range and conditional-header baseline","status":"partial","run":2,"evidence":"ALL_KPI/auto_research_results/local_range_baseline.json","limitations":"not HTTP, OS-cold or HPCC; transcode bypassed; single trial"}
+{"type":"edge","from":"web-local","to":"web-wsgi-range-pilot","relation":"expands"}
+{"type":"node","id":"conditional-ranges","strategy":"Investigate conditional Range, validators and HEAD against RFC 9110 with targeted regression tests","status":"frontier","evidence":"ALL_KPI/auto_research_results/local_range_baseline.json"}
+{"type":"edge","from":"web-wsgi-range-pilot","to":"conditional-ranges","relation":"identifies"}
