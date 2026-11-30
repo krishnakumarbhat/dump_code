@@ -25,7 +25,7 @@ SIMGG_SRC = {
     'kpi/can_intplot/canintplot_kpi.simg': [ROOT / 'KPI' / 'can_interactive_plot' / 'singularity_canintplot.def', ROOT / 'KPI' / 'can_interactive_plot', ROOT / 'KPI' / 'intplot_kpi' / 'ConfigInteractivePlots_bordnet.xml'],
 }
 
-SCRIPTS = ['bundle_common.sh', 'cleanup_memory.sh', 'kpi_runtime_launcher.sh', 'hpcc_runtime.env', 'hpcc_runtime_5006.env', 'hpcc_runtime_5007.env', 'run_hpcc_5007.sh']
+SCRIPTS = ['bundle_common.sh', 'cleanup_memory.sh', 'kpi_runtime_launcher.sh', 'hpcc_runtime.env', 'hpcc_runtime_5006.env', 'hpcc_runtime_5007.env', 'run_hpcc_5007.sh', 'hpcc_runtime_5009.env.example', 'run_hpcc_5009.sh']
 BUNDLE_DIRS = ['main_html', 'Hyperlink_tool', 'KPI']
 
 
@@ -300,7 +300,29 @@ def _build_compatible_zipapp(src: Path, dst: Path):
     dst.write_bytes(shebang + zip_data)
 
 
+def _validate_5009_runtime(path):
+    """Reject a runtime configuration that would collide with older bundles."""
+    values = {}
+    for line in path.read_text(encoding='utf-8').splitlines():
+        line = line.split('#', 1)[0].strip()
+        if '=' in line:
+            key, value = line.split('=', 1)
+            values[key.strip()] = value.strip().strip('"').strip("'")
+    expected = {'PORT': '5009', 'HPCC_BROKER_PORT': '9209',
+                'HPCC_BROKER_PORT_END': '9209', 'RAG_PORT': '33009'}
+    if any(values.get(key) != value for key, value in expected.items()):
+        raise ValueError(f'{path} must configure the isolated 5009, 9209 and 33009 ports')
+
+
+def _validate_5009_targets(targets):
+    """Keep branch_5009 uploads out of the running 5007/5008 bundles."""
+    if any(PurePosixPath(root).name != 'all_services_9' for _, _, root in targets):
+        raise ValueError('branch_5009 uploads require all_services_9 deployment roots')
+
+
 def generate(no_rag=False):
+    config = ROOT / 'hpcc_runtime.env'
+    _validate_5009_runtime(config if config.exists() else ROOT / 'hpcc_runtime_5009.env.example')
     runtime = _check_runtime()
     if not runtime:
         _p('ERROR: apptainer/singularity is required')
@@ -333,6 +355,10 @@ def generate(no_rag=False):
         if src.exists():
             shutil.copy2(src, GEN / s)
             print(f'  copied {s}')
+
+    # A fresh branch_5009 checkout may not have the ignored local runtime file.
+    if not (ROOT / 'hpcc_runtime.env').exists():
+        shutil.copy2(ROOT / 'hpcc_runtime_5009.env.example', GEN / 'hpcc_runtime.env')
 
     # KPI launcher support scripts (run_can.sh, run_udp.sh, run_intplot.sh,
     # inplot_can.sh, inplot_udp.sh). kpi_runtime_launcher.sh resolves these as
@@ -812,6 +838,9 @@ def upload():
     if not netid or not password or not targets:
         print('ERROR: .env must set netid, netid_password, and krakow_path and/or southfield_path')
         raise SystemExit(1)
+
+    _validate_5009_targets(targets)
+    _validate_5009_runtime(GEN / 'hpcc_runtime.env')
 
     # Runtime data dirs that must NOT be overwritten (exist cluster-side with real data)
     _RUNTIME_EXCLUDE_DIRS = {

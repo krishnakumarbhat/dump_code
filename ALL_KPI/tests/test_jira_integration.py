@@ -281,8 +281,11 @@ def test_deployment_uploader_falls_back_to_runtime_roots(monkeypatch, tmp_path):
     ]
 
 
-def test_project_runtime_paths_are_loaded_for_both_clusters():
-    settings = _load_deployer()._load_env()
-
-    assert settings['krakow_path'].endswith('/RNA-SDV-SRR7/4-Checkout/all_services_8')
-    assert settings['southfield_path'] == '/mnt/usmidet/projects/RADARCORE/2-Sim/all_services_8'
+def test_project_runtime_paths_are_loaded_for_both_clusters(monkeypatch, tmp_path):
+    deployer = _load_deployer()
+    template = deployer.ROOT / 'hpcc_runtime_5009.env.example'
+    (tmp_path / 'hpcc_runtime.env').write_text(template.read_text(encoding='utf-8'), encoding='utf-8')
+    monkeypatch.setattr(deployer, 'ROOT', tmp_path)
+    targets = deployer._deployment_targets({})
+    assert len(targets) == 2
+    assert all(path.endswith('/all_services_9') for _, _, path in targets)
