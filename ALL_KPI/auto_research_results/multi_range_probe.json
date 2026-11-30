@@ -1,0 +1,83 @@
+{
+  "scope": "synthetic_multi_range_application_in_process_not_http",
+  "base_revision": "d588e8bbd2bc47ad549aed3750954030c9a61c4f",
+  "harness_sha256_lf": "44db46492f7555106dbd8463bbed767f7197eb9f7b3f8cf1bce9e69103afa8e1",
+  "flask": "3.1.3",
+  "werkzeug": "3.1.3",
+  "fixture_bytes": 16,
+  "cases": [
+    {
+      "site_setting": "krakow",
+      "case": "single_satisfiable",
+      "satisfiable": true,
+      "status": 206,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "single_unsatisfiable",
+      "satisfiable": false,
+      "status": 416,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "first_satisfiable",
+      "satisfiable": true,
+      "status": 206,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "krakow",
+      "case": "later_suffix_satisfiable",
+      "satisfiable": true,
+      "status": 416,
+      "matches_fixture_contract": false
+    },
+    {
+      "site_setting": "krakow",
+      "case": "both_unsatisfiable",
+      "satisfiable": false,
+      "status": 416,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "single_satisfiable",
+      "satisfiable": true,
+      "status": 206,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "single_unsatisfiable",
+      "satisfiable": false,
+      "status": 416,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "first_satisfiable",
+      "satisfiable": true,
+      "status": 206,
+      "matches_fixture_contract": true
+    },
+    {
+      "site_setting": "southfield",
+      "case": "later_suffix_satisfiable",
+      "satisfiable": true,
+      "status": 416,
+      "matches_fixture_contract": false
+    },
+    {
+      "site_setting": "southfield",
+      "case": "both_unsatisfiable",
+      "satisfiable": false,
+      "status": 416,
+      "matches_fixture_contract": true
+    }
+  ],
+  "mismatches": 2,
+  "production_changed": false,
+  "real_data": "blocked"
+}
