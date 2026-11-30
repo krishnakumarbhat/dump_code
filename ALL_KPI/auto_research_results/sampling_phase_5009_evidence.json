@@ -1,0 +1,16 @@
+{
+  "run": 18,
+  "base_revision": "09dc0d79586316792cfee47eb9d3e4133773a4cc",
+  "command": "python -m unittest ALL_KPI.tests.test_sampling_phase_5009 ALL_KPI.tests.test_tracker_projection_5009 -v",
+  "test_output": "test_boundaries_and_errors (ALL_KPI.tests.test_sampling_phase_5009.SamplingPhase5009Test.test_boundaries_and_errors) ... ok\ntest_exhaustive_run_oracle (ALL_KPI.tests.test_sampling_phase_5009.SamplingPhase5009Test.test_exhaustive_run_oracle) ... ok\ntest_phase_can_miss_all (ALL_KPI.tests.test_sampling_phase_5009.SamplingPhase5009Test.test_phase_can_miss_all) ... ok\ntest_phase_changes_coverage (ALL_KPI.tests.test_sampling_phase_5009.SamplingPhase5009Test.test_phase_changes_coverage) ... ok\ntest_sparse_and_empty_positive (ALL_KPI.tests.test_sampling_phase_5009.SamplingPhase5009Test.test_sparse_and_empty_positive) ... ok\ntest_nonmonotonic_clock_rejected (ALL_KPI.tests.test_tracker_projection_5009.Projection5009Test.test_nonmonotonic_clock_rejected) ... ok\ntest_rejects_bad_calibration_clock_and_partial_padding (ALL_KPI.tests.test_tracker_projection_5009.Projection5009Test.test_rejects_bad_calibration_clock_and_partial_padding) ... ok\ntest_scorer_compatibility (ALL_KPI.tests.test_tracker_projection_5009.Projection5009Test.test_scorer_compatibility) ... ok\ntest_synthetic_projection_and_coverage (ALL_KPI.tests.test_tracker_projection_5009.Projection5009Test.test_synthetic_projection_and_coverage) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.060s\n\nOK\n",
+  "returncode": 0,
+  "sha256": {
+    "ALL_KPI/auto_research_results/sampling_phase_5009.py": "31c25ee86675664a4df1c7970819830df10642fe0dc8e5ad54375d6f02c8df8d",
+    "ALL_KPI/tests/test_sampling_phase_5009.py": "66e6939222a94a632bc5c475dbfb4fae83f0465f3bc9151b04d7d4c845aaac51"
+  },
+  "synthetic_sequences": 64,
+  "phase_cases": 128,
+  "real_detector_or_clip": false,
+  "novelty_claim": false,
+  "limitations": "Generated frame presence only; no ground truth, real clock/calibration, throughput, HPCC, or detector evaluation. Strict grid comparisons differ from scorer tolerance."
+}
