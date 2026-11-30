@@ -4,6 +4,7 @@
   "local": {"python_baseline_passed": 66, "javascript_baseline_passed": 1, "python_with_probe_passed": 67},
   "synthetic_wsgi_pilot": {"artifact": "local_range_baseline.json", "range_responses_checked": 595, "mismatches": 0, "os_cold": null, "http_throughput": null},
   "conditional_range_diagnostics": {"artifact": "conditional_range_diagnostics.json", "python_passed": 69, "python_xfailed": 5, "javascript_passed": 1},
+  "synthetic_loopback_http": {"artifact": "local_http_range_baseline.json", "trials_per_user_count": 3, "requests_checked": 1275, "expected_416": 255, "mismatches": 0, "transport_errors": 0, "os_cold": null, "os_warm": null, "hpcc_throughput": null},
   "hpcc": {
     "krakow_ssh": "connect_timeout",
     "southfield_ssh": "connect_timeout",

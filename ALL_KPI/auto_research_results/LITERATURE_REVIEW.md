@@ -26,3 +26,7 @@ File pairing is a data-contract problem: compare exact capture/session keys, the
 ## Run 3 public prior-art check
 
 An independent public-only search returned [Full-Velocity Radar Returns by Radar-Camera Fusion](https://arxiv.org/abs/2108.10637) and [CramNet: Camera-Radar Fusion with Ray-Constrained Cross-Attention for Robust 3D Object Detection](https://arxiv.org/abs/2210.09267); both arXiv titles and links were checked. They show radar–camera correspondence and geometric fusion are existing research, not a novelty claim for this work. Google Scholar, Papers with Code and OpenReview were not comprehensively searched; search/rate limits prevented a complete prior-art review. No checkpoints were selected or downloaded.
+
+## Run 4 literature limitations
+
+This iteration tests a standard HTTP systems baseline rather than proposing a new research method. A public-only prior-art worker reported that its web searches returned HTTP 402; another public literature worker was unavailable due to capacity. No comprehensive arXiv, Semantic Scholar, Google Scholar, Papers with Code or OpenReview search was completed, and no novelty or SOTA claim is made. [RFC 9110 §14.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-14.2) remains the relevant Range semantics reference; the separately recorded conditional defects were not fixed by this benchmark.

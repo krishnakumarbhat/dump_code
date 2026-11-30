@@ -13,3 +13,7 @@
 {"type":"edge","from":"conditional-ranges","to":"conditional-ranges-fixture","relation":"tests"}
 {"type":"node","id":"conditional-ranges-remediation","strategy":"Design and verify RFC-compliant validators and precondition order without dropping per-site byte caps; preserve streaming contracts","status":"frontier","evidence":"ALL_KPI/auto_research_results/conditional_range_diagnostics.json","limitations":"fix not implemented; preconditions and performance require further verification"}
 {"type":"edge","from":"conditional-ranges-fixture","to":"conditional-ranges-remediation","relation":"enables"}
+{"type":"node","id":"web-loopback-http-fixture","strategy":"Repeated randomized loopback HTTP fixture baseline with byte validation","status":"partial","run":4,"evidence":"ALL_KPI/auto_research_results/local_http_range_baseline.json","limitations":"fresh writes are not OS-cold; repeat cache state unknown; no Gunicorn, proxy, actual video, HPCC or production traffic"}
+{"type":"edge","from":"web-local","to":"web-loopback-http-fixture","relation":"expands"}
+{"type":"node","id":"web-controlled-cold","strategy":"Design independently verified cold/warm local storage protocol and isolate process-startup effects without destructive shared-disk operations","status":"frontier","limitations":"fixture HTTP measurements do not identify a bottleneck"}
+{"type":"edge","from":"web-loopback-http-fixture","to":"web-controlled-cold","relation":"identifies"}
