@@ -66,20 +66,23 @@ def build_capture(directory: Path) -> dict:
                             'overlay': '/data/' + directory.name + '/' + overlay if overlay in assets else None})
     if not sensors:
         raise ValueError('no complete HDF variants')
-    return {'id': directory.name, 'split': 'held_out' if directory.name.startswith('20261016_120213_') else 'analysis',
-            'video': '/data/' + directory.name + '/' + videos[0], 'sensors': sensors,
+    return {'id': directory.name, 'split': 'unassigned',
+            'video': '/data/' + directory.name + '/' + videos[0],
+            'video_sha256': next(item['sha256'] for item in document['files'] if item['asset'] == videos[0]), 'sensors': sensors,
             'detection': {'status': 'not run: model licence approval required', 'frames': []},
             'score': {'status': 'unavailable', 'reason': 'Verified radar/video synchronization, camera calibration, pane orientation and visibility are not available.'}}
 
 
 def main() -> None:
-    """Build a 15/6 session-separated report and leave original captures unchanged."""
+    """Build a first-15/last-6 report and leave original captures unchanged."""
     dirs = sorted(p for p in DATA.iterdir() if p.is_dir() and re.fullmatch(r'\d{8}_\d{6}_\d{4}', p.name))
     if len(dirs) != 21:
         raise SystemExit(f'Expected 21 captures, found {len(dirs)}; refusing an ambiguous split')
     captures = []
-    for directory in dirs:
-        captures.append(build_capture(directory))
+    for index, directory in enumerate(dirs):
+        capture = build_capture(directory)
+        capture['split'] = 'analysis' if index < 15 else 'held_out'
+        captures.append(capture)
         print('Verified', directory.name, flush=True)
     if sum(c['split'] == 'analysis' for c in captures) != 15:
         raise SystemExit('Expected 15 analysis and 6 held-out captures')

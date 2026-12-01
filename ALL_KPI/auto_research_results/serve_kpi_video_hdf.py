@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 import threading
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -17,6 +18,8 @@ DESKTOP = Path.home() / 'Desktop'
 VIEW = DESKTOP / 'kpi_vide_hdf'
 DATA = DESKTOP / 'data_dir'
 CONVERSION_LOCK = threading.Lock()
+INFERENCE_LOCK = threading.Lock()
+INFERENCE = {}
 
 
 class ViewerHandler(BaseHTTPRequestHandler):
@@ -24,14 +27,35 @@ class ViewerHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         """Respond with a local asset or one bounded seek range."""
-        if self.headers.get('Host') not in ('127.0.0.1:8765', 'localhost:8765'):
+        port = self.server.server_port
+        if self.headers.get('Host') not in (f'127.0.0.1:{port}', f'localhost:{port}'):
             self.send_error(403)
             return
         path = unquote(urlsplit(self.path).path)
+        status = re.fullmatch(r'/infer/status/(\d{8}_\d{6}_\d{4})', path)
+        if status:
+            with INFERENCE_LOCK:
+                process = INFERENCE.get(status[1])
+                code = process.poll() if process else None
+                state = 'not_started' if not process else ('running' if code is None else ('complete' if code == 0 else 'failed'))
+            data = json.dumps({'status': state}).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path in ('/', '/index.html'):
             source = VIEW / 'index.html'
         elif path == '/report.json':
             source = VIEW / 'report.json'
+        elif re.fullmatch(r'/detections/\d{8}_\d{6}_\d{4}\.json', path):
+            captures = json.loads((VIEW / 'report.json').read_text(encoding='utf-8'))['captures']
+            if not any(path == '/detections/' + c['id'] + '.json' for c in captures):
+                self.send_error(404)
+                return
+            source = VIEW / path.lstrip('/')
         elif re.fullmatch(r'/data/\d{8}_\d{6}_\d{4}/shared/[A-Za-z0-9_]+\.mp4', path):
             captures = json.loads((VIEW / 'report.json').read_text(encoding='utf-8'))['captures']
             permitted = {c['video'] for c in captures}
@@ -104,6 +128,43 @@ class ViewerHandler(BaseHTTPRequestHandler):
                 except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                     break
                 remaining -= len(block)
+
+    def do_POST(self):
+        """Allow an explicit same-origin request to process one held-out capture."""
+        if self.headers.get('Host') != f'127.0.0.1:{self.server.server_port}' or self.headers.get('Origin') != f'http://127.0.0.1:{self.server.server_port}':
+            self.send_error(403)
+            return
+        match = re.fullmatch(r'/infer/(\d{8}_\d{6}_\d{4})', urlsplit(self.path).path)
+        if not match or self.headers.get('Content-Length', '0') != '0':
+            self.send_error(400)
+            return
+        capture = match[1]
+        captures = json.loads((VIEW / 'report.json').read_text(encoding='utf-8'))['captures']
+        if not any(c['id'] == capture and c['split'] == 'held_out' for c in captures):
+            self.send_error(404)
+            return
+        with INFERENCE_LOCK:
+            process = INFERENCE.get(capture)
+            if process and process.poll() is None:
+                self.send_response(202)
+                self.end_headers()
+                return
+            if any(p.poll() is None for p in INFERENCE.values()):
+                self.send_error(409, 'Another detection job is already running')
+                return
+            deps = Path.home() / 'AppData/Local/Temp/opencode/hpcc-cv-pilot/deps'
+            script = VIEW / 'infer_kpi_video_hdf.py'
+            if not deps.is_dir() or not script.is_file():
+                self.send_error(503, 'Local model dependencies not available')
+                return
+            env = os.environ.copy()
+            env['PYTHONPATH'] = str(deps)
+            process = subprocess.Popen([sys.executable, str(script), '--test-id', capture],
+                                       cwd=str(VIEW), env=env, stdin=subprocess.DEVNULL,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            INFERENCE[capture] = process
+        self.send_response(202)
+        self.end_headers()
 
 
 if __name__ == '__main__':

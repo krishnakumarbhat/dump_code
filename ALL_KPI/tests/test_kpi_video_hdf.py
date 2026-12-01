@@ -47,7 +47,7 @@ def test_manifest_verifies_and_abstains(tmp_path):
              'sha256': hashlib.sha256((cap / name).read_bytes()).hexdigest()} for name in files]
     (cap / 'manifest.json').write_text(json.dumps({'capture': cap.name, 'files': rows}))
     result = mod.build_capture(cap)
-    assert result['split'] == 'held_out' and result['score']['status'] == 'unavailable'
+    assert result['split'] == 'unassigned' and result['score']['status'] == 'unavailable'
     assert len(result['sensors'][0]['variants']) == 2
     assert result['sensors'][0]['variants'][0]['input_scan_indices'] == [20, 21, 23]
     (cap / video).write_bytes(b'altered')
@@ -65,12 +65,72 @@ def test_server_is_confined(tmp_path, monkeypatch):
     thread.start()
     base = f'http://127.0.0.1:{server.server_port}'
     try:
-        with urlopen(Request(base + '/', headers={'Host': '127.0.0.1:8765', 'Range': 'bytes=2-5'})) as response:
+        host = f'127.0.0.1:{server.server_port}'
+        with urlopen(Request(base + '/', headers={'Host': host, 'Range': 'bytes=2-5'})) as response:
             assert response.status == 206 and response.read() == b'2345'
-        for path, host, status in [('/report.json', 'evil.example', 403), ('/../secret', '127.0.0.1:8765', 404)]:
+        for path, host, status in [('/report.json', 'evil.example', 403), ('/../secret', host, 404)]:
             with pytest.raises(HTTPError) as error:
                 urlopen(Request(base + path, headers={'Host': host}))
             assert error.value.code == status
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def test_heldout_inference_requires_same_origin(tmp_path, monkeypatch):
+    """Only an explicit same-origin action can request a test capture."""
+    mod = load('serve_kpi_video_hdf')
+    monkeypatch.setattr(mod, 'VIEW', tmp_path)
+    capture = '20261016_121921_0000'
+    (tmp_path / 'report.json').write_text(json.dumps({'captures': [{'id': capture, 'split': 'held_out'}]}))
+    server = ThreadingHTTPServer(('127.0.0.1', 0), mod.ViewerHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f'http://127.0.0.1:{server.server_port}'
+    try:
+        req = Request(base + '/infer/' + capture, data=b'', method='POST', headers={'Origin': 'http://attacker.example'})
+        with pytest.raises(HTTPError) as error:
+            urlopen(req)
+        assert error.value.code == 403
+        req = Request(base + '/infer/20261016_120213_0000', data=b'', method='POST', headers={'Origin': base})
+        with pytest.raises(HTTPError) as error:
+            urlopen(req)
+        assert error.value.code == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def test_heldout_click_launches_only_requested_id(tmp_path, monkeypatch):
+    """An explicit test click starts a bounded job with no shell or inferred IDs."""
+    mod = load('serve_kpi_video_hdf')
+    monkeypatch.setattr(mod, 'VIEW', tmp_path)
+    monkeypatch.setattr(mod.Path, 'home', classmethod(lambda cls: tmp_path))
+    (tmp_path / 'AppData/Local/Temp/opencode/hpcc-cv-pilot/deps').mkdir(parents=True)
+    (tmp_path / 'infer_kpi_video_hdf.py').write_text('')
+    capture = '20261016_121921_0000'
+    (tmp_path / 'report.json').write_text(json.dumps({'captures': [{'id': capture, 'split': 'held_out'}]}))
+    calls = []
+    class Process:
+        def poll(self):
+            return 0
+    def fake_popen(args, **kwargs):
+        calls.append((args, kwargs))
+        return Process()
+    monkeypatch.setattr(mod.subprocess, 'Popen', fake_popen)
+    server = ThreadingHTTPServer(('127.0.0.1', 0), mod.ViewerHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f'http://127.0.0.1:{server.server_port}'
+    try:
+        with urlopen(Request(base + '/infer/' + capture, data=b'', method='POST', headers={'Origin': base})) as response:
+            assert response.status == 202
+        assert calls[0][0][-2:] == ['--test-id', capture]
+        assert not calls[0][1].get('shell', False)
+        with urlopen(base + '/infer/status/' + capture) as response:
+            assert json.load(response)['status'] == 'complete'
     finally:
         server.shutdown()
         server.server_close()
