@@ -39,6 +39,7 @@ def test_manifest_verifies_and_abstains(tmp_path):
             dest.parent.mkdir(parents=True, exist_ok=True)
             with h5py.File(dest, 'w') as f:
                 f.create_dataset('test', data=[1, 2])
+                f.create_dataset('01_Scan_Index/scan_index', data=[20, 21, 23])
             files.append(name)
     (cap / video).parent.mkdir()
     (cap / video).write_bytes(b'fake fixture')
@@ -48,6 +49,7 @@ def test_manifest_verifies_and_abstains(tmp_path):
     result = mod.build_capture(cap)
     assert result['split'] == 'held_out' and result['score']['status'] == 'unavailable'
     assert len(result['sensors'][0]['variants']) == 2
+    assert result['sensors'][0]['variants'][0]['input_scan_indices'] == [20, 21, 23]
     (cap / video).write_bytes(b'altered')
     with pytest.raises(ValueError, match='checksum'):
         mod.build_capture(cap)

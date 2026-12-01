@@ -1,6 +1,7 @@
 """Serve the local KPI viewer and browser-compatible video on loopback only."""
 
 import json
+import hashlib
 import mimetypes
 import os
 import re
@@ -31,8 +32,10 @@ class ViewerHandler(BaseHTTPRequestHandler):
             source = VIEW / 'index.html'
         elif path == '/report.json':
             source = VIEW / 'report.json'
-        elif re.fullmatch(r'/data/\d{8}_\d{6}_\d{4}/shared/CEER_PT047_\d{8}_\d{6}_\d{4}_g02_combined\.mp4', path):
-            permitted = {c['video'] for c in json.loads((VIEW / 'report.json').read_text(encoding='utf-8'))['captures']}
+        elif re.fullmatch(r'/data/\d{8}_\d{6}_\d{4}/shared/[A-Za-z0-9_]+\.mp4', path):
+            captures = json.loads((VIEW / 'report.json').read_text(encoding='utf-8'))['captures']
+            permitted = {c['video'] for c in captures}
+            permitted.update(s['overlay'] for c in captures for s in c['sensors'] if s.get('overlay'))
             if path not in permitted:
                 self.send_error(404)
                 return
@@ -43,7 +46,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
             # ponytail: encode once on first use; upgrade to a background job for long videos.
             cache = VIEW / 'browser_video'
             cache.mkdir(exist_ok=True)
-            source = cache / (original.parent.parent.name + '.mp4')
+            source = cache / (original.parent.parent.name + '-' + hashlib.sha256(path.encode()).hexdigest()[:16] + '.mp4')
             with CONVERSION_LOCK:
                 if not source.exists():
                     fd, temporary = tempfile.mkstemp(suffix='.mp4', dir=cache)

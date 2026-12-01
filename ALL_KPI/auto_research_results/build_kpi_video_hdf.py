@@ -42,6 +42,7 @@ def build_capture(directory: Path) -> dict:
             if not all(p in assets for p in paths):
                 continue
             data = []
+            indices = []
             for path in paths:
                 datasets = []
                 with h5py.File(assets[path], 'r') as hdf:
@@ -49,11 +50,20 @@ def build_capture(directory: Path) -> dict:
                         if isinstance(obj, h5py.Dataset) and len(datasets) < 4000:
                             datasets.append({'path': name, 'shape': list(obj.shape), 'dtype': str(obj.dtype)})
                     hdf.visititems(collect)
+                    key = '01_Scan_Index/scan_index'
+                    if key in hdf and len(hdf[key].shape) == 1 and hdf[key].dtype.kind in 'ui' and len(hdf[key]) <= 100000:
+                        values = [int(value) for value in hdf[key][:]]
+                        indices.append(values if all(a < b for a, b in zip(values, values[1:])) else [])
+                    else:
+                        indices.append([])
                 data.append(datasets)
             variants.append({'mode': mode, 'input': paths[0], 'output': paths[1],
-                             'scans': None, 'input_fields': data[0], 'output_fields': data[1]})
+                             'scans': None, 'input_fields': data[0], 'output_fields': data[1],
+                             'input_scan_indices': indices[0], 'output_scan_indices': indices[1]})
         if variants:
-            sensors.append({'name': sensor, 'variants': variants})
+            overlay = f'shared/{sensor}_CEER_PT047_{directory.name}_b05_HDF_Report_output_video_overlay.mp4'
+            sensors.append({'name': sensor, 'variants': variants,
+                            'overlay': '/data/' + directory.name + '/' + overlay if overlay in assets else None})
     if not sensors:
         raise ValueError('no complete HDF variants')
     return {'id': directory.name, 'split': 'held_out' if directory.name.startswith('20261016_120213_') else 'analysis',
