@@ -98,7 +98,7 @@ class ViewerHandler(BaseHTTPRequestHandler):
                     break
                 try:
                     self.wfile.write(block)
-                except (BrokenPipeError, ConnectionResetError):
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                     break
                 remaining -= len(block)
 
