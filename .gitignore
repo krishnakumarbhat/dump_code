@@ -89,3 +89,7 @@ research/Core_Radar_Gen8_iND13400/.env
 
 # Local scratch dump (interpreter runtimes, PDFs, exported reports)
 dump2/
+
+# LibreOffice lock/temp files
+.~lock.*#
+~$*
