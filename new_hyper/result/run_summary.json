@@ -1,0 +1,242 @@
+[
+  {
+    "name": "CCA_9010_3100099_DEBUG_20250828_163718_0001_r00070104",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\CCA_9010_3100099_DEBUG_20250828_163718_0001_r00070104.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\CCA_9010_3100099_DEBUG_20250828_163718_0001.h5",
+    "note": ""
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20260119_120656_0001_r00080104",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\CCA_9010_3100099_DEBUG_20260119_120656_0001_r00080104.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\CCA_9010_3100099_DEBUG_20260119_120656_0001.h5",
+    "note": ""
+  },
+  {
+    "name": "kpi_dummy_pair1_input",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\kpi_dummy_pair1_input.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\kpi_dummy_pair1_output.h5",
+    "note": ""
+  },
+  {
+    "name": "kpi_dummy_pair2_input",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\kpi_dummy_pair2_input.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\kpi_dummy_pair2_output.h5",
+    "note": ""
+  },
+  {
+    "name": "kpi_dummy_pair3_input",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\kpi_dummy_pair3_input.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\kpi_dummy_pair3_output.h5",
+    "note": ""
+  },
+  {
+    "name": "kpi_dummy_pair4_input",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\kpi_dummy_pair4_input.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\kpi_dummy_pair4_output.h5",
+    "note": ""
+  },
+  {
+    "name": "kpi_dummy_pair5_input",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\kpi_dummy_pair5_input.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\kpi_dummy_pair5_output.h5",
+    "note": ""
+  },
+  {
+    "name": "ThunderMCIP_WS07952_20260316_193238_0000_b05_r000801151",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\ThunderMCIP_WS07952_20260316_193238_0000_b05_r000801151.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\ThunderMCIP_WS07952_20260316_193238_0000_b05.h5",
+    "note": ""
+  },
+  {
+    "name": "ThunderMCIP_WS07952_20260316_193238_0011_b05_r000801151",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\ThunderMCIP_WS07952_20260316_193238_0011_b05_r000801151.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\ThunderMCIP_WS07952_20260316_193238_0011_b05.h5",
+    "note": ""
+  },
+  {
+    "name": "ThunderMCIP_WS07952_20260316_193238_0012_b05_r000801151",
+    "mode": "input/output pair",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": "ok",
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\ThunderMCIP_WS07952_20260316_193238_0012_b05_r000801151.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\ThunderMCIP_WS07952_20260316_193238_0012_b05.h5",
+    "note": ""
+  },
+  {
+    "name": "ThunderMCIP_WS11656_20250730_121739_0015_b04_rR000801151_HDF",
+    "mode": "input/output pair",
+    "layout": "UNKNOWN",
+    "status": "skipped",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\input\\ThunderMCIP_WS11656_20250730_121739_0015_b04_rR000801151_HDF.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\output\\ThunderMCIP_WS11656_20250730_121739_0015_b04_HDF.h5",
+    "note": "No MUDP stream (DETECTION/RDD/DOWN_SELECTION/TOI/VSE) present."
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20250828_163718_0001 1 (1)",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20250828_163718_0001 1 (1).h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20250828_163718_0001 1 (1).h5",
+    "note": ""
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20250828_163718_0001_r00070104 (2)",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20250828_163718_0001_r00070104 (2).h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20250828_163718_0001_r00070104 (2).h5",
+    "note": ""
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20251006_145301_0004_ORCAS",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20251006_145301_0004_ORCAS.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20251006_145301_0004_ORCAS.h5",
+    "note": ""
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20260612_162336_0023_r00100012",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20260612_162336_0023_r00100012.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20260612_162336_0023_r00100012.h5",
+    "note": ""
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20260612_170521_0190",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20260612_170521_0190.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20260612_170521_0190.h5",
+    "note": ""
+  },
+  {
+    "name": "CCA_9010_3100099_DEBUG_20260708_144737_0000",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20260708_144737_0000.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\CCA_9010_3100099_DEBUG_20260708_144737_0000.h5",
+    "note": ""
+  },
+  {
+    "name": "IFV7XX_WBATR95060NC89209_20250919_080721_0000_b05",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\IFV7XX_WBATR95060NC89209_20250919_080721_0000_b05.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\IFV7XX_WBATR95060NC89209_20250919_080721_0000_b05.h5",
+    "note": ""
+  },
+  {
+    "name": "MRR_CCA_9010_3100099_DEBUG_20250828_171933_0170_HDF_Report",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "DC_HDF_FORMAT",
+    "status": "skipped",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\MRR_CCA_9010_3100099_DEBUG_20250828_171933_0170_HDF_Report.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\MRR_CCA_9010_3100099_DEBUG_20250828_171933_0170_HDF_Report.h5",
+    "note": "Data Collector HDF layout has no MUDP streams; the MUDP plot/KPI pipeline cannot read it."
+  },
+  {
+    "name": "SRR_CCA_9010_3100099_DEBUG_20250828_163933_0010_HDF_Report",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "DC_HDF_FORMAT",
+    "status": "skipped",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_CCA_9010_3100099_DEBUG_20250828_163933_0010_HDF_Report.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_CCA_9010_3100099_DEBUG_20250828_163933_0010_HDF_Report.h5",
+    "note": "Data Collector HDF layout has no MUDP streams; the MUDP plot/KPI pipeline cannot read it."
+  },
+  {
+    "name": "SRR_CCA_9010_3100099_DEBUG_20250828_163933_0010_HDF_Report_CDC",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "DC_HDF_FORMAT",
+    "status": "skipped",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_CCA_9010_3100099_DEBUG_20250828_163933_0010_HDF_Report_CDC.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_CCA_9010_3100099_DEBUG_20250828_163933_0010_HDF_Report_CDC.h5",
+    "note": "Data Collector HDF layout has no MUDP streams; the MUDP plot/KPI pipeline cannot read it."
+  },
+  {
+    "name": "SRR_CEER_PT037_20260226_122240_0004_b05_HDF_Report",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "DC_HDF_FORMAT",
+    "status": "skipped",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_CEER_PT037_20260226_122240_0004_b05_HDF_Report.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_CEER_PT037_20260226_122240_0004_b05_HDF_Report.h5",
+    "note": "Data Collector HDF layout has no MUDP streams; the MUDP plot/KPI pipeline cannot read it."
+  },
+  {
+    "name": "SRR_Interface_PLATFORM_GEN7_LCW_01_02_OL_sensordata_UDP_HDF_Report_out",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "DC_HDF_FORMAT",
+    "status": "skipped",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_Interface_PLATFORM_GEN7_LCW_01_02_OL_sensordata_UDP_HDF_Report_out.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\SRR_Interface_PLATFORM_GEN7_LCW_01_02_OL_sensordata_UDP_HDF_Report_out.h5",
+    "note": "Data Collector HDF layout has no MUDP streams; the MUDP plot/KPI pipeline cannot read it."
+  },
+  {
+    "name": "ThunderMCIP_WS07952_20260316_193238_0001_b05",
+    "mode": "self-pair (no reference capture found)",
+    "layout": "MUDP",
+    "status": "ok",
+    "kpi_status": null,
+    "input": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\ThunderMCIP_WS07952_20260316_193238_0001_b05.h5",
+    "output": "C:\\Users\\ouymc2\\Desktop\\dump_code\\edge_hdf\\udp\\ThunderMCIP_WS07952_20260316_193238_0001_b05.h5",
+    "note": ""
+  }
+]

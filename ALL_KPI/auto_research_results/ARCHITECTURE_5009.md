@@ -23,3 +23,9 @@
 | Cross-pane association | Bounded candidate graph and overlap tests | Do not claim unique vehicles until video identities are deduplicated |
 | Node-local preparation | Atomic single-flight cache primitive | Multiprocess fixture; no route change until duplication is measured |
 | Deployment and experiments | 5009 smoke and baseline-versus-candidate trace plan | Verified SHA-256, HTTP/owner checks and startup logs at both sites |
+
+## Offline landmark-to-projection seam
+
+`landmark_projection_5009.project_with_landmarks` accepts local immutable HDF/video snapshots, reviewed manifest bytes, an explicit residual tolerance, a scan dataset path and the explicit geometry parameters of `tracker_projection_5009.project_tracker`. It hashes the supplied artifacts, uses the existing landmark fit, and rejects the whole output if the integer scan clock falls outside the fit's inlier interval or maps to invalid PTS. The output HDF retains `/clock_s` and `/radar_xy_norm` for the existing scorer. Test with `python -m pytest -q ALL_KPI/tests/test_landmark_projection_5009.py`; the video fixture is an identity byte string, not a decoded video.
+
+Operator verification of immutable snapshots, actual scan correspondence, review provenance, first-frame-relative video PTS and physical calibration remains mandatory; hashing does not establish any of these or prevent concurrent mutation. This seam neither runs detection nor enables a viewer or service. No real score or synchronization claim follows.

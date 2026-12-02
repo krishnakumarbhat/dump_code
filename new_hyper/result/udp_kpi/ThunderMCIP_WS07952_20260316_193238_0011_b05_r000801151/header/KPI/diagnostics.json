@@ -1,0 +1,63 @@
+{
+  "sensor": "header",
+  "base_name": "ThunderMCIP_WS07952_20260316_193238_0011_b05_r000801151",
+  "generated_at": "2026-11-18 16:34:28",
+  "streams_in": [
+    "customerID",
+    "source",
+    "stream_info",
+    "swVersion"
+  ],
+  "streams_out": [
+    "customerID",
+    "source",
+    "stream_info",
+    "swVersion"
+  ],
+  "resolution": {
+    "DYNAMIC_ALIGNMENT_STREAM": {
+      "input": null,
+      "output": null
+    },
+    "DETECTION_STREAM": {
+      "input": null,
+      "output": null
+    },
+    "RDD_STREAM": {
+      "input": null,
+      "output": null
+    },
+    "CDC_STREAM": {
+      "input": null,
+      "output": null
+    },
+    "VSE_STREAM": {
+      "input": null,
+      "output": null
+    },
+    "TRACKER_STREAM": {
+      "input": null,
+      "output": null
+    }
+  },
+  "kpis": {
+    "detection": {
+      "status": "failed",
+      "headline": "failed",
+      "detail": "",
+      "file": "ThunderMCIP_WS07952_20260316_193238_0011_b05_r000801151_detection_kpi.html"
+    },
+    "alignment": {
+      "status": "failed",
+      "headline": "failed",
+      "detail": "",
+      "file": "ThunderMCIP_WS07952_20260316_193238_0011_b05_r000801151_alignment_kpi.html"
+    },
+    "tracker": {
+      "status": "missing",
+      "headline": "\u2014",
+      "detail": "",
+      "file": ""
+    }
+  }
+}

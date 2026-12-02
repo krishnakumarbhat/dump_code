@@ -1,0 +1,74 @@
+{
+  "capture": "20261016_120644_0003",
+  "pairing": "exact filename capture and sensor identity; synchronization and calibration unverified",
+  "variant_assignment": "provided run roots",
+  "overlay_dgps_mode": "unknown; contextual overlay not used as DGPS ground truth",
+  "files": [
+    {
+      "asset": "shared/CEER_PT047_20261016_120644_0003_g02_combined.mp4",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/Video_out/out_jpeg/CEER_PT047_20261016_120644_0003_g02/CEER_PT047_20261016_120644_0003_g02_combined.mp4",
+      "sha256": "c5bf8516475a94f6c1152e0fe359b54c0af9f1000bf48253505bdac1f2f86312",
+      "bytes": 6746183
+    },
+    {
+      "asset": "dgps_enabled/HDF_Input/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/11-40-12-108993/output/20261016/120644/HDF_Input/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "af0c5b832a80d53f0db1334fdeea3fbb7bf5e02ca5b097ad1137ef9dc27b952f",
+      "bytes": 68400
+    },
+    {
+      "asset": "dgps_enabled/HDF_Output/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/11-40-12-108993/output/20261016/120644/HDF_Output/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "51cfc37fdaca3b2eaddd160fe796bdbc37f09797d0023ef6aee206c50c365057",
+      "bytes": 6718613
+    },
+    {
+      "asset": "dgps_disabled/HDF_Input/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/16-56-50-340097/output/20261016/120644/HDF_Input/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "233f963ede0ff6d96987b825a073ddb94fe33093a6afdfdfef6e349c18a250d2",
+      "bytes": 58160
+    },
+    {
+      "asset": "dgps_disabled/HDF_Output/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/16-56-50-340097/output/20261016/120644/HDF_Output/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "a651f8ae8b9558b6e3c8b7f9ee9a63887959e5d2920a9b7e4f8fc0cd3a70f920",
+      "bytes": 31214004
+    },
+    {
+      "asset": "shared/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report_output_video_overlay.mp4",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/f5bqgx/Eagle_nongui/output/SRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report_output_video_overlay.mp4",
+      "sha256": "3fbbcc6ff842b8feb65e7bf6e50c48e73e95c1f7f6f456d8e1a4db861fb73732",
+      "bytes": 3279587
+    },
+    {
+      "asset": "dgps_enabled/HDF_Input/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/11-40-12-108993/output/20261016/120644/HDF_Input/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "f4e39f100de0448294d482e04895a80f2e57cbe816a829cc98743a9fcd4032ec",
+      "bytes": 68400
+    },
+    {
+      "asset": "dgps_enabled/HDF_Output/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/11-40-12-108993/output/20261016/120644/HDF_Output/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "b6c32ff54134217c7f4f9e97bf3de713aeb26d90fec64a8714dbd310318cb67f",
+      "bytes": 6410790
+    },
+    {
+      "asset": "dgps_disabled/HDF_Input/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/16-56-50-340097/output/20261016/120644/HDF_Input/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "5a294975c4f8adf76edaf8f27fb82dfc41c32df4806316e6b0c1135cd52f101a",
+      "bytes": 58160
+    },
+    {
+      "asset": "dgps_disabled/HDF_Output/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/3we243/RESULTS-RESIM/2026-11-03/16-56-50-340097/output/20261016/120644/HDF_Output/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report.h5",
+      "sha256": "e90bc687559755a18eedb26becc2708763163065ae62055ba073df3effea8282",
+      "bytes": 20103385
+    },
+    {
+      "asset": "shared/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report_output_video_overlay.mp4",
+      "source": "/net/8k3/e0fs01/irods/PLKRA-PROJECTS/CEER-PROGRAM/2-Sim/USER_DATA/f5bqgx/Eagle_nongui/output/MRR_CEER_PT047_20261016_120644_0003_b05_HDF_Report_output_video_overlay.mp4",
+      "sha256": "f3df29c23eb7bcb02d7de1bc86957759cd2f7fb49f522aeb54db9a4cb0f20b50",
+      "bytes": 2988174
+    }
+  ]
+}

@@ -106,6 +106,12 @@ Do not treat the absence of a detection as a ghost label. Future experiments mus
 
 For integer tick r and binary64 parameters a,b, the exact reference is q=r*Fraction(a)+Fraction(b); the adapter computes fl(fl(float64(r)*a)+b). The audit reports max absolute difference from q and counts true tick increases lost after conversion. For synthetic ticks 2^53 and 2^53+1 with a=1,b=0, both convert to 2^53, maximum error is 1 s, and the existing adapter rejects the non-increasing clock without creating an output file. A separate large-offset fixture demonstrates addition rounding even for small ticks. This verifies finite synthetic arithmetic, not physical clock error, synchronization, units or calibration; no real captures were tested.
 
+## Run 23: bounded landmark-to-projection integration
+
+The existing fit maps scan `s` to first-frame-relative video PTS `t=a*s+b` and supplies an inlier scan interval `[L,H]`. The bridge requires an increasing integer scan dataset wholly in `[L,H]`, representable through `2^53`, and finite, nonnegative, strictly increasing mapped PTS; it rejects the entire output rather than extrapolate. For synthetic anchors `(0,0),(10,1),(20,2)`, `a=0.1`, `b=0`, yielding `[0,1,2]`; identity camera geometry maps `(0,0,10)` to normalized `(0.5,0.5)`. The synthetic scorer matches all three constructed points to their constructed boxes. This is not a real accuracy result.
+
+Counterexample: nonnegative landmarks `(0,0),(10,0),(20,0.01)` yield least-squares `a=0.0005`, `b=-1/600` seconds; acceptable anchor residuals alone need not guarantee nonnegative fitted boundary PTS. The synthetic test rejects that output. Independent review of provenance, synchronization between anchors, timestamp convention, immutable snapshots, camera calibration and projection uncertainty remains necessary; no mathematical novelty or floating-point error bound is claimed.
+
 ## Run 23: blocked integration assessment
 
 The pre-existing untracked synthetic fixture checks the supplied landmark mapping `t = 0.1 scan` at scans 0, 10 and 20, giving 0, 1 and 2 seconds, and checks a synthetic projected point against the scorer. The focused run passed 18 tests and 4 subtests, including that existing fixture; this is a finite test, not independently verified capture synchronization. The video detector reads OpenCV timestamps plus the caller's offset, whereas the landmark manifest declares first-frame-relative PTS; the code inspection alone does not establish that these domains coincide. Establish and test the actual timestamp basis before using the bridge with the video workflow. No new mathematical result or evidence of calibration is claimed.
@@ -115,6 +121,7 @@ The pre-existing untracked synthetic fixture checks the supplied landmark mappin
 For synthetic scan coordinates `s` in [0,20], compare `f(s)=s` and `g(s)=s+s(20-s)/40`. Exact rational arithmetic verifies they agree at 0 and 20 but differ by 5/2 at 10; both increase at all 21 integer samples. Indeed `g'(s)=3/2-s/20` is positive throughout [0,20]. Thus endpoint agreement and monotonicity alone do not prove an affine clock or its intermediate values. The test does not characterize real clocks, and an independently supported model or additional held-out anchors is still required. Existing landmark and tracker tests passed 7 tests and 4 subtests; no real synchronization or calibration was tested.
 
 Reproduce: `python -c "from fractions import Fraction as F; f=lambda s:s; g=lambda s:s+F(1,40)*s*(20-s); assert all(f(F(s))==g(F(s)) for s in (0,20)); assert g(F(10))-f(F(10))==F(5,2); assert all(g(F(s+1))>g(F(s)) for s in range(20))"`.
+
 ## Run 25: synthetic score does not identify clock offset
 
 For three radar observations at times 1, 2, 3 and identical synthetic points, five video frames at times 0 through 4 with identical enclosing boxes, and a zero time tolerance, adding any of the offsets -1, 0, or +1 seconds to all radar times yields three matches using the existing scorer. The discrete timestamp sets overlap under each offset and all spatial tests succeed. Thus the same match count can arise under distinct clock offsets; this finite counterexample does not establish anything about real sensor timing or scores. Executed locally against `radar_video_score.score`; observed `(-1,3), (0,3), (1,3)`. Real alignment still requires independent timing evidence; do not optimize sync from this score alone.
@@ -156,6 +163,7 @@ No new equation or estimator was introduced. The pre-existing synthetic landmark
 ## Run 34: blocked offline landmark integration reassessment
 
 No new equation or estimator was introduced. The existing synthetic bridge, clock-landmark and tracker tests passed 18 tests and 4 subtests. The fixture video is not decoded; no independently verified capture timing, decoder timestamp basis, immutable snapshots or physical calibration were established. The existing untracked bridge and fixtures were not modified. No real score, synchronization, novelty or speedup claim follows.
+
 ## Run 35: offline integration evidence remains insufficient
 
 No new equation or estimator was validated. The existing bridge, landmark and tracker fixture suite passed 18 tests and 4 subtests. The synthetic video identity fixture does not establish decoded timestamp semantics, physical calibration, timing provenance or snapshot immutability. No real scoring or synchronization inference follows.
@@ -191,3 +199,7 @@ No new equation or estimator was proposed. The synthetic decoded-PTS, existing u
 ## Run 43: offline integration gate
 
 No new equation or estimator was proposed. The existing synthetic decoder, untracked landmark bridge, clock and tracker tests passed 20 tests and 4 subtests. These tests do not independently verify actual timing, decoder PTS semantics, snapshot immutability or physical calibration. Real scoring and any novelty claim remain unvalidated.
+
+## Run 44: blocked offline integration evidence
+
+No new equation or estimator was proposed. The existing synthetic decoded-PTS, landmark bridge, clock and tracker tests passed 20 tests and 4 subtests, including pre-existing untracked work. They do not independently verify real capture timing, decoder PTS semantics, immutable snapshots or physical calibration. The bridge was left untouched. No real score, synchronization, novelty or speed claim follows.

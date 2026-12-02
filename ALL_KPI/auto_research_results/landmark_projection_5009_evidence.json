@@ -1,0 +1,25 @@
+{
+  "run": 23,
+  "base_revision": "c909d10dd64bd98c31c4ef383d12f9f4b7b94640",
+  "scope": "offline synthetic fixtures only",
+  "command": "python -m pytest -q ALL_KPI/tests/test_landmark_projection_5009.py ALL_KPI/tests/test_clock_landmarks_5009.py ALL_KPI/tests/test_capture_clock_fit.py ALL_KPI/tests/test_tracker_projection_5009.py ALL_KPI/tests/test_clock_precision_5009.py ALL_KPI/tests/test_clock_audit_5009.py",
+  "repeat_runs": 2,
+  "each_run": {
+    "passed": 29,
+    "subtests_passed": 24
+  },
+  "sha256": {
+    "ALL_KPI/auto_research_results/landmark_projection_5009.py": "01cc6aaef5ec9c3e3b66e2616d9c68651f557e24e1c21c8384029903ff80e639",
+    "ALL_KPI/tests/test_landmark_projection_5009.py": "d56115f6a1bafcf45f814309cc9fd405d57a4dcc5d8040968eccaad3a67212e2"
+  },
+  "independent_review": "three assigned workers returned HTTP 503; local review only",
+  "real_clock_calibration_or_scores": "not tested",
+  "novelty_search": "incomplete; no novelty claim",
+  "limitations": [
+    "immutable inputs assumed, not enforced",
+    "landmark provenance and calibration not established",
+    "video timestamps and scan identity require independent verification",
+    "whole dataset rejected outside fit interval",
+    "no deployment or real data"
+  ]
+}
