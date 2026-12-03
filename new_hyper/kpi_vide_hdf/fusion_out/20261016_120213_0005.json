@@ -1,0 +1,1333 @@
+{
+ "id": "20261016_120213_0005",
+ "session": "20261016_120213",
+ "split": "dev",
+ "radar_source": "eagle",
+ "video": {
+  "fps": 25.0,
+  "frames": 68,
+  "duration_s": 2.72
+ },
+ "panes": [
+  {
+   "index": 0,
+   "box": [
+    0,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.5524619908652944,
+   "cabin_score": 0.16666666666666666,
+   "role": "EXTERIOR",
+   "label": "LEFT",
+   "yaw_deg": 90.0,
+   "confidence": 0.995,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_120213_0001",
+      "yaw": 90.0,
+      "conf": 0.99,
+      "ego_sign": 1.0
+     },
+     {
+      "capture": "20261016_120213_0002",
+      "yaw": 90.0,
+      "conf": 1.0,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  },
+  {
+   "index": 1,
+   "box": [
+    480,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.8252518300694488,
+   "cabin_score": 0.2309744665332756,
+   "role": "EXTERIOR",
+   "label": "RIGHT",
+   "yaw_deg": -90.0,
+   "confidence": 0.8,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_120213_0001",
+      "yaw": -171.1,
+      "conf": 0.108,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)",
+    "session_estimate": {
+     "yaw": -171.08279182571357,
+     "conf": 0.108
+    },
+    "orientation": "vehicle-level prior from dev sessions ['20261016_120947']"
+   }
+  },
+  {
+   "index": 2,
+   "box": [
+    0,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.05030344741287618,
+   "cabin_score": 0.825462962962963,
+   "role": "NON_EXTERIOR",
+   "label": "CABIN",
+   "yaw_deg": null,
+   "confidence": 0.825,
+   "evidence": {
+    "cabin": "large near-field person + static interior"
+   }
+  },
+  {
+   "index": 3,
+   "box": [
+    480,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.00875930676343615,
+   "cabin_score": 0.17802028218694885,
+   "role": "EXTERIOR",
+   "label": "REAR",
+   "yaw_deg": 169.79658422830093,
+   "confidence": 0.589,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_120213_0001",
+      "yaw": 178.2,
+      "conf": 0.3,
+      "ego_sign": 1.0
+     },
+     {
+      "capture": "20261016_120213_0002",
+      "yaw": 167.3,
+      "conf": 1.0,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  }
+ ],
+ "sync": {
+  "alpha": 0.037260273972602745,
+  "alpha_source": "same_span_hypothesis",
+  "T_video": 2.72,
+  "n_scans": 73,
+  "radar_motion_energy": 0.0030564919919337224,
+  "prior": {
+   "beta": 0.0,
+   "sd": 0.5
+  },
+  "video_ground_flow_p95": 0.07787398993968964,
+  "status": "abstain_static",
+  "beta": 0.0,
+  "sigma_t": null,
+  "reason": "no ego motion in radar and/or video: offset unobservable from ego motion"
+ },
+ "detector": {
+  "name": "yolo26s@640",
+  "ms_per_frame": 20.13688449974057,
+  "peak_vram_mb": 88.17333984375,
+  "video_tracks": 2
+ },
+ "sensors": {
+  "SRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": true,
+   "sigma_t_used": 0.27989299560225006,
+   "sync_mode": "moving_target",
+   "moving_target_sync": {
+    "beta": 0.021398212657223487,
+    "evidence": 20.393495080965913,
+    "second": 17.97292133315762,
+    "sd": 0.27989299560225006,
+    "grid": [
+     -1.5,
+     -1.4,
+     -1.3,
+     -1.2,
+     -1.1,
+     -1.0,
+     -0.9,
+     -0.8,
+     -0.7,
+     -0.6,
+     -0.5,
+     -0.4,
+     -0.3,
+     -0.2,
+     -0.1,
+     0.0,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     1.0,
+     1.1,
+     1.2,
+     1.3,
+     1.4,
+     1.5
+    ],
+    "evidence_curve": [
+     7.24,
+     7.42,
+     7.9,
+     9.29,
+     10.83,
+     12.36,
+     13.94,
+     15.45,
+     16.54,
+     16.8,
+     17.15,
+     17.81,
+     17.97,
+     19.34,
+     19.62,
+     20.32,
+     20.39,
+     19.9,
+     19.16,
+     17.61,
+     16.69,
+     16.53,
+     15.95,
+     14.98,
+     15.34,
+     16.11,
+     15.48,
+     13.78,
+     12.68,
+     12.06,
+     11.51
+    ],
+    "informative": true
+   },
+   "valid_detection_count_per_scan": 79.6986301369863,
+   "persistent_radar_tracks": 1,
+   "reference_target_present": true,
+   "radar_objects": 2,
+   "visible_eligible": 1,
+   "out_of_fov_or_range": 1,
+   "outside_time_window": 0,
+   "matched": 1,
+   "match_pct": 100.0,
+   "unmatched_radar_possible_ghost_or_occluded": 0,
+   "ghost_rate_pct": 0.0,
+   "video_tracks_in_radar_fov": 2,
+   "unmatched_video_possible_radar_miss": 1,
+   "association_confidence": 0.6998986107192299,
+   "reference_target_matched": true,
+   "visibility": {
+    "SRR:10": "out_of_fov_or_range",
+    "SRR:REF": "visible_eligible"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -99.99999999999999,
+     "k": 1.080170270249625
+    },
+    "3": {
+     "psi_deg": 169.79658422830093,
+     "k": 1.0
+    }
+   },
+   "matches": [
+    {
+     "radar": "SRR:REF",
+     "video": "P1:0",
+     "pane": 1,
+     "cost": 0.48436216042657465,
+     "scale_cost": 0.22927743209141482,
+     "n": 24,
+     "confidence": 0.6998986107192299,
+     "lhr": -0.029058759138735346,
+     "unambiguous": false
+    }
+   ],
+   "beta_used": 0.021398212657223487,
+   "score_status": "scored"
+  },
+  "MRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": true,
+   "sigma_t_used": 0.2836445120569546,
+   "sync_mode": "moving_target",
+   "moving_target_sync": {
+    "beta": -0.030542799920286377,
+    "evidence": 21.216363427286034,
+    "second": 19.560872638380054,
+    "sd": 0.2836445120569546,
+    "grid": [
+     -1.5,
+     -1.4,
+     -1.3,
+     -1.2,
+     -1.1,
+     -1.0,
+     -0.9,
+     -0.8,
+     -0.7,
+     -0.6,
+     -0.5,
+     -0.4,
+     -0.3,
+     -0.2,
+     -0.1,
+     0.0,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     1.0,
+     1.1,
+     1.2,
+     1.3,
+     1.4,
+     1.5
+    ],
+    "evidence_curve": [
+     7.43,
+     8.49,
+     9.71,
+     11.36,
+     12.49,
+     13.45,
+     14.43,
+     16.24,
+     17.07,
+     17.7,
+     18.34,
+     19.56,
+     19.38,
+     20.47,
+     20.71,
+     20.41,
+     21.22,
+     19.99,
+     18.76,
+     17.6,
+     17.47,
+     16.66,
+     15.95,
+     15.92,
+     15.97,
+     15.38,
+     14.46,
+     13.35,
+     12.53,
+     11.6,
+     11.26
+    ],
+    "informative": true
+   },
+   "valid_detection_count_per_scan": 30.135135135135137,
+   "persistent_radar_tracks": 1,
+   "reference_target_present": true,
+   "radar_objects": 2,
+   "visible_eligible": 2,
+   "out_of_fov_or_range": 0,
+   "outside_time_window": 0,
+   "matched": 1,
+   "match_pct": 50.0,
+   "unmatched_radar_possible_ghost_or_occluded": 1,
+   "ghost_rate_pct": 50.0,
+   "video_tracks_in_radar_fov": 0,
+   "unmatched_video_possible_radar_miss": 0,
+   "association_confidence": 0.7275659040907176,
+   "reference_target_matched": true,
+   "visibility": {
+    "MRR:21": "visible_eligible",
+    "MRR:REF": "visible_eligible"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -99.99999999999999,
+     "k": 1.0619352938796722
+    },
+    "3": {
+     "psi_deg": 169.79658422830093,
+     "k": 1.0
+    }
+   },
+   "matches": [
+    {
+     "radar": "MRR:REF",
+     "video": "P1:0",
+     "pane": 1,
+     "cost": 0.4453069194058199,
+     "scale_cost": 0.19079446904233932,
+     "n": 24,
+     "confidence": 0.7275659040907176,
+     "lhr": -0.010145723343895074,
+     "unambiguous": false
+    }
+   ],
+   "beta_used": -0.030542799920286377,
+   "score_status": "scored"
+  }
+ },
+ "elapsed_s": 1.5,
+ "viewer": {
+  "frames": [
+   {
+    "t": 0.0,
+    "boxes": []
+   },
+   {
+    "t": 0.08,
+    "boxes": []
+   },
+   {
+    "t": 0.16,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.625,
+      "box": [
+       113.6,
+       140.6,
+       153.4,
+       162.4
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.637,
+      "box": [
+       73.6,
+       127.5,
+       86.5,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.24,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "truck",
+      "conf": 0.595,
+      "box": [
+       110.6,
+       140.8,
+       152.1,
+       162.9
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.641,
+      "box": [
+       73.6,
+       127.5,
+       86.5,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.32,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.829,
+      "box": [
+       107.4,
+       140.6,
+       149.1,
+       163.9
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.666,
+      "box": [
+       73.6,
+       127.5,
+       86.5,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.4,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.691,
+      "box": [
+       104.6,
+       141.3,
+       147.2,
+       164.5
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.609,
+      "box": [
+       73.7,
+       127.4,
+       86.6,
+       143.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.48,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.643,
+      "box": [
+       102.0,
+       141.4,
+       145.1,
+       165.0
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.655,
+      "box": [
+       73.7,
+       127.4,
+       86.8,
+       143.5
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:2",
+      "cls": "truck",
+      "conf": 0.568,
+      "box": [
+       102.0,
+       141.2,
+       145.5,
+       165.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.56,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.703,
+      "box": [
+       98.2,
+       141.7,
+       142.1,
+       166.2
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.643,
+      "box": [
+       73.7,
+       127.5,
+       86.8,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.64,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.858,
+      "box": [
+       95.2,
+       142.3,
+       140.4,
+       167.1
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.619,
+      "box": [
+       73.6,
+       127.5,
+       86.8,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.72,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.85,
+      "box": [
+       89.5,
+       142.7,
+       136.6,
+       168.8
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.602,
+      "box": [
+       73.6,
+       127.5,
+       86.7,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.8,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.84,
+      "box": [
+       86.6,
+       142.1,
+       134.4,
+       169.5
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.596,
+      "box": [
+       73.3,
+       127.5,
+       86.8,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.88,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.853,
+      "box": [
+       83.8,
+       142.3,
+       131.8,
+       170.1
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.6,
+      "box": [
+       73.3,
+       127.5,
+       86.8,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 0.96,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.849,
+      "box": [
+       78.9,
+       142.7,
+       128.1,
+       171.2
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.521,
+      "box": [
+       73.1,
+       127.5,
+       86.8,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.04,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.856,
+      "box": [
+       73.7,
+       142.5,
+       125.1,
+       172.1
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.551,
+      "box": [
+       73.2,
+       127.5,
+       86.7,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.12,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.86,
+      "box": [
+       71.4,
+       143.1,
+       121.9,
+       173.4
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.653,
+      "box": [
+       73.3,
+       127.5,
+       86.7,
+       142.9
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.2,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.83,
+      "box": [
+       66.5,
+       142.1,
+       117.8,
+       174.8
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.417,
+      "box": [
+       73.7,
+       127.5,
+       86.5,
+       142.3
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.28,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.904,
+      "box": [
+       63.9,
+       142.3,
+       115.2,
+       175.3
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.43,
+      "box": [
+       73.9,
+       127.5,
+       86.4,
+       142.3
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.36,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.907,
+      "box": [
+       59.5,
+       142.1,
+       111.1,
+       175.9
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.442,
+      "box": [
+       73.7,
+       127.5,
+       86.6,
+       142.7
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.44,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.857,
+      "box": [
+       56.6,
+       142.1,
+       107.8,
+       176.6
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.555,
+      "box": [
+       73.5,
+       127.5,
+       86.8,
+       143.2
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.52,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.835,
+      "box": [
+       51.7,
+       143.4,
+       101.9,
+       178.3
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.525,
+      "box": [
+       73.6,
+       127.7,
+       86.5,
+       143.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.6,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.828,
+      "box": [
+       48.8,
+       143.8,
+       98.4,
+       179.4
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.621,
+      "box": [
+       73.5,
+       127.5,
+       86.6,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.68,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.681,
+      "box": [
+       44.9,
+       143.2,
+       94.6,
+       179.2
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.655,
+      "box": [
+       73.7,
+       127.5,
+       86.4,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.76,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "truck",
+      "conf": 0.333,
+      "box": [
+       43.8,
+       143.9,
+       90.2,
+       180.3
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.646,
+      "box": [
+       73.4,
+       127.5,
+       86.7,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.84,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "truck",
+      "conf": 0.508,
+      "box": [
+       41.6,
+       144.5,
+       87.0,
+       180.7
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.641,
+      "box": [
+       73.4,
+       127.5,
+       86.7,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 1.92,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.615,
+      "box": [
+       73.3,
+       127.5,
+       86.6,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.0,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.615,
+      "box": [
+       73.3,
+       127.5,
+       86.6,
+       143.8
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.08,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.623,
+      "box": [
+       36.0,
+       142.7,
+       75.7,
+       182.8
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.628,
+      "box": [
+       73.3,
+       127.5,
+       86.6,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.16,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.626,
+      "box": [
+       73.4,
+       127.5,
+       86.5,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.24,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.607,
+      "box": [
+       73.3,
+       127.5,
+       86.6,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.32,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "car",
+      "conf": 0.292,
+      "box": [
+       33.2,
+       144.0,
+       61.4,
+       181.1
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.606,
+      "box": [
+       73.3,
+       127.5,
+       86.6,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.4,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.593,
+      "box": [
+       73.4,
+       127.5,
+       86.7,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.48,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.604,
+      "box": [
+       73.4,
+       127.5,
+       86.7,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.56,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.66,
+      "box": [
+       408.4,
+       134.9,
+       445.9,
+       171.7
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.604,
+      "box": [
+       73.4,
+       127.5,
+       86.7,
+       144.0
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.64,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.842,
+      "box": [
+       403.5,
+       135.2,
+       444.0,
+       171.9
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.619,
+      "box": [
+       73.4,
+       127.5,
+       86.7,
+       144.0
+      ]
+     }
+    ]
+   }
+  ],
+  "matches": {
+   "P1:0": {
+    "radar": "MRR:REF",
+    "confidence": 0.728
+   }
+  },
+  "radar_clock": {
+   "SRR": {
+    "t0": 0.021398212657223487,
+    "dt": 0.037260273972602745,
+    "n": 73
+   },
+   "MRR": {
+    "t0": -0.030542799920286377,
+    "dt": 0.037260273972602745,
+    "n": 74
+   }
+  },
+  "pane_boxes_960": [
+   [
+    0,
+    0,
+    480,
+    270
+   ],
+   [
+    480,
+    0,
+    480,
+    270
+   ],
+   [
+    0,
+    270,
+    480,
+    270
+   ],
+   [
+    480,
+    270,
+    480,
+    270
+   ]
+  ]
+ }
+}

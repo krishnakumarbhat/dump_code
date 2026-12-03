@@ -15,8 +15,9 @@ from urllib.parse import unquote, urlsplit
 
 
 DESKTOP = Path.home() / 'Desktop'
-VIEW = DESKTOP / 'kpi_vide_hdf'
-DATA = DESKTOP / 'data_dir'
+VIEW = Path(__file__).resolve().parent
+DATA = Path(os.environ.get('KVH_DATA', VIEW.parent / 'data_dir' if (VIEW.parent / 'data_dir').is_dir() else DESKTOP / 'data_dir'))
+FUSION = VIEW / 'fusion_out'
 CONVERSION_LOCK = threading.Lock()
 INFERENCE_LOCK = threading.Lock()
 INFERENCE = {}
@@ -48,6 +49,10 @@ class ViewerHandler(BaseHTTPRequestHandler):
             return
         if path in ('/', '/index.html'):
             source = VIEW / 'index.html'
+        elif path == '/fusion.html':
+            source = VIEW / 'fusion.html'
+        elif re.fullmatch(r'/fusion/(\d{8}_\d{6}_\d{4}|metrics|metrics_heldout|bench_detectors|pane_calibration|vehicle_prior)\.json', path):
+            source = FUSION / path.removeprefix('/fusion/')
         elif path == '/report.json':
             source = VIEW / 'report.json'
         elif re.fullmatch(r'/detections/\d{8}_\d{6}_\d{4}\.json', path):

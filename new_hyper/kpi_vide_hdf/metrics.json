@@ -1,0 +1,132 @@
+{
+ "generated": "2026-12-03",
+ "split": {
+  "dev_sessions": [
+   "20261016_120213",
+   "20261016_120644",
+   "20261016_120947"
+  ],
+  "heldout_sessions": [
+   "20261016_121921",
+   "20261016_122945"
+  ]
+ },
+ "before": {
+  "pipeline": "infer_kpi_video_hdf.py: yolo26n@640 on whole 2x2 composite, 2 fps, no tracker, no cabin exclusion, alphabetical 15/6 split (session leakage)",
+  "radar_video_sync": "none (viewer states clock unverified)",
+  "radar_video_match_pct": null,
+  "detector_proxy_dev": {
+   "cabin_boxes_per_frame": 1.088183421516755,
+   "recall_vs_consensus": 0.14936954413191075,
+   "precision_vs_consensus": 0.8235294117647058,
+   "flicker_rate": 0.9414893617021276,
+   "ms_per_composite_frame": 39.09110500333928
+  }
+ },
+ "after": {
+  "detector": "yolo26s@640 per-pane crops + fisheye disc + session ego-body mask + ByteTrackLite",
+  "detector_proxy_dev": {
+   "cabin_boxes_per_frame": 2.765432098765432,
+   "recall_vs_consensus": 0.8098933074684772,
+   "precision_vs_consensus": 0.9597701149425287,
+   "flicker_rate": 0.3655244029075805,
+   "ms_per_composite_frame": 26.964744989402273
+  },
+  "dev": {
+   "sync": {
+    "captures": 16,
+    "sync_status_counts": {
+     "abstain_no_event": 3,
+     "abstain_static": 10,
+     "synced_coarse": 3
+    },
+    "sync_coverage_pct_stage1_ego": 18.75,
+    "sync_coverage_pct_after_objects": 75.0,
+    "scored_sensor_rows": 21
+   },
+   "matching": {
+    "sensor_rows": 31,
+    "scored_rows": 21,
+    "abstained_rows": 10,
+    "matched": 24,
+    "visible_eligible": 40,
+    "pooled_match_pct": 60.0,
+    "unmatched_radar_possible_ghost_or_occluded": 16,
+    "unmatched_video_possible_radar_miss": 14,
+    "reference_target_matched_rows": "20/21"
+   }
+  },
+  "heldout_run1_clean": {
+   "sync": {
+    "captures": 5,
+    "sync_status_counts": {
+     "abstain_no_event": 1,
+     "abstain_static": 1,
+     "synced_coarse": 2,
+     "synced_fine": 1
+    },
+    "sync_coverage_pct_stage1_ego": 60.0,
+    "sync_coverage_pct_after_objects": 80.0,
+    "scored_sensor_rows": 8
+   },
+   "matching": {
+    "sensor_rows": 10,
+    "scored_rows": 8,
+    "abstained_rows": 2,
+    "matched": 5,
+    "visible_eligible": 32,
+    "pooled_match_pct": 15.6,
+    "unmatched_radar_possible_ghost_or_occluded": 27,
+    "unmatched_video_possible_radar_miss": 6,
+    "reference_target_matched_rows": "2/8"
+   }
+  },
+  "heldout_run2_posthoc": {
+   "note": "re-run after dev-driven matcher fixes (gate-before-assign, REF-anchored calibration, physical scale term); NOT independent",
+   "matching": {
+    "sensor_rows": 10,
+    "scored_rows": 8,
+    "abstained_rows": 2,
+    "matched": 5,
+    "visible_eligible": 32,
+    "pooled_match_pct": 15.6,
+    "unmatched_radar_possible_ghost_or_occluded": 27,
+    "unmatched_video_possible_radar_miss": 6,
+    "reference_target_matched_rows": "2/8"
+   }
+  }
+ },
+ "pane_labels_heldout": {
+  "20261016_121921_0000": [
+   "LEFT",
+   "RIGHT",
+   "CABIN",
+   "REAR"
+  ],
+  "20261016_121921_0001": [
+   "LEFT",
+   "RIGHT",
+   "CABIN",
+   "REAR"
+  ],
+  "20261016_121921_0002": [
+   "LEFT",
+   "RIGHT",
+   "CABIN",
+   "REAR"
+  ],
+  "20261016_121921_0003": [
+   "LEFT",
+   "RIGHT",
+   "CABIN",
+   "REAR"
+  ],
+  "20261016_122945_0000": [
+   "LEFT",
+   "RIGHT",
+   "CABIN",
+   "REAR"
+  ]
+ },
+ "detector_benchmark_file": "fusion_out/bench_detectors.json"
+}

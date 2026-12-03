@@ -1,0 +1,957 @@
+{
+ "id": "20261016_121921_0001",
+ "session": "20261016_121921",
+ "split": "heldout",
+ "radar_source": "eagle",
+ "video": {
+  "fps": 25.0,
+  "frames": 158,
+  "duration_s": 6.32
+ },
+ "panes": [
+  {
+   "index": 0,
+   "box": [
+    0,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.5687918413314146,
+   "cabin_score": 0.18511007687537298,
+   "role": "EXTERIOR",
+   "label": "LEFT",
+   "yaw_deg": 90.0,
+   "confidence": 0.981,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_121921_0001",
+      "yaw": 90.0,
+      "conf": 0.981,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  },
+  {
+   "index": 1,
+   "box": [
+    480,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.8300694487893386,
+   "cabin_score": 0.15865308671588876,
+   "role": "EXTERIOR",
+   "label": "RIGHT",
+   "yaw_deg": -90.0,
+   "confidence": 0.783,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_121921_0000",
+      "yaw": -90.0,
+      "conf": 0.567,
+      "ego_sign": 1.0
+     },
+     {
+      "capture": "20261016_121921_0001",
+      "yaw": -90.0,
+      "conf": 1.0,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  },
+  {
+   "index": 2,
+   "box": [
+    0,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.021397735093536884,
+   "cabin_score": 0.8887194113756614,
+   "role": "NON_EXTERIOR",
+   "label": "CABIN",
+   "yaw_deg": null,
+   "confidence": 0.889,
+   "evidence": {
+    "cabin": "large near-field person + static interior"
+   }
+  },
+  {
+   "index": 3,
+   "box": [
+    480,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.0077582431333291626,
+   "cabin_score": 0.17505787037037038,
+   "role": "EXTERIOR",
+   "label": "REAR",
+   "yaw_deg": 171.93861550568033,
+   "confidence": 0.685,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_121921_0001",
+      "yaw": 168.8,
+      "conf": 1.0,
+      "ego_sign": 1.0
+     },
+     {
+      "capture": "20261016_121921_0002",
+      "yaw": -90.0,
+      "conf": 0.021,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)",
+    "session_estimate": {
+     "yaw": 170.01379700186507,
+     "conf": 0.098
+    },
+    "orientation": "vehicle-level prior from dev sessions ['20261016_120213', '20261016_120644', '20261016_120947']"
+   }
+  }
+ ],
+ "sync": {
+  "alpha": 0.03224489795918367,
+  "alpha_source": "same_span_hypothesis",
+  "T_video": 6.32,
+  "n_scans": 196,
+  "radar_motion_energy": 0.05766749947025422,
+  "prior": {
+   "beta": 0.0,
+   "sd": 0.5
+  },
+  "video_ground_flow_p95": 5.130868434906006,
+  "per_pane": {},
+  "rejected_panes": {},
+  "status": "abstain_no_event",
+  "beta": 0.0,
+  "sigma_t": null,
+  "reason": "motion present but no consistent start/stop event"
+ },
+ "detector": {
+  "name": "yolo26s@640",
+  "ms_per_frame": 19.57974188615803,
+  "peak_vram_mb": 88.580078125,
+  "video_tracks": 1
+ },
+ "sensors": {
+  "SRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": true,
+   "sigma_t_used": 0.3257095015108292,
+   "sync_mode": "moving_target",
+   "moving_target_sync": {
+    "beta": 0.3214724946453683,
+    "evidence": 11.999771512322722,
+    "second": 11.999345435633547,
+    "sd": 0.3257095015108292,
+    "grid": [
+     -1.5,
+     -1.4,
+     -1.3,
+     -1.2,
+     -1.1,
+     -1.0,
+     -0.9,
+     -0.8,
+     -0.7,
+     -0.6,
+     -0.5,
+     -0.4,
+     -0.3,
+     -0.2,
+     -0.1,
+     0.0,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     1.0,
+     1.1,
+     1.2,
+     1.3,
+     1.4,
+     1.5
+    ],
+    "evidence_curve": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     4.99,
+     5.99,
+     6.99,
+     8.0,
+     9.99,
+     10.99,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "informative": true
+   },
+   "valid_detection_count_per_scan": 363.5,
+   "persistent_radar_tracks": 14,
+   "reference_target_present": true,
+   "radar_objects": 15,
+   "visible_eligible": 1,
+   "out_of_fov_or_range": 14,
+   "outside_time_window": 0,
+   "matched": 1,
+   "match_pct": 100.0,
+   "unmatched_radar_possible_ghost_or_occluded": 0,
+   "ghost_rate_pct": 0.0,
+   "video_tracks_in_radar_fov": 1,
+   "unmatched_video_possible_radar_miss": 0,
+   "association_confidence": 0.8687701666034877,
+   "reference_target_matched": true,
+   "visibility": {
+    "SRR:10": "out_of_fov_or_range",
+    "SRR:43": "out_of_fov_or_range",
+    "SRR:126": "out_of_fov_or_range",
+    "SRR:128": "out_of_fov_or_range",
+    "SRR:157": "out_of_fov_or_range",
+    "SRR:158": "out_of_fov_or_range",
+    "SRR:160": "out_of_fov_or_range",
+    "SRR:162": "out_of_fov_or_range",
+    "SRR:163": "out_of_fov_or_range",
+    "SRR:164": "out_of_fov_or_range",
+    "SRR:165": "out_of_fov_or_range",
+    "SRR:166": "out_of_fov_or_range",
+    "SRR:224": "out_of_fov_or_range",
+    "SRR:277": "out_of_fov_or_range",
+    "SRR:REF": "visible_eligible"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -90.0,
+     "k": 1.0
+    },
+    "3": {
+     "psi_deg": 171.93861550568033,
+     "k": 1.0
+    }
+   },
+   "matches": [
+    {
+     "radar": "SRR:REF",
+     "video": "P0:0",
+     "pane": 0,
+     "cost": 0.11866701542368834,
+     "scale_cost": 0.1626863226083684,
+     "n": 12,
+     "confidence": 0.8687701666034877,
+     "lhr": 0.3679191613197885,
+     "unambiguous": true
+    }
+   ],
+   "beta_used": 0.3214724946453683,
+   "score_status": "scored"
+  },
+  "MRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": true,
+   "sigma_t_used": 0.3355011214632109,
+   "sync_mode": "moving_target",
+   "moving_target_sync": {
+    "beta": 0.28883286542775227,
+    "evidence": 11.998532145345463,
+    "second": 11.998457113940525,
+    "sd": 0.3355011214632109,
+    "grid": [
+     -1.5,
+     -1.4,
+     -1.3,
+     -1.2,
+     -1.1,
+     -1.0,
+     -0.9,
+     -0.8,
+     -0.7,
+     -0.6,
+     -0.5,
+     -0.4,
+     -0.3,
+     -0.2,
+     -0.1,
+     0.0,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     1.0,
+     1.1,
+     1.2,
+     1.3,
+     1.4,
+     1.5
+    ],
+    "evidence_curve": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     4.98,
+     6.97,
+     7.96,
+     8.95,
+     9.97,
+     11.97,
+     11.99,
+     11.99,
+     11.99,
+     11.99,
+     11.98,
+     11.99,
+     11.99,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "informative": true
+   },
+   "valid_detection_count_per_scan": 145.3939393939394,
+   "persistent_radar_tracks": 2,
+   "reference_target_present": true,
+   "radar_objects": 3,
+   "visible_eligible": 1,
+   "out_of_fov_or_range": 2,
+   "outside_time_window": 0,
+   "matched": 1,
+   "match_pct": 100.0,
+   "unmatched_radar_possible_ghost_or_occluded": 0,
+   "ghost_rate_pct": 0.0,
+   "video_tracks_in_radar_fov": 0,
+   "unmatched_video_possible_radar_miss": 0,
+   "association_confidence": 0.8072535918695355,
+   "reference_target_matched": true,
+   "visibility": {
+    "MRR:355": "out_of_fov_or_range",
+    "MRR:686": "out_of_fov_or_range",
+    "MRR:REF": "visible_eligible"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -90.0,
+     "k": 1.0
+    },
+    "3": {
+     "psi_deg": 171.93861550568033,
+     "k": 1.0
+    }
+   },
+   "matches": [
+    {
+     "radar": "MRR:REF",
+     "video": "P0:0",
+     "pane": 0,
+     "cost": 0.2188108916874111,
+     "scale_cost": 0.20942394799348016,
+     "n": 12,
+     "confidence": 0.8072535918695355,
+     "lhr": 0.39234727076198794,
+     "unambiguous": true
+    }
+   ],
+   "beta_used": 0.28883286542775227,
+   "score_status": "scored"
+  }
+ },
+ "elapsed_s": 3.2,
+ "viewer": {
+  "frames": [
+   {
+    "t": 0.0,
+    "boxes": []
+   },
+   {
+    "t": 0.08,
+    "boxes": []
+   },
+   {
+    "t": 0.16,
+    "boxes": []
+   },
+   {
+    "t": 0.24,
+    "boxes": []
+   },
+   {
+    "t": 0.32,
+    "boxes": []
+   },
+   {
+    "t": 0.4,
+    "boxes": []
+   },
+   {
+    "t": 0.48,
+    "boxes": []
+   },
+   {
+    "t": 0.56,
+    "boxes": []
+   },
+   {
+    "t": 0.64,
+    "boxes": []
+   },
+   {
+    "t": 0.72,
+    "boxes": []
+   },
+   {
+    "t": 0.8,
+    "boxes": []
+   },
+   {
+    "t": 0.88,
+    "boxes": []
+   },
+   {
+    "t": 0.96,
+    "boxes": []
+   },
+   {
+    "t": 1.04,
+    "boxes": []
+   },
+   {
+    "t": 1.12,
+    "boxes": []
+   },
+   {
+    "t": 1.2,
+    "boxes": []
+   },
+   {
+    "t": 1.28,
+    "boxes": []
+   },
+   {
+    "t": 1.36,
+    "boxes": []
+   },
+   {
+    "t": 1.44,
+    "boxes": []
+   },
+   {
+    "t": 1.52,
+    "boxes": []
+   },
+   {
+    "t": 1.6,
+    "boxes": []
+   },
+   {
+    "t": 1.68,
+    "boxes": []
+   },
+   {
+    "t": 1.76,
+    "boxes": []
+   },
+   {
+    "t": 1.84,
+    "boxes": []
+   },
+   {
+    "t": 1.92,
+    "boxes": []
+   },
+   {
+    "t": 2.0,
+    "boxes": []
+   },
+   {
+    "t": 2.08,
+    "boxes": []
+   },
+   {
+    "t": 2.16,
+    "boxes": []
+   },
+   {
+    "t": 2.24,
+    "boxes": []
+   },
+   {
+    "t": 2.32,
+    "boxes": []
+   },
+   {
+    "t": 2.4,
+    "boxes": []
+   },
+   {
+    "t": 2.48,
+    "boxes": []
+   },
+   {
+    "t": 2.56,
+    "boxes": []
+   },
+   {
+    "t": 2.64,
+    "boxes": []
+   },
+   {
+    "t": 2.72,
+    "boxes": []
+   },
+   {
+    "t": 2.8,
+    "boxes": []
+   },
+   {
+    "t": 2.88,
+    "boxes": []
+   },
+   {
+    "t": 2.96,
+    "boxes": []
+   },
+   {
+    "t": 3.04,
+    "boxes": []
+   },
+   {
+    "t": 3.12,
+    "boxes": []
+   },
+   {
+    "t": 3.2,
+    "boxes": []
+   },
+   {
+    "t": 3.28,
+    "boxes": []
+   },
+   {
+    "t": 3.36,
+    "boxes": []
+   },
+   {
+    "t": 3.44,
+    "boxes": []
+   },
+   {
+    "t": 3.52,
+    "boxes": []
+   },
+   {
+    "t": 3.6,
+    "boxes": []
+   },
+   {
+    "t": 3.68,
+    "boxes": []
+   },
+   {
+    "t": 3.76,
+    "boxes": []
+   },
+   {
+    "t": 3.84,
+    "boxes": []
+   },
+   {
+    "t": 3.92,
+    "boxes": []
+   },
+   {
+    "t": 4.0,
+    "boxes": []
+   },
+   {
+    "t": 4.08,
+    "boxes": []
+   },
+   {
+    "t": 4.16,
+    "boxes": []
+   },
+   {
+    "t": 4.24,
+    "boxes": []
+   },
+   {
+    "t": 4.32,
+    "boxes": []
+   },
+   {
+    "t": 4.4,
+    "boxes": []
+   },
+   {
+    "t": 4.48,
+    "boxes": []
+   },
+   {
+    "t": 4.56,
+    "boxes": []
+   },
+   {
+    "t": 4.64,
+    "boxes": []
+   },
+   {
+    "t": 4.72,
+    "boxes": []
+   },
+   {
+    "t": 4.8,
+    "boxes": []
+   },
+   {
+    "t": 4.88,
+    "boxes": []
+   },
+   {
+    "t": 4.96,
+    "boxes": []
+   },
+   {
+    "t": 5.04,
+    "boxes": []
+   },
+   {
+    "t": 5.12,
+    "boxes": []
+   },
+   {
+    "t": 5.2,
+    "boxes": []
+   },
+   {
+    "t": 5.28,
+    "boxes": []
+   },
+   {
+    "t": 5.36,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.521,
+      "box": [
+       403.9,
+       128.7,
+       421.9,
+       139.8
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.44,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "truck",
+      "conf": 0.484,
+      "box": [
+       404.2,
+       128.6,
+       422.2,
+       140.2
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.52,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.409,
+      "box": [
+       403.1,
+       129.0,
+       423.4,
+       141.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.6,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "truck",
+      "conf": 0.484,
+      "box": [
+       403.1,
+       129.2,
+       424.1,
+       142.7
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.68,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "truck",
+      "conf": 0.453,
+      "box": [
+       403.1,
+       129.8,
+       424.9,
+       143.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.76,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.473,
+      "box": [
+       402.0,
+       130.7,
+       426.0,
+       146.1
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.84,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.722,
+      "box": [
+       402.4,
+       131.4,
+       426.4,
+       147.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.92,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "truck",
+      "conf": 0.449,
+      "box": [
+       402.0,
+       132.8,
+       428.2,
+       150.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 6.0,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.674,
+      "box": [
+       401.2,
+       133.7,
+       429.8,
+       152.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 6.08,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.792,
+      "box": [
+       401.2,
+       133.7,
+       431.2,
+       153.8
+      ]
+     }
+    ]
+   },
+   {
+    "t": 6.16,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.789,
+      "box": [
+       400.9,
+       133.1,
+       432.4,
+       155.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 6.24,
+    "boxes": [
+     {
+      "pane": 0,
+      "id": "P0:0",
+      "cls": "car",
+      "conf": 0.861,
+      "box": [
+       399.8,
+       132.0,
+       435.8,
+       158.6
+      ]
+     },
+     {
+      "pane": 1,
+      "id": "P1:1",
+      "cls": "truck",
+      "conf": 0.486,
+      "box": [
+       62.3,
+       131.8,
+       72.7,
+       142.3
+      ]
+     }
+    ]
+   }
+  ],
+  "matches": {
+   "P0:0": {
+    "radar": "MRR:REF",
+    "confidence": 0.807
+   }
+  },
+  "radar_clock": {
+   "SRR": {
+    "t0": 0.3214724946453683,
+    "dt": 0.03224489795918367,
+    "n": 196
+   },
+   "MRR": {
+    "t0": 0.28883286542775227,
+    "dt": 0.03224489795918367,
+    "n": 198
+   }
+  },
+  "pane_boxes_960": [
+   [
+    0,
+    0,
+    480,
+    270
+   ],
+   [
+    480,
+    0,
+    480,
+    270
+   ],
+   [
+    0,
+    270,
+    480,
+    270
+   ],
+   [
+    480,
+    270,
+    480,
+    270
+   ]
+  ]
+ }
+}

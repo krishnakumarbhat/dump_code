@@ -1,0 +1,1038 @@
+{
+ "id": "20261016_120644_0000",
+ "session": "20261016_120644",
+ "split": "dev",
+ "radar_source": "eagle",
+ "video": {
+  "fps": 25.0,
+  "frames": 136,
+  "duration_s": 5.44
+ },
+ "panes": [
+  {
+   "index": 0,
+   "box": [
+    0,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.5420759557029343,
+   "cabin_score": 0.1601257269227619,
+   "role": "EXTERIOR",
+   "label": "LEFT",
+   "yaw_deg": 90.0,
+   "confidence": 0.764,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_120644_0001",
+      "yaw": -55.8,
+      "conf": 0.408,
+      "ego_sign": 1.0
+     },
+     {
+      "capture": "20261016_120644_0002",
+      "yaw": 90.0,
+      "conf": 0.952,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)",
+    "session_estimate": {
+     "yaw": 69.50045647754459,
+     "conf": 0.119
+    },
+    "orientation": "vehicle-level prior from dev sessions ['20261016_120213', '20261016_120947']"
+   }
+  },
+  {
+   "index": 1,
+   "box": [
+    480,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.8384533566914847,
+   "cabin_score": 0.23620250868797027,
+   "role": "EXTERIOR",
+   "label": "RIGHT",
+   "yaw_deg": -90.0,
+   "confidence": 0.8,
+   "evidence": {
+    "orientation": "vehicle-level prior from dev sessions ['20261016_120947']",
+    "session_estimate": {
+     "yaw": null,
+     "conf": 0.0
+    }
+   }
+  },
+  {
+   "index": 2,
+   "box": [
+    0,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.027216417443533755,
+   "cabin_score": 0.95,
+   "role": "NON_EXTERIOR",
+   "label": "CABIN",
+   "yaw_deg": null,
+   "confidence": 0.95,
+   "evidence": {
+    "cabin": "large near-field person + static interior"
+   }
+  },
+  {
+   "index": 3,
+   "box": [
+    480,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.009635237439779766,
+   "cabin_score": 0.1810736331569665,
+   "role": "EXTERIOR",
+   "label": "REAR",
+   "yaw_deg": 166.76877243021636,
+   "confidence": 1.0,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_120644_0002",
+      "yaw": 166.8,
+      "conf": 1.0,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  }
+ ],
+ "sync": {
+  "alpha": 0.028783068783068785,
+  "alpha_source": "same_span_hypothesis",
+  "T_video": 5.44,
+  "n_scans": 189,
+  "radar_motion_energy": 0.008452337150372623,
+  "prior": {
+   "beta": 0.0,
+   "sd": 0.5
+  },
+  "video_ground_flow_p95": 0.04514108598232269,
+  "status": "abstain_static",
+  "beta": 0.0,
+  "sigma_t": null,
+  "reason": "no ego motion in radar and/or video: offset unobservable from ego motion"
+ },
+ "detector": {
+  "name": "yolo26s@640",
+  "ms_per_frame": 19.99254872035796,
+  "peak_vram_mb": 88.17333984375,
+  "video_tracks": 1
+ },
+ "sensors": {
+  "SRR": {
+   "match_status": "unresolved_sync",
+   "sync_refined_by_objects": false,
+   "sigma_t_used": 0.5,
+   "sync_mode": null,
+   "moving_target_sync": null,
+   "valid_detection_count_per_scan": 471.2010582010582,
+   "persistent_radar_tracks": 14,
+   "reference_target_present": true,
+   "score_status": "abstain_unresolved_sync"
+  },
+  "MRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": false,
+   "sigma_t_used": null,
+   "sync_mode": "time_invariant_static_scene",
+   "moving_target_sync": null,
+   "valid_detection_count_per_scan": 221.93684210526317,
+   "persistent_radar_tracks": 31,
+   "reference_target_present": true,
+   "radar_objects": 32,
+   "visible_eligible": 0,
+   "out_of_fov_or_range": 32,
+   "outside_time_window": 0,
+   "matched": 0,
+   "match_pct": null,
+   "unmatched_radar_possible_ghost_or_occluded": 0,
+   "ghost_rate_pct": null,
+   "video_tracks_in_radar_fov": 0,
+   "unmatched_video_possible_radar_miss": 0,
+   "association_confidence": null,
+   "reference_target_matched": false,
+   "visibility": {
+    "MRR:4": "out_of_fov_or_range",
+    "MRR:5": "out_of_fov_or_range",
+    "MRR:6": "out_of_fov_or_range",
+    "MRR:11": "out_of_fov_or_range",
+    "MRR:71": "out_of_fov_or_range",
+    "MRR:77": "out_of_fov_or_range",
+    "MRR:85": "out_of_fov_or_range",
+    "MRR:86": "out_of_fov_or_range",
+    "MRR:90": "out_of_fov_or_range",
+    "MRR:93": "out_of_fov_or_range",
+    "MRR:97": "out_of_fov_or_range",
+    "MRR:117": "out_of_fov_or_range",
+    "MRR:128": "out_of_fov_or_range",
+    "MRR:134": "out_of_fov_or_range",
+    "MRR:152": "out_of_fov_or_range",
+    "MRR:159": "out_of_fov_or_range",
+    "MRR:165": "out_of_fov_or_range",
+    "MRR:171": "out_of_fov_or_range",
+    "MRR:174": "out_of_fov_or_range",
+    "MRR:190": "out_of_fov_or_range",
+    "MRR:193": "out_of_fov_or_range",
+    "MRR:197": "out_of_fov_or_range",
+    "MRR:199": "out_of_fov_or_range",
+    "MRR:200": "out_of_fov_or_range",
+    "MRR:220": "out_of_fov_or_range",
+    "MRR:268": "out_of_fov_or_range",
+    "MRR:272": "out_of_fov_or_range",
+    "MRR:274": "out_of_fov_or_range",
+    "MRR:285": "out_of_fov_or_range",
+    "MRR:291": "out_of_fov_or_range",
+    "MRR:294": "out_of_fov_or_range",
+    "MRR:REF": "out_of_fov_or_range"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -90.0,
+     "k": 1.0
+    },
+    "3": {
+     "psi_deg": 166.76877243021636,
+     "k": 1.0
+    }
+   },
+   "matches": [],
+   "beta_used": 0.0,
+   "score_status": "abstain_no_visible_eligible_objects"
+  }
+ },
+ "elapsed_s": 2.8,
+ "viewer": {
+  "frames": [
+   {
+    "t": 0.0,
+    "boxes": []
+   },
+   {
+    "t": 0.08,
+    "boxes": []
+   },
+   {
+    "t": 0.16,
+    "boxes": []
+   },
+   {
+    "t": 0.24,
+    "boxes": []
+   },
+   {
+    "t": 0.32,
+    "boxes": []
+   },
+   {
+    "t": 0.4,
+    "boxes": []
+   },
+   {
+    "t": 0.48,
+    "boxes": []
+   },
+   {
+    "t": 0.56,
+    "boxes": []
+   },
+   {
+    "t": 0.64,
+    "boxes": []
+   },
+   {
+    "t": 0.72,
+    "boxes": []
+   },
+   {
+    "t": 0.8,
+    "boxes": []
+   },
+   {
+    "t": 0.88,
+    "boxes": []
+   },
+   {
+    "t": 0.96,
+    "boxes": []
+   },
+   {
+    "t": 1.04,
+    "boxes": []
+   },
+   {
+    "t": 1.12,
+    "boxes": []
+   },
+   {
+    "t": 1.2,
+    "boxes": []
+   },
+   {
+    "t": 1.28,
+    "boxes": []
+   },
+   {
+    "t": 1.36,
+    "boxes": []
+   },
+   {
+    "t": 1.44,
+    "boxes": []
+   },
+   {
+    "t": 1.52,
+    "boxes": []
+   },
+   {
+    "t": 1.6,
+    "boxes": []
+   },
+   {
+    "t": 1.68,
+    "boxes": []
+   },
+   {
+    "t": 1.76,
+    "boxes": []
+   },
+   {
+    "t": 1.84,
+    "boxes": []
+   },
+   {
+    "t": 1.92,
+    "boxes": []
+   },
+   {
+    "t": 2.0,
+    "boxes": []
+   },
+   {
+    "t": 2.08,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.426,
+      "box": [
+       185.3,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.16,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.428,
+      "box": [
+       185.3,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.24,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.43,
+      "box": [
+       185.3,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.32,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.426,
+      "box": [
+       185.3,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.4,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.275,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.48,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.274,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.56,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.274,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.64,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.306,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.72,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.304,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.8,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.28,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 2.88,
+    "boxes": []
+   },
+   {
+    "t": 2.96,
+    "boxes": []
+   },
+   {
+    "t": 3.04,
+    "boxes": []
+   },
+   {
+    "t": 3.12,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.263,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.2,
+    "boxes": []
+   },
+   {
+    "t": 3.28,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.255,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.4
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.36,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.43,
+      "box": [
+       185.6,
+       160.2,
+       198.8,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.44,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.428,
+      "box": [
+       185.6,
+       160.2,
+       198.8,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.52,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.43,
+      "box": [
+       185.6,
+       160.2,
+       198.8,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.6,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.434,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.68,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.426,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.76,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.43,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.84,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.361,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 3.92,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.365,
+      "box": [
+       185.6,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.0,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.398,
+      "box": [
+       185.7,
+       160.3,
+       199.1,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.08,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.379,
+      "box": [
+       185.7,
+       160.3,
+       199.1,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.16,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.377,
+      "box": [
+       185.7,
+       160.3,
+       199.1,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.24,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.381,
+      "box": [
+       185.7,
+       160.3,
+       199.1,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.32,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.35,
+      "box": [
+       185.8,
+       160.3,
+       198.9,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.4,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.277,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.48,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.269,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.56,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.269,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.64,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.272,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.72,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.271,
+      "box": [
+       185.4,
+       160.3,
+       198.9,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.8,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.323,
+      "box": [
+       185.2,
+       160.2,
+       198.8,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.88,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.323,
+      "box": [
+       185.2,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 4.96,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.323,
+      "box": [
+       185.2,
+       160.3,
+       198.8,
+       171.6
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.04,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.324,
+      "box": [
+       185.2,
+       160.2,
+       198.8,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.12,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.324,
+      "box": [
+       185.2,
+       160.2,
+       198.8,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.2,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.283,
+      "box": [
+       185.4,
+       160.2,
+       198.9,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.28,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.267,
+      "box": [
+       185.4,
+       160.2,
+       198.9,
+       171.5
+      ]
+     }
+    ]
+   },
+   {
+    "t": 5.36,
+    "boxes": [
+     {
+      "pane": 1,
+      "id": "P1:0",
+      "cls": "person",
+      "conf": 0.264,
+      "box": [
+       185.4,
+       160.2,
+       198.9,
+       171.5
+      ]
+     }
+    ]
+   }
+  ],
+  "matches": {},
+  "radar_clock": {
+   "SRR": {
+    "t0": 0.0,
+    "dt": 0.028783068783068785,
+    "n": 189
+   },
+   "MRR": {
+    "t0": 0.0,
+    "dt": 0.028783068783068785,
+    "n": 190
+   }
+  },
+  "pane_boxes_960": [
+   [
+    0,
+    0,
+    480,
+    270
+   ],
+   [
+    480,
+    0,
+    480,
+    270
+   ],
+   [
+    0,
+    270,
+    480,
+    270
+   ],
+   [
+    480,
+    270,
+    480,
+    270
+   ]
+  ]
+ }
+}

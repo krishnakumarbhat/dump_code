@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar Video Fusion</title>
+<style>
+:root{--bg:#0b1220;--panel:#142135;--line:#30445e;--ink:#e5edf8;--quiet:#9fb0c6;--ok:#4cc38a;--warn:#f1bd4c;--bad:#ef6b6b;--acc:#8fd3ff;font:14px system-ui;color:var(--ink);background:var(--bg)}
+body{margin:0;background:var(--bg)}header{padding:14px 20px;background:#111e33;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}a{color:var(--acc)}main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;max-width:1700px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+select,button{font:inherit;background:#0d1929;color:#fff;border:1px solid #7085a1;border-radius:5px;padding:7px}select{width:100%}button{background:#385477;border:0;cursor:pointer}
+label{display:block;font-weight:600;margin:10px 0 5px}.quiet{color:var(--quiet)}.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-weight:700;font-size:12px}
+.b-ok{background:#16402c;color:var(--ok)}.b-warn{background:#3a301b;color:var(--warn)}.b-bad{background:#3d1d1d;color:var(--bad)}
+.views{display:grid;grid-template-columns:2fr 1fr;gap:12px}.vwrap{position:relative;background:#000}.vwrap video{width:100%;display:block}.vwrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scrub{width:100%}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left;padding:6px;border-bottom:1px solid #34445a}th{background:#1a2c45;position:sticky;top:0;cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.kv div:nth-child(odd){color:var(--quiet)}#validate{display:none}.scroll{max-height:60vh;overflow:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}.views{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Radar × Video Fusion</h1><span class="quiet">per-pane tracked boxes · auto pane labels · synced Eagle · probabilistic radar matches</span>
+<a href="/">classic explorer</a><span class="quiet" title="Shift+V">Validate mode: Shift+V</span></header>
+<main><aside>
+<section class="panel"><label for="split">Split</label><select id="split"><option value="dev">Dev sessions (120213, 120644, 120947)</option><option value="heldout">Held-out sessions (121921, 122945)</option></select>
+<label for="cap">Capture</label><select id="cap"></select>
+<label for="sensor">Eagle overlay</label><select id="sensor"><option>SRR</option><option>MRR</option></select></section>
+<section class="panel"><h3 style="margin:0 0 8px">Sync</h3><div id="sync"></div></section>
+<section class="panel"><h3 style="margin:0 0 8px">Panes</h3><div id="panes"></div></section>
+<section class="panel"><h3 style="margin:0 0 8px">Radar ↔ video</h3><div id="score"></div></section>
+</aside>
+<div>
+<section class="panel" id="viewer">
+<div class="views"><div class="vwrap"><video id="vid" muted playsinline preload="auto"></video><canvas id="ov"></canvas></div>
+<div class="vwrap"><video id="eag" muted playsinline preload="auto"></video><canvas id="eov"></canvas></div></div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button id="play">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock" class="quiet" style="min-width:230px"></span></div>
+<p class="quiet" id="note"></p>
+</section>
+<section class="panel" id="validate"><h2 style="margin-top:0">Validate — log ranking</h2>
+<p class="quiet">Rows are per capture × radar sensor. Abstained rows are listed with their reason and are never given a score. Match % = matched / visible-eligible radar objects (moving tracks + reference target inside an exterior camera FOV and visual range).</p>
+<div class="scroll"><table id="rank"></table></div></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let R=null,metrics={},T=0;
+const PCOL=['#ff6b6b','#4cc38a','#999','#c58cff'];
+async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+async function loadMetrics(){for(const m of['metrics','metrics_heldout']){try{metrics[m]=await j('/fusion/'+m+'.json')}catch(e){}}fillCaps();renderRank()}
+function rows(){return[...(metrics.metrics?.ranking||[]),...(metrics.metrics_heldout?.ranking||[])]}
+function fillCaps(){const sp=$('split').value;const ids=[...new Set(rows().filter(r=>r.split===sp).map(r=>r.id))].sort();$('cap').innerHTML=ids.map(i=>`<option>${i}</option>`).join('');if(ids.length)load(ids[0]);else $('note').textContent='No results for this split yet (run fusion/validate.py'+(sp==='heldout'?' --heldout':'')+').'}
+function badge(s){const c=s.startsWith('synced')||s==='scored'||s==='moving_target'||s==='ok'?'b-ok':s.startsWith('abstain')||s.startsWith('unresolved')?'b-warn':'b-warn';return`<span class="badge ${c}">${s}</span>`}
+async function load(id){R=await j('/fusion/'+id+'.json');const vsrc=`/data/${id}/shared/`;
+ const rep=await j('/report.json');const c=rep.captures.find(x=>x.id===id);$('vid').src=c.video;setEagle(c);
+ const s=R.sync;$('sync').innerHTML=`<div class="kv"><div>stage 1 (ego motion)</div><div>${badge(s.status)}</div><div>alpha</div><div>${(s.alpha*1000).toFixed(1)} ms video / radar scan (same-span hypothesis)</div><div>beta (stage 1)</div><div>${s.sigma_t==null?'—':s.beta.toFixed(2)+' s ± '+s.sigma_t.toFixed(2)}</div>`+Object.entries(R.sensors).map(([k,v])=>`<div>${k} used</div><div>${v.sync_mode?badge(v.sync_mode):'—'} ${v.beta_used!=null?v.beta_used.toFixed(2)+' s':''} ${v.sigma_t_used!=null?'± '+v.sigma_t_used.toFixed(2)+' s':''}</div>`).join('')+`</div><p class="quiet">${s.reason||''}</p>`;
+ $('panes').innerHTML=R.panes.map(p=>`<div style="margin:4px 0"><span class="badge" style="background:${PCOL[p.index]}33;color:${PCOL[p.index]}">P${p.index}</span> <b>${p.label}</b> ${p.yaw_deg!=null?Math.round(p.yaw_deg)+'°':''} <span class="quiet">${p.modality} · conf ${p.confidence}${p.role!=='EXTERIOR'?' · excluded from matching':''}</span></div>`).join('');
+ $('score').innerHTML=Object.entries(R.sensors).map(([k,v])=>`<div style="margin-bottom:8px"><b>${k}</b> ${badge(v.score_status)}<div class="kv"><div>match</div><div>${v.match_pct==null?'—':v.match_pct.toFixed(0)+'% ('+v.matched+'/'+v.visible_eligible+')'}</div><div>possible ghost / occluded</div><div>${v.unmatched_radar_possible_ghost_or_occluded??'—'}</div><div>possible radar miss</div><div>${v.unmatched_video_possible_radar_miss??'—'}</div><div>valid detections / scan</div><div>${v.valid_detection_count_per_scan.toFixed(0)}</div><div>confidence</div><div>${v.association_confidence==null?'—':v.association_confidence.toFixed(2)}</div></div></div>`).join('');
+ $('note').textContent=`${R.detector.name} · ${R.detector.video_tracks} confirmed video tracks · boxes shown at nearest 12.5 Hz sample · radar source: ${R.radar_source}`;
+}
+function setEagle(c){const s=$('sensor').value;const sens=c.sensors.find(x=>x.name===s);$('eag').src=sens&&sens.overlay?sens.overlay:''}
+function sensorRec(){return R?.sensors[$('sensor').value]}
+function eagleTime(t){const v=sensorRec();const b=v?.beta_used??R.sync.beta??0;const scan=(t-b)/R.sync.alpha;return Math.max(0,scan/10)} // Eagle renders 1 frame per scan at 10 fps
+function draw(){if(!R)return;const v=$('vid'),cv=$('ov'),ctx=cv.getContext('2d');cv.width=v.clientWidth;cv.height=v.clientHeight;const k=cv.width/960;const t=v.currentTime;
+ ctx.clearRect(0,0,cv.width,cv.height);ctx.font='12px system-ui';
+ R.panes.forEach(p=>{const[x,y,w,h]=p.box;ctx.strokeStyle=PCOL[p.index];ctx.lineWidth=1;ctx.strokeRect(x*k,y*k,w*k,h*k);ctx.fillStyle='#000a';ctx.fillRect(x*k+4,y*k+4,150,18);ctx.fillStyle=PCOL[p.index];ctx.fillText(`P${p.index} ${p.label}${p.yaw_deg!=null?' '+Math.round(p.yaw_deg)+'°':''}`,x*k+8,y*k+17);if(p.role!=='EXTERIOR'){ctx.fillStyle='#0008';ctx.fillRect(x*k,y*k,w*k,h*k);ctx.fillStyle='#ddd';ctx.fillText('CABIN — excluded',x*k+w*k/2-50,y*k+h*k/2)}});
+ const F=R.viewer.frames;let best=null,bd=1e9;for(const f of F){const d=Math.abs(f.t-t);if(d<bd){bd=d;best=f}}
+ if(best&&bd<0.2)best.boxes.forEach(b=>{const p=R.panes[b.pane];const[x,y]=p.box;const m=R.viewer.matches[b.id];ctx.lineWidth=m?3:1.5;ctx.strokeStyle=m?'#ffe066':'#7CFC00';const[x1,y1,x2,y2]=b.box;ctx.strokeRect((x+x1)*k,(y+y1)*k,(x2-x1)*k,(y2-y1)*k);ctx.fillStyle=m?'#ffe066':'#7CFC00';ctx.fillText(`${b.cls} ${b.id}${m?' ↔ '+m.radar+' ('+m.confidence+')':''}`,(x+x1)*k,(y+y1)*k-3)});
+ const e=$('eag');const et=eagleTime(t);if(e.src&&Math.abs(e.currentTime-et)>0.08&&isFinite(et))e.currentTime=Math.min(et,(e.duration||et));
+ const ec=$('eov'),ex=ec.getContext('2d');ec.width=e.clientWidth;ec.height=e.clientHeight;ex.clearRect(0,0,ec.width,ec.height);ex.fillStyle='#000a';ex.fillRect(0,ec.height-22,ec.width,22);ex.fillStyle='#ffe066';ex.font='12px system-ui';ex.fillText(`scan ≈ ${Math.round(et*10)} (from video t=${t.toFixed(2)} s)`,6,ec.height-7);
+ $('clock').textContent=`video ${t.toFixed(2)} s · Eagle ${et.toFixed(2)} s`;if(v.duration)$('scrub').value=1000*t/v.duration;
+ requestAnimationFrame(draw)}
+$('play').onclick=()=>{const v=$('vid');if(v.paused){v.play();$('play').textContent='Pause'}else{v.pause();$('play').textContent='Play'}};
+$('scrub').oninput=e=>{const v=$('vid');if(v.duration)v.currentTime=v.duration*e.target.value/1000};
+$('split').onchange=fillCaps;$('cap').onchange=e=>load(e.target.value);$('sensor').onchange=async()=>{const rep=await j('/report.json');setEagle(rep.captures.find(x=>x.id===R.id))};
+function renderRank(){const rs=rows();const cols=[['id','capture'],['sensor','sensor'],['split','split'],['score_status','status'],['match_pct','match %'],['matched','matched'],['visible_eligible','eligible'],['ghost_rate_pct','possible ghost %'],['unmatched_video_possible_radar_miss','possible radar miss'],['valid_detection_count_per_scan','dets/scan'],['sync_mode','sync'],['sigma_t_s','σt s'],['association_confidence','conf'],['rank_score','rank']];
+ const fmt=v=>v==null?'—':typeof v==='number'?(Math.abs(v)<10?v.toFixed(2):v.toFixed(0)):v;
+ $('rank').innerHTML='<tr>'+cols.map(c=>`<th>${c[1]}</th>`).join('')+'</tr>'+rs.map(r=>'<tr>'+cols.map(c=>`<td>${c[0]==='score_status'?badge(r[c[0]]):fmt(r[c[0]])}</td>`).join('')+'</tr>').join('')}
+function toggleValidate(on){$('validate').style.display=on?'block':'none'}
+addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='V')toggleValidate($('validate').style.display!=='block')});if(location.hash==='#validate')toggleValidate(true);
+loadMetrics();requestAnimationFrame(draw);
+</script></body></html>

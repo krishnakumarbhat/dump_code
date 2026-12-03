@@ -1,0 +1,10 @@
+RADAR VIDEO HDF EXPLORER
+
+Run: close any previous viewer command window, double-click Run_Viewer.cmd, then open http://127.0.0.1:8765/ if needed. Keep the command window open; Ctrl+C stops it.
+Python and FFmpeg with libx264 on PATH are required. First playback of each recording converts it locally to browser-compatible H.264. The original data_dir is not changed. The loopback server exposes only the viewer, report, listed composite/overlay videos and analysis detection files.
+
+The first 15 capture folder names alphabetically are the analysis set; the last six are held out from inference. Some held-out captures share a recording session with the analysis set, so this is not a session-independent generalization test. The browser allows viewing the six. To test one, select Test, choose the capture and click "Run detector on selected test video". Processing runs locally on that capture only; boxes appear after processing completes. It is not streaming live inference.
+
+The first 15 were processed offline using pretrained YOLO26n on the whole composite, sampled at 2 fps; the nearest sampled boxes and a detection-count plot are available. They are video detections, not HDF/radar matches or validated ground truth. Pane orientation is unknown, detections may be missed, and no tracking or interpolation is done. Per-capture results with video/model checksums are in detections/.
+
+Radar-video match remains unavailable: independently verified clock alignment, calibration, camera orientation and visibility are required. The optional 50 ms index mapping is an explicitly user-supplied hypothesis, not verified synchronization. The Eagle overlay and primary video have independent controls, and overlay clock and DGPS provenance are unknown. Missing evidence is not a zero score. Inputs are in ../data_dir, checked against their manifests. Model licensing remains AGPL-3.0 or Enterprise and is subject to your organization's approval.

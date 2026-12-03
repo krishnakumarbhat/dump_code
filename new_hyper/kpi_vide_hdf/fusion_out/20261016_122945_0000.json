@@ -1,0 +1,611 @@
+{
+ "id": "20261016_122945_0000",
+ "session": "20261016_122945",
+ "split": "heldout",
+ "radar_source": "eagle",
+ "video": {
+  "fps": 25.0,
+  "frames": 157,
+  "duration_s": 6.28
+ },
+ "panes": [
+  {
+   "index": 0,
+   "box": [
+    0,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.5681036100857161,
+   "cabin_score": 0.0,
+   "role": "EXTERIOR",
+   "label": "LEFT",
+   "yaw_deg": 90.0,
+   "confidence": 1.0,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_122945_0000",
+      "yaw": 90.0,
+      "conf": 1.0,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  },
+  {
+   "index": 1,
+   "box": [
+    480,
+    0,
+    480,
+    270
+   ],
+   "modality": "fisheye",
+   "fisheye_ratio": 0.8454608021022336,
+   "cabin_score": 0.12117085756409206,
+   "role": "EXTERIOR",
+   "label": "RIGHT",
+   "yaw_deg": -90.0,
+   "confidence": 0.941,
+   "evidence": {
+    "votes": [
+     {
+      "capture": "20261016_122945_0000",
+      "yaw": -90.0,
+      "conf": 0.941,
+      "ego_sign": 1.0
+     }
+    ],
+    "assumption": "ego direction from radar BEV (Eagle: up = vehicle forward; HDF: f_reverse_gear)"
+   }
+  },
+  {
+   "index": 2,
+   "box": [
+    0,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.0175186135268723,
+   "cabin_score": 0.8164186507936508,
+   "role": "NON_EXTERIOR",
+   "label": "CABIN",
+   "yaw_deg": null,
+   "confidence": 0.816,
+   "evidence": {
+    "cabin": "large near-field person + static interior"
+   }
+  },
+  {
+   "index": 3,
+   "box": [
+    480,
+    270,
+    480,
+    270
+   ],
+   "modality": "rectilinear",
+   "fisheye_ratio": 0.008696740286554464,
+   "cabin_score": 0.16668871252204587,
+   "role": "EXTERIOR",
+   "label": "REAR",
+   "yaw_deg": 171.93861550568033,
+   "confidence": 0.685,
+   "evidence": {
+    "orientation": "vehicle-level prior from dev sessions ['20261016_120213', '20261016_120644', '20261016_120947']",
+    "session_estimate": {
+     "yaw": null,
+     "conf": 0.0
+    }
+   }
+  }
+ ],
+ "sync": {
+  "alpha": 0.03322751322751323,
+  "alpha_source": "same_span_hypothesis",
+  "T_video": 6.28,
+  "n_scans": 189,
+  "radar_motion_energy": 0.18126608578352654,
+  "prior": {
+   "beta": 0.0,
+   "sd": 0.5
+  },
+  "video_ground_flow_p95": 1.1215304136276245,
+  "per_pane": {
+   "0": {
+    "kind": "start",
+    "residual_s": 0.16922050195608115,
+    "spread_s": 0.305579144171743
+   },
+   "1": {
+    "kind": "start",
+    "residual_s": -0.053487055773894454,
+    "spread_s": 0.0694194473438264
+   },
+   "3": {
+    "kind": "start",
+    "residual_s": 0.9045036876079292,
+    "spread_s": 0.04193632846230107
+   }
+  },
+  "rejected_panes": {},
+  "beta": 0.279274284030707,
+  "sigma_t": 0.2334071584414848,
+  "inter_pane_spread_s": 0.409333643292179,
+  "n_panes": 3,
+  "status": "synced_coarse"
+ },
+ "detector": {
+  "name": "yolo26s@640",
+  "ms_per_frame": 19.399633582250754,
+  "peak_vram_mb": 88.5791015625,
+  "video_tracks": 0
+ },
+ "sensors": {
+  "SRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": false,
+   "sigma_t_used": 0.2334071584414848,
+   "sync_mode": "ego_motion",
+   "moving_target_sync": null,
+   "valid_detection_count_per_scan": 484.14814814814815,
+   "persistent_radar_tracks": 11,
+   "reference_target_present": true,
+   "radar_objects": 12,
+   "visible_eligible": 1,
+   "out_of_fov_or_range": 11,
+   "outside_time_window": 0,
+   "matched": 0,
+   "match_pct": 0.0,
+   "unmatched_radar_possible_ghost_or_occluded": 1,
+   "ghost_rate_pct": 100.0,
+   "video_tracks_in_radar_fov": 0,
+   "unmatched_video_possible_radar_miss": 0,
+   "association_confidence": null,
+   "reference_target_matched": false,
+   "visibility": {
+    "SRR:220": "out_of_fov_or_range",
+    "SRR:311": "out_of_fov_or_range",
+    "SRR:312": "out_of_fov_or_range",
+    "SRR:363": "out_of_fov_or_range",
+    "SRR:404": "out_of_fov_or_range",
+    "SRR:407": "out_of_fov_or_range",
+    "SRR:416": "out_of_fov_or_range",
+    "SRR:441": "out_of_fov_or_range",
+    "SRR:503": "visible_eligible",
+    "SRR:506": "out_of_fov_or_range",
+    "SRR:524": "out_of_fov_or_range",
+    "SRR:REF": "out_of_fov_or_range"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -90.0,
+     "k": 1.0
+    },
+    "3": {
+     "psi_deg": 171.93861550568033,
+     "k": 1.0
+    }
+   },
+   "matches": [],
+   "beta_used": 0.279274284030707,
+   "score_status": "scored"
+  },
+  "MRR": {
+   "match_status": "ok",
+   "sync_refined_by_objects": false,
+   "sigma_t_used": 0.2334071584414848,
+   "sync_mode": "ego_motion",
+   "moving_target_sync": null,
+   "valid_detection_count_per_scan": 209.22222222222223,
+   "persistent_radar_tracks": 4,
+   "reference_target_present": true,
+   "radar_objects": 5,
+   "visible_eligible": 0,
+   "out_of_fov_or_range": 5,
+   "outside_time_window": 0,
+   "matched": 0,
+   "match_pct": null,
+   "unmatched_radar_possible_ghost_or_occluded": 0,
+   "ghost_rate_pct": null,
+   "video_tracks_in_radar_fov": 0,
+   "unmatched_video_possible_radar_miss": 0,
+   "association_confidence": null,
+   "reference_target_matched": false,
+   "visibility": {
+    "MRR:371": "out_of_fov_or_range",
+    "MRR:372": "out_of_fov_or_range",
+    "MRR:490": "out_of_fov_or_range",
+    "MRR:571": "out_of_fov_or_range",
+    "MRR:REF": "out_of_fov_or_range"
+   },
+   "calibration": {
+    "0": {
+     "psi_deg": 90.0,
+     "k": 1.0
+    },
+    "1": {
+     "psi_deg": -90.0,
+     "k": 1.0
+    },
+    "3": {
+     "psi_deg": 171.93861550568033,
+     "k": 1.0
+    }
+   },
+   "matches": [],
+   "beta_used": 0.279274284030707,
+   "score_status": "abstain_no_visible_eligible_objects"
+  }
+ },
+ "elapsed_s": 3.1,
+ "viewer": {
+  "frames": [
+   {
+    "t": 0.0,
+    "boxes": []
+   },
+   {
+    "t": 0.08,
+    "boxes": []
+   },
+   {
+    "t": 0.16,
+    "boxes": []
+   },
+   {
+    "t": 0.24,
+    "boxes": []
+   },
+   {
+    "t": 0.32,
+    "boxes": []
+   },
+   {
+    "t": 0.4,
+    "boxes": []
+   },
+   {
+    "t": 0.48,
+    "boxes": []
+   },
+   {
+    "t": 0.56,
+    "boxes": []
+   },
+   {
+    "t": 0.64,
+    "boxes": []
+   },
+   {
+    "t": 0.72,
+    "boxes": []
+   },
+   {
+    "t": 0.8,
+    "boxes": []
+   },
+   {
+    "t": 0.88,
+    "boxes": []
+   },
+   {
+    "t": 0.96,
+    "boxes": []
+   },
+   {
+    "t": 1.04,
+    "boxes": []
+   },
+   {
+    "t": 1.12,
+    "boxes": []
+   },
+   {
+    "t": 1.2,
+    "boxes": []
+   },
+   {
+    "t": 1.28,
+    "boxes": []
+   },
+   {
+    "t": 1.36,
+    "boxes": []
+   },
+   {
+    "t": 1.44,
+    "boxes": []
+   },
+   {
+    "t": 1.52,
+    "boxes": []
+   },
+   {
+    "t": 1.6,
+    "boxes": []
+   },
+   {
+    "t": 1.68,
+    "boxes": []
+   },
+   {
+    "t": 1.76,
+    "boxes": []
+   },
+   {
+    "t": 1.84,
+    "boxes": []
+   },
+   {
+    "t": 1.92,
+    "boxes": []
+   },
+   {
+    "t": 2.0,
+    "boxes": []
+   },
+   {
+    "t": 2.08,
+    "boxes": []
+   },
+   {
+    "t": 2.16,
+    "boxes": []
+   },
+   {
+    "t": 2.24,
+    "boxes": []
+   },
+   {
+    "t": 2.32,
+    "boxes": []
+   },
+   {
+    "t": 2.4,
+    "boxes": []
+   },
+   {
+    "t": 2.48,
+    "boxes": []
+   },
+   {
+    "t": 2.56,
+    "boxes": []
+   },
+   {
+    "t": 2.64,
+    "boxes": []
+   },
+   {
+    "t": 2.72,
+    "boxes": []
+   },
+   {
+    "t": 2.8,
+    "boxes": []
+   },
+   {
+    "t": 2.88,
+    "boxes": []
+   },
+   {
+    "t": 2.96,
+    "boxes": []
+   },
+   {
+    "t": 3.04,
+    "boxes": []
+   },
+   {
+    "t": 3.12,
+    "boxes": []
+   },
+   {
+    "t": 3.2,
+    "boxes": []
+   },
+   {
+    "t": 3.28,
+    "boxes": []
+   },
+   {
+    "t": 3.36,
+    "boxes": []
+   },
+   {
+    "t": 3.44,
+    "boxes": []
+   },
+   {
+    "t": 3.52,
+    "boxes": []
+   },
+   {
+    "t": 3.6,
+    "boxes": []
+   },
+   {
+    "t": 3.68,
+    "boxes": []
+   },
+   {
+    "t": 3.76,
+    "boxes": []
+   },
+   {
+    "t": 3.84,
+    "boxes": []
+   },
+   {
+    "t": 3.92,
+    "boxes": []
+   },
+   {
+    "t": 4.0,
+    "boxes": []
+   },
+   {
+    "t": 4.08,
+    "boxes": []
+   },
+   {
+    "t": 4.16,
+    "boxes": []
+   },
+   {
+    "t": 4.24,
+    "boxes": []
+   },
+   {
+    "t": 4.32,
+    "boxes": []
+   },
+   {
+    "t": 4.4,
+    "boxes": []
+   },
+   {
+    "t": 4.48,
+    "boxes": []
+   },
+   {
+    "t": 4.56,
+    "boxes": []
+   },
+   {
+    "t": 4.64,
+    "boxes": []
+   },
+   {
+    "t": 4.72,
+    "boxes": []
+   },
+   {
+    "t": 4.8,
+    "boxes": []
+   },
+   {
+    "t": 4.88,
+    "boxes": []
+   },
+   {
+    "t": 4.96,
+    "boxes": []
+   },
+   {
+    "t": 5.04,
+    "boxes": []
+   },
+   {
+    "t": 5.12,
+    "boxes": []
+   },
+   {
+    "t": 5.2,
+    "boxes": []
+   },
+   {
+    "t": 5.28,
+    "boxes": []
+   },
+   {
+    "t": 5.36,
+    "boxes": []
+   },
+   {
+    "t": 5.44,
+    "boxes": []
+   },
+   {
+    "t": 5.52,
+    "boxes": []
+   },
+   {
+    "t": 5.6,
+    "boxes": []
+   },
+   {
+    "t": 5.68,
+    "boxes": []
+   },
+   {
+    "t": 5.76,
+    "boxes": []
+   },
+   {
+    "t": 5.84,
+    "boxes": []
+   },
+   {
+    "t": 5.92,
+    "boxes": []
+   },
+   {
+    "t": 6.0,
+    "boxes": []
+   },
+   {
+    "t": 6.08,
+    "boxes": []
+   },
+   {
+    "t": 6.16,
+    "boxes": []
+   },
+   {
+    "t": 6.24,
+    "boxes": []
+   }
+  ],
+  "matches": {},
+  "radar_clock": {
+   "SRR": {
+    "t0": 0.279274284030707,
+    "dt": 0.03322751322751323,
+    "n": 189
+   },
+   "MRR": {
+    "t0": 0.279274284030707,
+    "dt": 0.03322751322751323,
+    "n": 189
+   }
+  },
+  "pane_boxes_960": [
+   [
+    0,
+    0,
+    480,
+    270
+   ],
+   [
+    480,
+    0,
+    480,
+    270
+   ],
+   [
+    0,
+    270,
+    480,
+    270
+   ],
+   [
+    480,
+    270,
+    480,
+    270
+   ]
+  ]
+ }
+}
